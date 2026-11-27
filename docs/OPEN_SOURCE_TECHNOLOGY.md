@@ -1,0 +1,125 @@
+# MindMirror 开源技术路线
+
+MindMirror 的目标不是做一个“聊天 + 标签”的界面，而是开源一套可验证的个人认知建模技术。当前 Next.js 界面只是本地研究台和验收壳；真正要沉淀的是下面的技术核心。
+
+## 核心问题
+
+大模型很容易根据一两句话生成似是而非的人格判断。MindMirror 要解决的问题是：如何让 AI 对用户思维模式的理解**有证据、有反例、有预测、有纠错、有置信边界**。
+
+## 技术支柱
+
+### 1. Evidence Graph（证据图）
+
+所有认知条目必须连接到原始证据。证据不是 embedding 里的匿名碎片，而是可审计的记录：来源、时间、敏感度、原文、支持/反对方向、过期状态。
+
+近期要做：
+
+- 证据版本与纠错链；
+- 支持/反对/无效证据的统计口径；
+- 证据簇聚类，但仍保留原文索引；
+- 面向开源用户的本地 SQLite/JSON 导出格式。
+
+### 2. Hypothesis Engine（假设引擎）
+
+模型只提出候选假设，不把单次表达当稳定人格。每条假设有状态：候选、支持、争议、否认、过期。
+
+近期要做：
+
+- extraction / hypothesis_update 的结构化 prompt 与 schema；
+- 竞争假设合并与拆分；
+- 假设—证据一致性评分；
+- 明确标注“用户直述 / 模型推断”。
+
+### 3. Active Probe（主动追问）
+
+不是被动聊天，而是根据竞争假设选择一个最有区分度的问题。
+
+近期要做：
+
+- probe_design 的信息增益近似；
+- 追问预算和停止条件；
+- 反例优先策略；
+- 高敏内容本地豁免。
+
+### 4. Prediction Test（预测测试）
+
+在用户作答前，系统先把预测落库；用户作答后再揭晓并评估。这是判断“是否真的学到用户思维”的核心，而不是看模型说得像不像。
+
+近期要做：
+
+- 标准化决策情境格式；
+- predicted choice / confidence / used evidence 的审计表；
+- 预测准确率、校准误差、证据覆盖率；
+- 真人题与合成题分离。
+
+### 5. Correction Loop（纠错更新）
+
+用户否认、修改、补充都必须改变后续模型上下文，而不是只改 UI 文案。
+
+近期要做：
+
+- correction 事件溯源；
+- 纠错后假设回滚/降级；
+- 纠错样本进入后续 probe；
+- 防止一次纠错过度泛化。
+
+### 6. Provider Abstraction（模型提供方抽象）
+
+开源项目不能绑定单一供应商。当前支持：
+
+- deterministic Mock：用于测试，不做真实建模；
+- OpenAI-compatible Chat Completions；
+- OpenAI-compatible Responses API：可配置 sol 等 Responses 端点。
+
+近期要做：
+
+- 统一的结构化输出契约；
+- token/成本/延迟账本；
+- provider 质量回归评测；
+- 本地模型适配。
+
+## 评价标准
+
+MindMirror 不能用“看起来像懂我”作为验收。最低技术标准应该是：
+
+1. 每条认知都有证据链；
+2. 预测先于答案落库；
+3. 揭晓前预测不可见、不可导出；
+4. 用户纠错会真实影响后续上下文；
+5. mock、种子数据、真实数据在指标里明确分离；
+6. 所有模型输出有 schema 校验；
+7. 高敏数据默认不出本机。
+
+## 当前状态与缺口
+
+已完成 MVP 基础：
+
+- 七个本地工作台视图；
+- SQLite/Prisma 证据、认知、预测、纠错模型；
+- 预测先落库再揭晓；
+- 种子、lint/typecheck/test/build/E2E；
+- OpenAI-compatible Responses provider 初版。
+
+仍未完成：
+
+- 真实 provider 的端到端质量验证；
+- 假设合并/拆分和 probe 信息增益；
+- 真实数据与演示数据指标分离；
+- 登录、鉴权、数据库加密；
+- 开源仓库整理、license、贡献指南、示例数据集。
+
+## 开源形态
+
+建议最终仓库把界面放轻，把技术放重：
+
+```text
+mindmirror/
+  core/             # 证据图、假设、probe、prediction、correction
+  providers/        # mock / chat-completions / responses / local
+  evals/            # 预测校准、证据覆盖、纠错有效性
+  schemas/          # JSON/schema 合约
+  apps/workbench/   # 当前 Next.js 本地研究台
+  docs/             # 协议、评估、隐私、威胁模型
+```
+
+在没有达到评价标准前，不宣传“AI 已经懂你”；只宣传“一套可审计的个人认知建模实验框架”。

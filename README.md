@@ -1,6 +1,6 @@
 # 思镜 MindMirror
 
-思镜是单用户、本地运行的认知研究工作台。它从经历中记录证据和候选假设，通过追问、反例、盲测和用户纠错检查假设，再用可追溯的记录呈现结果。置信度与理由相似度都是启发式分值，不能作为心理测评或个性判断。
+思镜是单用户、本地运行的个人认知建模研究框架。目标不是“聊天 + 标签”的界面，而是验证一套可开源的技术：证据链、候选假设、主动追问、预测先于答案落库、用户纠错更新。当前 Next.js 界面只是本地研究台和验收壳；技术路线见 `docs/OPEN_SOURCE_TECHNOLOGY.md`。置信度与理由相似度都是启发式分值，不能作为心理测评或个性判断。
 
 ## 本地启动
 
@@ -26,7 +26,15 @@ npm run dev -- --webpack --hostname 127.0.0.1
 
 默认使用显式标记的本机 Mock。它保存访谈证据、给出固定追问，不从访谈推断新认知；盲测用第一个有效选项演示流程。影子任务当前接受手动填写的草稿。Mock 与虚构种子指标仅用于验证流程。
 
-配置真实提供方时，在本地 `.env` 中填写服务器端变量并重启应用。下面是 OpenAI 兼容接口配置示例；模型 ID 和 JSON 输出支持以提供方当前账号和区域为准。本项目未用真实凭据验证这些示例。
+配置真实提供方时，在本地 `.env` 中填写服务器端变量并重启应用。OpenAI-compatible Responses API 优先于 Chat Completions；可用 `RESPONSES_*` 配置 sol 等端点。模型 ID 和 JSON 输出支持以提供方当前账号和区域为准。本项目尚未用真实凭据完成端到端质量验证。
+
+```dotenv
+# OpenAI-compatible Responses API（例如 sol）
+RESPONSES_BASE_URL=https://api.independent-review-api.cc/v1
+RESPONSES_MODEL=gpt-6.2-sol
+RESPONSES_EFFORT=high
+RESPONSES_API_KEY=
+```
 
 ```dotenv
 # Qwen / DashScope（中国内地）
@@ -42,7 +50,7 @@ OPENAI_MODEL=deepseek-chat
 OPENAI_API_KEY=
 ```
 
-只有同时提供 `OPENAI_API_KEY` 和 `OPENAI_MODEL` 时才启用外部模型。访谈选择「高」时，界面默认仅保存到本机，不调用模型；后续模型上下文默认排除高敏与过期证据。启用外部模型后，低敏与中敏输入可能发送至配置的服务。导出包含已揭晓的实验和本地高敏原文，应保存在受控位置。`.env` 与默认数据库均被 Git 忽略。MVP 没有登录、传输鉴权或数据库加密，预览应绑定到回环地址。
+只有提供 `RESPONSES_API_KEY`，或同时提供 `OPENAI_API_KEY` 和 `OPENAI_MODEL` 时，才启用外部模型。访谈选择「高」时，界面默认仅保存到本机，不调用模型；后续模型上下文默认排除高敏与过期证据。启用外部模型后，低敏与中敏输入可能发送至配置的服务。导出包含已揭晓的实验和本地高敏原文，应保存在受控位置。`.env` 与默认数据库均被 Git 忽略。MVP 没有登录、传输鉴权或数据库加密，预览应绑定到回环地址。
 
 ## 数据与验证
 

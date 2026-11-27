@@ -1,9 +1,14 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { runWithValidationRetry } from '../../src/lib/llm';
 import { MockProvider } from '../../src/lib/llm/providers/mock';
 import { purposeSchemas } from '../../src/lib/llm/schemas';
 import { MODEL_PURPOSES } from '../../src/lib/llm/types';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe('model provider boundary', () => {
   it('defines a structured response schema for every supported purpose', () => {
@@ -38,5 +43,40 @@ describe('model provider boundary', () => {
     const result = await provider.run('extraction', { text: 'I sometimes prefer a plan' }, z.object({ hypotheses: z.array(z.object({ claim: z.string(), confidence: z.number() })) }));
     expect(provider.label).toMatch(/mock/i);
     expect(result.hypotheses).toHaveLength(0);
+  });
+});
+
+describe('OpenAI Responses provider', () => {
+  it('posts a compact Responses API payload and parses output_text JSON', async () => {
+    vi.stubEnv('ALTAPI_API_KEY', 'test-key');
+    vi.stubEnv('ALTAPI_MODEL', 'gpt-6.2-sol');
+    vi.stubEnv('ALTAPI_EFFORT', 'high');
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      output_text: '{"hypotheses":[]}',
+    }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { OpenAIResponsesProvider } = await import('../../src/lib/llm/providers/openai-responses');
+    const provider = new OpenAIResponsesProvider();
+    const schema = z.object({ hypotheses: z.array(z.unknown()) });
+    await expect(provider.run('extraction', { text: 'example' }, schema)).resolves.toEqual({ hypotheses: [] });
+    const [url, init] = fetchMock.mock.calls[0] as [string, { body: string; headers: Record<string, string> }];
+    expect(url).toBe('https://api.independent-review-api.cc/v1/responses');
+    expect(init.headers.authorization).toBe('Bearer test-key');
+    const payload = JSON.parse(init.body);
+    expect(payload).toMatchObject({ model: 'gpt-6.2-sol', stream: false, store: false, reasoning: { effort: 'high' } });
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it('accepts nested output content when output_text is absent', async () => {
+    vi.stubEnv('ALTAPI_API_KEY', 'test-key');
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      output: [{ content: [{ type: 'output_text', text: '{"answer":"ok"}' }] }],
+    }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { OpenAIResponsesProvider } = await import('../../src/lib/llm/providers/openai-responses');
+    await expect(new OpenAIResponsesProvider().run('evaluation', {}, z.object({ answer: z.string() }))).resolves.toEqual({ answer: 'ok' });
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 });
