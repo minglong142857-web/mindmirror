@@ -75,3 +75,27 @@ Observed output: all three migrations applied; `Your database is now in sync wit
 ### Fix Commit
 
 `fix(mindmirror): enforce user-owned relation boundaries` (fix-round commit; see branch history).
+
+## Fix Round 2: Optional-Reference Parent Ownership Updates
+
+### Change
+
+- Added migration `20261127134900_guard_optional_reference_owner_updates` with `BEFORE UPDATE OF userId` guards on Conversation, Message, CognitiveItem, and Evidence. A parent cannot change owner while an Evidence or UserCorrection owned by a different user still points to it.
+- Added DB tests for owner changes across all four optional-reference parent edges and for deletion behavior. Deleting Conversation/Message still clears Evidence's optional ids; deleting CognitiveItem/Evidence still clears UserCorrection's optional ids while preserving each child row and its `userId`.
+
+### Red-Green Evidence
+
+- Red command: `DATABASE_URL='file:./prisma/dev.db' npm run test -- tests/db/schema.test.ts`.
+- Red output before the fix: `tests/db/schema.test.ts (6 tests | 1 failed)`; `rejects changing ownership of optional-reference parents while they are referenced` failed because the Conversation ownership update promise resolved instead of rejecting.
+- Green command after applying the migration: `DATABASE_URL='file:./prisma/dev.db' npx prisma migrate deploy && DATABASE_URL='file:./prisma/dev.db' npm run test -- tests/db/schema.test.ts && DATABASE_URL='file:./prisma/dev.db' npx prisma validate`.
+- Green output: migration `20261127134900_guard_optional_reference_owner_updates` applied; `Test Files 1 passed`, `Tests 6 passed`; `The schema at prisma/schema.prisma is valid`.
+
+### Fresh Database Verification
+
+Command: `DATABASE_URL='file:/tmp/mindmirror-task1-fix2-fresh.db' npm run db:setup && DATABASE_URL='file:/tmp/mindmirror-task1-fix2-fresh.db' npm run test -- tests/db/schema.test.ts && DATABASE_URL='file:/tmp/mindmirror-task1-fix2-fresh.db' npx prisma validate && npm run typecheck && git diff --check`
+
+Observed output: migrations `20261127132456_init`, `20261127132749_item_evidence_cascade`, `20261127133700_owner_aware_relations`, and `20261127134900_guard_optional_reference_owner_updates` applied; `Your database is now in sync with your schema.`; seed completed; `Test Files 1 passed`, `Tests 6 passed`; Prisma schema valid; TypeScript typecheck and `git diff --check` exited successfully.
+
+### Fix Commit
+
+`fix(mindmirror): guard optional-reference parent ownership updates` (fix-round commit; see branch history).

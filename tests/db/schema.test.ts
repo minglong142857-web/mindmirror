@@ -115,6 +115,117 @@ describe('database schema', () => {
     ).rejects.toThrow();
   });
 
+  it('rejects changing ownership of optional-reference parents while they are referenced', async () => {
+    const conversation = await prisma.conversation.create({
+      data: { userId, title: 'Referenced conversation' },
+    });
+    const message = await prisma.message.create({
+      data: {
+        userId,
+        conversationId: conversation.id,
+        role: 'user',
+        content: 'Referenced message',
+      },
+    });
+    const evidence = await prisma.evidence.create({
+      data: {
+        userId,
+        quote: 'Referenced evidence',
+        sourceType: 'conversation',
+        conversationId: conversation.id,
+        messageId: message.id,
+      },
+    });
+    const item = await prisma.cognitiveItem.create({
+      data: {
+        userId,
+        title: 'Referenced item',
+        description: 'Referenced by a correction.',
+        category: 'style',
+      },
+    });
+    const correction = await prisma.userCorrection.create({
+      data: {
+        userId,
+        cognitiveItemId: item.id,
+        evidenceId: evidence.id,
+        targetType: 'cognitive_item',
+        correctionType: 'deny',
+        details: 'References remain owner-bound.',
+      },
+    });
+
+    await expect(
+      prisma.conversation.update({ where: { id: conversation.id }, data: { userId: otherUserId } }),
+    ).rejects.toThrow();
+    await expect(
+      prisma.message.update({ where: { id: message.id }, data: { userId: otherUserId } }),
+    ).rejects.toThrow();
+    await expect(
+      prisma.cognitiveItem.update({ where: { id: item.id }, data: { userId: otherUserId } }),
+    ).rejects.toThrow();
+    await expect(
+      prisma.evidence.update({ where: { id: evidence.id }, data: { userId: otherUserId } }),
+    ).rejects.toThrow();
+    await expect(prisma.userCorrection.findUnique({ where: { id: correction.id } })).resolves.toMatchObject({
+      userId,
+      cognitiveItemId: item.id,
+      evidenceId: evidence.id,
+    });
+  });
+
+  it('keeps optional references set to null when referenced parents are deleted', async () => {
+    const conversation = await prisma.conversation.create({
+      data: { userId, title: 'Conversation to delete' },
+    });
+    const message = await prisma.message.create({
+      data: {
+        userId,
+        conversationId: conversation.id,
+        role: 'user',
+        content: 'Message to delete',
+      },
+    });
+    const evidence = await prisma.evidence.create({
+      data: {
+        userId,
+        quote: 'Evidence linked to optional parents',
+        sourceType: 'conversation',
+        conversationId: conversation.id,
+        messageId: message.id,
+      },
+    });
+    const item = await prisma.cognitiveItem.create({
+      data: {
+        userId,
+        title: 'Item to delete',
+        description: 'Correction target.',
+        category: 'style',
+      },
+    });
+    const correction = await prisma.userCorrection.create({
+      data: {
+        userId,
+        cognitiveItemId: item.id,
+        evidenceId: evidence.id,
+        targetType: 'cognitive_item',
+        correctionType: 'deny',
+        details: 'Optional targets should clear on deletion.',
+      },
+    });
+
+    await prisma.conversation.delete({ where: { id: conversation.id } });
+    await prisma.cognitiveItem.delete({ where: { id: item.id } });
+    await prisma.evidence.delete({ where: { id: evidence.id } });
+
+    await expect(prisma.evidence.findUnique({ where: { id: evidence.id } })).resolves.toBeNull();
+    await expect(prisma.userCorrection.findUnique({ where: { id: correction.id } })).resolves.toMatchObject({
+      userId,
+      cognitiveItemId: null,
+      evidenceId: null,
+    });
+  });
+
   it('removes cognitive evidence links with the item but preserves source evidence', async () => {
     const evidence = await prisma.evidence.create({
       data: {
