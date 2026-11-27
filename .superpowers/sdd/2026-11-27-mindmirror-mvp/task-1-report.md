@@ -43,3 +43,35 @@ Implemented and committed the MindMirror app foundation, Prisma 7 SQLite persist
 ## Commit
 
 `19a3713f48a4c51e79de3201d6feaf9d6b6cdd74` (`feat(mindmirror): add app and sqlite data foundation`).
+
+## Fix Round 1: User-Owned Relation Integrity
+
+### Change
+
+- Added compound `[parentId, userId]` relations and matching unique keys for Message→Conversation, CognitiveItemEvidence→CognitiveItem/Evidence, Prediction→DecisionScenario, DecisionSample→DecisionScenario/Prediction, and PredictionEvaluation→Prediction/DecisionSample.
+- Evidence→Conversation/Message and UserCorrection→CognitiveItem/Evidence remain optional `SetNull` relations. Their SQLite migration adds insert/update triggers that reject a target owned by another user while preserving the existing behavior of clearing only the optional target id when its parent is deleted.
+- Audited every relation edge in the thirteen models. Edges to User are direct user ownership FKs; edges to other user-owned models are covered by compound FKs or the four optional-reference trigger pairs above.
+- Added integration coverage for cross-user Message, Evidence, and UserCorrection inserts. The original cognitive item/evidence cascade-and-preserve test remains covered.
+
+### Red-Green Evidence
+
+- Red: `DATABASE_URL='file:./prisma/dev.db' npm run test -- tests/db/schema.test.ts` failed because the cross-user Message insert resolved instead of rejecting (`promise resolved`); the pre-fix behavior reproduced the ownership gap.
+- Green on the populated development DB: same command reported `Test Files 1 passed` and `Tests 4 passed` after applying the owner-aware migration.
+- Populated migration data-retention check: applied migrations 1 and 2, inserted linked User/Conversation/Message/Evidence/CognitiveItem/CognitiveItemEvidence/DecisionScenario/Prediction/DecisionSample/PredictionEvaluation rows, then executed migration 3. It retained `Message 1`, `CognitiveItemEvidence 1`, `Prediction 1`, `DecisionSample 1`, and `PredictionEvaluation 1`.
+
+### Fresh Database Verification
+
+Command: `DATABASE_URL='file:/tmp/mindmirror-task1-fix1-fresh.db' npm run db:setup && DATABASE_URL='file:/tmp/mindmirror-task1-fix1-fresh.db' npm run test -- tests/db/schema.test.ts && DATABASE_URL='file:/tmp/mindmirror-task1-fix1-fresh.db' npx prisma validate`
+
+Observed output: all three migrations applied; `Your database is now in sync with your schema.`; seed completed; `Test Files 1 passed`, `Tests 4 passed`; `The schema at prisma/schema.prisma is valid`.
+
+- `npm run typecheck`: passed.
+- `git diff --check`: passed.
+
+### Follow-Up Concern
+
+- Confidence remains a `Float` without a database-enforced 0–1 bound. Keep domain validation/clamping in Task 2, as requested by review; it is not included in this fix round.
+
+### Fix Commit
+
+`fix(mindmirror): enforce user-owned relation boundaries` (fix-round commit; see branch history).

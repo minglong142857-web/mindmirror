@@ -38,6 +38,7 @@ model Conversation {
   messages  Message[]
   evidence  Evidence[]
 
+  @@unique([id, userId])
   @@index([userId, updatedAt])
 }
 
@@ -49,9 +50,10 @@ model Message {
   content        String
   createdAt      DateTime     @default(now())
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversation   Conversation @relation(fields: [conversationId, userId], references: [id, userId], onDelete: Cascade)
   evidence       Evidence[]
 
+  @@unique([id, userId])
   @@index([userId, createdAt])
   @@index([conversationId, createdAt])
 }
@@ -74,6 +76,7 @@ model Evidence {
   cognitiveItems CognitiveItemEvidence[]
   corrections    UserCorrection[]
 
+  @@unique([id, userId])
   @@index([userId, createdAt])
   @@index([userId, sensitivity])
   @@index([conversationId])
@@ -95,6 +98,7 @@ model CognitiveItem {
   evidence    CognitiveItemEvidence[]
   corrections UserCorrection[]
 
+  @@unique([id, userId])
   @@index([userId, status])
   @@index([userId, category, scope])
 }
@@ -108,8 +112,8 @@ model CognitiveItemEvidence {
   note            String?
   createdAt       DateTime      @default(now())
   user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  cognitiveItem   CognitiveItem @relation(fields: [cognitiveItemId], references: [id], onDelete: Cascade)
-  evidence        Evidence      @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+  cognitiveItem   CognitiveItem @relation(fields: [cognitiveItemId, userId], references: [id, userId], onDelete: Cascade)
+  evidence        Evidence      @relation(fields: [evidenceId, userId], references: [id, userId], onDelete: Cascade)
 
   @@unique([cognitiveItemId, evidenceId])
   @@index([userId, polarity])
@@ -129,6 +133,7 @@ model DecisionScenario {
   predictions Prediction[]
   samples     DecisionSample[]
 
+  @@unique([id, userId])
   @@index([userId, status, createdAt])
 }
 
@@ -141,10 +146,11 @@ model Prediction {
   confidence Float
   createdAt  DateTime              @default(now())
   user       User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  scenario   DecisionScenario      @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+  scenario   DecisionScenario      @relation(fields: [scenarioId, userId], references: [id, userId], onDelete: Cascade)
   sample     DecisionSample?
   evaluation PredictionEvaluation?
 
+  @@unique([id, userId])
   @@index([userId, createdAt])
   @@index([scenarioId])
 }
@@ -158,10 +164,12 @@ model DecisionSample {
   actualReason String
   answeredAt   DateTime              @default(now())
   user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  scenario     DecisionScenario      @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
-  prediction   Prediction            @relation(fields: [predictionId], references: [id], onDelete: Cascade)
+  scenario     DecisionScenario      @relation(fields: [scenarioId, userId], references: [id, userId], onDelete: Cascade)
+  prediction   Prediction            @relation(fields: [predictionId, userId], references: [id, userId], onDelete: Cascade)
   evaluation   PredictionEvaluation?
 
+  @@unique([id, userId])
+  @@unique([predictionId, userId])
   @@index([userId, answeredAt])
 }
 
@@ -176,9 +184,11 @@ model PredictionEvaluation {
   details          Json?
   createdAt        DateTime       @default(now())
   user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  prediction       Prediction     @relation(fields: [predictionId], references: [id], onDelete: Cascade)
-  decisionSample   DecisionSample @relation(fields: [decisionSampleId], references: [id], onDelete: Cascade)
+  prediction       Prediction     @relation(fields: [predictionId, userId], references: [id, userId], onDelete: Cascade)
+  decisionSample   DecisionSample @relation(fields: [decisionSampleId, userId], references: [id, userId], onDelete: Cascade)
 
+  @@unique([predictionId, userId])
+  @@unique([decisionSampleId, userId])
   @@index([userId, createdAt])
 }
 
