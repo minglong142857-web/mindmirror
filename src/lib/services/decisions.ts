@@ -9,10 +9,17 @@ export async function prepareDecision(userId: string, scenarioId: string, option
   const id = shortText.parse(scenarioId);
   const scenario = await prisma.decisionScenario.findFirst({ where: { id, userId, status: { not: 'archived' } } });
   if (!scenario) throw new Error('Scenario not found.');
+  const scenarioOptions = z.array(z.string().trim().min(1)).min(1).parse(scenario.options);
   const items = await prisma.cognitiveItem.findMany({ where: { userId, status: { in: ['hypothesis', 'supported', 'confirmed', 'disputed'] } }, include: { evidence: { include: { evidence: true } } } });
-  const context = buildModelContext({ evidence: items.flatMap((item) => item.evidence.map((link) => ({ id: link.evidence.id, summary: `${item.title}: ${link.evidence.quote}`, sensitivity: link.evidence.sensitivity }))) });
+  const now = new Date();
+  const context = buildModelContext({ evidence: items.flatMap((item) => item.evidence
+    .filter((link) => link.evidence.expiresAt === null || link.evidence.expiresAt > now)
+    .map((link) => ({ id: link.evidence.id, summary: `${item.title}: ${link.evidence.quote}`, sensitivity: link.evidence.sensitivity }))) });
   const provider = getProvider(options.provider);
-  const result = await runStructured(provider, 'decision_prediction', { scenario: { title: scenario.title, prompt: scenario.prompt, options: scenario.options }, context }, decisionPredictionSchema);
+  const predictionSchema = decisionPredictionSchema.extend({
+    predictedChoice: z.string().refine((choice) => scenarioOptions.includes(choice)),
+  });
+  const result = await runStructured(provider, 'decision_prediction', { scenario: { title: scenario.title, prompt: scenario.prompt, options: scenarioOptions }, context }, predictionSchema);
   const prediction = await prisma.$transaction(async (tx) => {
     const created = await tx.prediction.create({ data: { userId, scenarioId: id, choice: result.predictedChoice, reason: result.predictedReason, confidence: Math.max(0, Math.min(1, result.confidence)) } });
     await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: result.usedItemIds.length } } });

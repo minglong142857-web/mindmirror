@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { prisma } from '../../src/lib/db/prisma';
 import { answerDecision, prepareDecision } from '../../src/lib/services/decisions';
-import type { ModelProvider } from '../../src/lib/llm/types';
+import { MockProvider } from '../../src/lib/llm/providers/mock';
+import { ModelOutputValidationError, type ModelProvider, type ModelPurpose } from '../../src/lib/llm/types';
 
 const provider: ModelProvider = {
   label: 'Integration test provider',
@@ -44,5 +45,44 @@ describe('decision persistence workflow', () => {
     expect(await prisma.prediction.count({ where: { userId, scenarioId } })).toBe(1);
     await expect(prisma.evidence.findFirst({ where: { userId, kind: 'counter' } })).resolves.toMatchObject({ sensitivity: 'low' });
     await expect(prisma.userCorrection.findFirst({ where: { userId, correctionType: 'decision_denial' } })).resolves.toMatchObject({ evidenceId: expect.any(String) });
+  });
+
+  it('excludes expired evidence and expired cognitive items from decision context', async () => {
+    const expiredEvidence = await prisma.evidence.create({ data: { userId, quote: 'EXPIRED_DECISION_EVIDENCE', sourceType: 'test', sensitivity: 'low', expiresAt: new Date(Date.now() - 1000) } });
+    const activeEvidence = await prisma.evidence.create({ data: { userId, quote: 'EVIDENCE_FOR_EXPIRED_ITEM', sourceType: 'test', sensitivity: 'low' } });
+    const expiredItem = await prisma.cognitiveItem.create({ data: { userId, title: 'EXPIRED_DECISION_ITEM', description: 'Expired assumption', category: 'test', status: 'expired' } });
+    await prisma.cognitiveItemEvidence.create({ data: { userId, cognitiveItemId: expiredItem.id, evidenceId: activeEvidence.id, polarity: 'support' } });
+    const activeItem = await prisma.cognitiveItem.create({ data: { userId, title: 'Active item', description: 'Active assumption', category: 'test' } });
+    await prisma.cognitiveItemEvidence.create({ data: { userId, cognitiveItemId: activeItem.id, evidenceId: expiredEvidence.id, polarity: 'support' } });
+    let sentInput = '';
+    const contextSpy: ModelProvider = { label: 'Context spy', async run<T>(_purpose: ModelPurpose, input: unknown) { sentInput = JSON.stringify(input); return { predictedChoice: 'a', predictedReason: 'test', confidence: 0.2, usedItemIds: [], uncertaintyNote: '' } as T; } };
+    await prepareDecision(userId, scenarioId, { provider: contextSpy });
+    expect(sentInput).not.toContain('EXPIRED_DECISION_EVIDENCE');
+    expect(sentInput).not.toContain('EXPIRED_DECISION_ITEM');
+    expect(sentInput).not.toContain('EVIDENCE_FOR_EXPIRED_ITEM');
+  });
+
+  it('uses a valid mock-only choice and completes an answer evaluation', async () => {
+    const scenario = await prisma.decisionScenario.create({ data: { userId, title: 'Mock choice', prompt: 'Pick one.', options: ['first', 'second'], contextTags: [] } });
+    await prepareDecision(userId, scenario.id, { provider: new MockProvider() });
+    const saved = await prisma.prediction.findFirstOrThrow({ where: { userId, scenarioId: scenario.id } });
+    expect(['first', 'second']).toContain(saved.choice);
+    expect(saved.reason.toLowerCase()).toContain('mock');
+    expect(saved.confidence).toBeLessThanOrEqual(0.1);
+    const result = await answerDecision(userId, scenario.id, saved.choice, saved.reason);
+    expect(result.evaluation.choiceCorrect).toBe(true);
+    expect(result.evaluation.reasonScore).toBe(1);
+  });
+
+  it('rejects a provider choice outside the scenario options without persisting a prediction', async () => {
+    await prisma.prediction.deleteMany({ where: { userId, scenarioId } });
+    let attempts = 0;
+    const invalidProvider: ModelProvider = {
+      label: 'Invalid choice provider',
+      async run<T>() { attempts += 1; return { predictedChoice: 'outside', predictedReason: 'invalid', confidence: 0.5, usedItemIds: [], uncertaintyNote: '' } as T; },
+    };
+    await expect(prepareDecision(userId, scenarioId, { provider: invalidProvider })).rejects.toBeInstanceOf(ModelOutputValidationError);
+    expect(attempts).toBe(2);
+    await expect(prisma.prediction.count({ where: { userId, scenarioId } })).resolves.toBe(0);
   });
 });

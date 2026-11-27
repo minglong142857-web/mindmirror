@@ -4,13 +4,24 @@ import { buildModelContext } from '../llm/context';
 import { extractionSchema, probeDesignSchema } from '../llm/schemas';
 import { getProvider, runStructured, shortText, type ServiceOptions } from './shared';
 
-const interviewContextSchema = z.object({ title: z.string().trim().max(160).optional(), scope: z.string().trim().max(120).default('general'), sensitivity: z.enum(['low', 'medium', 'high']).default('low') });
+const interviewContextSchema = z.object({ title: z.string().trim().max(160).optional(), scope: z.string().trim().max(120).default('general'), sensitivity: z.enum(['low', 'medium', 'high']).default('low'), allowThirdPartyProcessing: z.boolean().default(false) });
 
 export async function submitInterview(userId: string, text: string, context: unknown = {}, options: ServiceOptions = {}) {
   const content = shortText.parse(text);
   const parsedContext = interviewContextSchema.parse(context);
+  if (parsedContext.sensitivity === 'high' && !parsedContext.allowThirdPartyProcessing) {
+    return prisma.$transaction(async (tx) => {
+      const conversation = await tx.conversation.create({ data: { userId, title: parsedContext.title || content.slice(0, 80) } });
+      const message = await tx.message.create({ data: { userId, conversationId: conversation.id, role: 'user', content } });
+      const evidence = await tx.evidence.create({ data: { userId, quote: content, sourceType: 'interview', sensitivity: 'high', kind: 'observation', conversationId: conversation.id, messageId: message.id } });
+      return { conversationId: conversation.id, messageId: message.id, evidence, hypothesis: null, bestProbe: null, localOnly: true };
+    });
+  }
   const provider = getProvider(options.provider);
-  const priorEvidence = await prisma.evidence.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 30 });
+  const priorEvidence = await prisma.evidence.findMany({
+    where: { userId, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+    orderBy: { createdAt: 'desc' }, take: 30,
+  });
   const modelContext = buildModelContext({ evidence: priorEvidence.map((item) => ({ id: item.id, summary: item.quote, sensitivity: item.sensitivity })) });
   const extraction = await runStructured(provider, 'extraction', { text: content, context: parsedContext, priorEvidence: modelContext }, extractionSchema);
   const probe = await runStructured(provider, 'probe_design', { hypotheses: extraction.hypotheses.slice(0, 1), context: modelContext }, probeDesignSchema);
@@ -27,6 +38,6 @@ export async function submitInterview(userId: string, text: string, context: unk
       savedHypothesis = item;
     }
     await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, bestProbe: probe.bestProbe.trim() || null } } });
-    return { conversationId: conversation.id, messageId: message.id, evidence, hypothesis: savedHypothesis, bestProbe: probe.bestProbe.trim() || null };
+    return { conversationId: conversation.id, messageId: message.id, evidence, hypothesis: savedHypothesis, bestProbe: probe.bestProbe.trim() || null, localOnly: false };
   });
 }

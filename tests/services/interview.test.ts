@@ -35,6 +35,44 @@ describe('interview persistence workflow', () => {
     expect(receivedContext).not.toContain('Sensitive detail that should not leave storage.');
   });
 
+  it('stores high-sensitivity text locally without calling any provider or inferring a candidate by default', async () => {
+    const calls: unknown[] = [];
+    const spy: ModelProvider = {
+      label: 'Provider spy',
+      async run<T>(_purpose: ModelPurpose, input: unknown) { calls.push(input); return {} as T; },
+    };
+    const messageCount = await prisma.message.count({ where: { userId } });
+    const itemCount = await prisma.cognitiveItem.count({ where: { userId } });
+    const result = await submitInterview(userId, 'HIGH_SENSITIVITY_PRIVATE_TEXT', { sensitivity: 'high' }, { provider: spy });
+    expect(calls).toHaveLength(0);
+    expect(JSON.stringify(calls)).not.toContain('HIGH_SENSITIVITY_PRIVATE_TEXT');
+    expect(result).toMatchObject({ localOnly: true, hypothesis: null, bestProbe: null });
+    expect(await prisma.message.count({ where: { userId } })).toBe(messageCount + 1);
+    expect(await prisma.cognitiveItem.count({ where: { userId } })).toBe(itemCount);
+    await expect(prisma.evidence.findFirst({ where: { userId, quote: 'HIGH_SENSITIVITY_PRIVATE_TEXT', sensitivity: 'high' } })).resolves.toBeTruthy();
+  });
+
+  it('allows inference from high-sensitivity text only after explicit third-party processing opt-in', async () => {
+    const result = await submitInterview(userId, 'Explicitly opted-in sensitive example.', { sensitivity: 'high', allowThirdPartyProcessing: true }, { provider });
+    expect(result.localOnly).toBe(false);
+    expect(result.hypothesis).toMatchObject({ title: 'Prefers a written plan' });
+  });
+
+  it('omits expired prior evidence from extraction and probe contexts', async () => {
+    await prisma.evidence.create({ data: { userId, quote: 'EXPIRED_INTERVIEW_CONTEXT', sourceType: 'test', sensitivity: 'low', expiresAt: new Date(Date.now() - 1000) } });
+    const contexts: unknown[] = [];
+    const spy: ModelProvider = {
+      label: 'Context spy',
+      async run<T>(_purpose: ModelPurpose, input: unknown) {
+        contexts.push(input);
+        if (contexts.length === 1) return { hypotheses: [] } as T;
+        return { bestProbe: 'What example?', why: 'Check a pattern.', targetItemIds: [], expectedSignal: 'Repeatability' } as T;
+      },
+    };
+    await submitInterview(userId, 'A current low sensitivity observation.', {}, { provider: spy });
+    expect(JSON.stringify(contexts)).not.toContain('EXPIRED_INTERVIEW_CONTEXT');
+  });
+
   it('retries invalid model output once and persists no derived cognition after the second failure', async () => {
     let attempts = 0;
     const invalidProvider: ModelProvider = {

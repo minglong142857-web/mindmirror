@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { z as zod } from 'zod';
 import { buildPurposePrompt } from '../prompts';
 import type { ModelProvider, ModelPurpose } from '../types';
 
@@ -7,18 +8,22 @@ export class MockProvider implements ModelProvider {
 
   async run<T>(purpose: ModelPurpose, input: unknown, schema: z.ZodType<T>): Promise<T> {
     void buildPurposePrompt(purpose, input);
-    const candidate = mockResult(purpose);
+    const candidate = mockResult(purpose, input);
     return schema.parse(candidate);
   }
 }
 
-function mockResult(purpose: ModelPurpose): unknown {
+function mockResult(purpose: ModelPurpose, input: unknown): unknown {
   switch (purpose) {
     case 'chat_reply': return { reply: 'I can help explore that, while keeping this as a tentative understanding.', suggestedFollowUp: null };
     case 'extraction': return { hypotheses: [] };
     case 'hypothesis_update': return { updates: [] };
     case 'probe_design': return { bestProbe: 'Can you share one recent example?', why: 'A concrete example can clarify the context.', targetItemIds: [], expectedSignal: 'Whether the pattern also appears in a specific situation.' };
-    case 'decision_prediction': return { predictedChoice: '', predictedReason: 'Insufficient evidence to infer a reason.', confidence: 0.25, usedItemIds: [], uncertaintyNote: 'Local mock; this is not a real prediction.' };
+    case 'decision_prediction': {
+      const parsed = zod.object({ scenario: zod.object({ options: zod.array(zod.string()) }) }).safeParse(input);
+      const choice = parsed.success ? parsed.data.scenario.options[0] ?? '' : '';
+      return { predictedChoice: choice, predictedReason: 'Mock placeholder reason: the first supplied option is used for demonstration; no personalized modeling was performed.', confidence: 0.05, usedItemIds: [], uncertaintyNote: 'Local mock-only placeholder; this is not a real prediction.' };
+    }
     case 'shadow_generation': return { draft: '', styleNotes: [], uncertainties: ['Local mock; no personalized modeling was performed.'] };
     case 'evaluation': return { choiceCorrect: false, reasonScore: 0, mainMismatch: 'No model evaluation was performed.', suggestedModelUpdate: '', newEvidence: [] };
   }

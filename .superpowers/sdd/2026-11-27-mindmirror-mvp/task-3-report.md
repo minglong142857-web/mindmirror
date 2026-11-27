@@ -48,5 +48,47 @@ The disposable database file was removed after verification. No seed scenarios w
 
 ## Concerns
 
-- The built-in mock decision provider currently returns an empty predicted choice. The service persists that schema-valid abstention, so mock-mode evaluations will score it as incorrect when the user answers. The provider remains visibly labeled as a local deterministic mock. No real-model behavior was exercised because API credentials were not configured.
 - Account deletion is exposed as a server-side demo-user `DELETE` route because the MVP has no authentication; this matches the requested single-demo-user API contract but should be revisited when login is introduced.
+
+## Fix-Round 1
+
+Review findings addressed:
+
+- High-sensitivity interview submissions now persist locally and skip every provider call by default. They create no candidate cognition unless `allowThirdPartyProcessing: true` is explicitly supplied. The local-only response identifies that path.
+- The deterministic mock now chooses the first supplied scenario option with 0.05 confidence and an explicit mock-only placeholder reason. Decision model output is refined with a scenario-specific Zod rule, so a provider choice outside the supplied options is retried once and rejected without persistence.
+- Interview prior evidence queries and decision cognition contexts exclude evidence with `expiresAt <= now`; decision context also excludes expired cognition status items.
+
+TDD evidence: before the fix, the new focused tests failed on five expected findings: the high-sensitivity submission called the provider; expired evidence appeared in interview and decision contexts; the mock persisted an empty choice; and an out-of-options model choice was accepted.
+
+Disposable database preparation and migration:
+
+```text
+DATABASE_URL=file:./prisma/fix1-test.db npx tsx src/lib/db/prepare.ts
+DEBUG='prisma:*' DATABASE_URL=file:./prisma/fix1-test.db npx prisma migrate deploy
+```
+
+Result: all four existing migrations applied successfully to `prisma/fix1-test.db`.
+
+Fix-round verification:
+
+```text
+DATABASE_URL=file:./prisma/fix1-test.db npm test -- tests/services
+4 test files passed; 16 tests passed.
+
+DATABASE_URL=file:./prisma/fix1-test.db npm test
+11 test files passed; 40 tests passed.
+
+npm run lint
+Passed with no warnings or errors.
+
+npm run typecheck
+Passed.
+
+DATABASE_URL=file:./prisma/fix1-test.db npm run build
+Passed. The production build included all API routes.
+
+git diff --check
+Passed.
+```
+
+The fix-round disposable database file was removed after verification. No real-model behavior was exercised because API credentials were not configured.
