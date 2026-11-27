@@ -1,0 +1,45 @@
+# Task 1 Report: App and Persistent Data Foundation
+
+## Result
+
+Implemented and committed the MindMirror app foundation, Prisma 7 SQLite persistence layer, initial fictional demo user, and database integration test.
+
+## Files Changed
+
+- `package.json`, `package-lock.json`: Next.js 16/React 19, TypeScript, Prisma 7 with `better-sqlite3` adapter, Zod, Vitest, Tailwind, Lucide; dev/build/start/lint/typecheck/test/database scripts.
+- `tsconfig.json`, `next.config.ts`, `postcss.config.mjs`, `eslint.config.mjs`, `next-env.d.ts`: app and tool configuration.
+- `.env.example`, `.gitignore`: local SQLite configuration and generated/runtime exclusions.
+- `src/app/layout.tsx`, `src/app/globals.css`, `src/app/page.tsx`: root shell baseline only.
+- `prisma/schema.prisma`: all thirteen scoped entities and relations, indexes, string enum-like states, separate predictions/answers/evaluations, and deletion behavior.
+- `prisma.config.ts`, `prisma/migrations/20261127132456_init/migration.sql`, `prisma/migrations/20261127132749_item_evidence_cascade/migration.sql`, `prisma/migrations/migration_lock.toml`: Prisma 7 configuration and initial/corrective migrations.
+- `src/lib/db/prisma.ts`: development-safe singleton using PrismaBetterSqlite3.
+- `src/lib/db/prepare.ts`: creates the local SQLite file and parent directory before Prisma CLI migration.
+- `src/lib/db/seed.ts`: idempotent fictional demo user seed.
+- `tests/db/schema.test.ts`: verifies deleting a cognitive item cascades its evidence link while preserving evidence.
+
+## Verification
+
+- Red test: `DATABASE_URL='file:./prisma/dev.db' npm run test -- tests/db/schema.test.ts` failed at the restrictive CognitiveItem-to-link foreign key (`Foreign key constraint violated on the foreign key`).
+- Green test: same command passed: `Test Files 1 passed`, `Tests 1 passed`.
+- Fresh database: `DATABASE_URL='file:/tmp/mindmirror-task1-fresh.db' npm run db:setup` applied both migrations and ran the seed successfully.
+- Seed verification: fresh database contained exactly one user, `demo@mindmirror.invalid`, named `Mira Example (fictional demo)`; rerunning the seed succeeded without adding a duplicate.
+- `npm run lint`: passed with no warnings or errors.
+- `npm run typecheck`: passed.
+- `npm run build`: passed; Next.js generated the root and not-found static routes.
+- `git diff --check`: passed.
+
+## Self-Review
+
+- Every user-owned model (Conversation, Message, Evidence, CognitiveItem, CognitiveItemEvidence, DecisionScenario, Prediction, DecisionSample, PredictionEvaluation, ShadowTask, ModelRun, UserCorrection) carries a `userId` relation to User.
+- Evidence-to-cognition links carry a `polarity` field and cascade on deletion of either linked record; deleting a cognitive item does not delete its source evidence.
+- User deletion cascades through all user-scoped product records. Optional source/correction references use `SetNull` where retaining the parent record is preferable.
+- Prediction, DecisionSample, and PredictionEvaluation are separate records. The Task 1 schema does not implement any domain/provider behavior.
+
+## Concerns
+
+- Prisma's schema engine in this environment returned an empty error when the configured SQLite file did not yet exist. The `db:migrate` script now initializes the file with `better-sqlite3`; a fresh-database `db:setup` verified this path.
+- The database test uses the configured local SQLite database. Run tests serially if additional suites share the same database file.
+
+## Commit
+
+`19a3713f48a4c51e79de3201d6feaf9d6b6cdd74` (`feat(mindmirror): add app and sqlite data foundation`).
