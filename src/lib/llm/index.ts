@@ -1,19 +1,19 @@
 import type { z } from 'zod';
+import { ZodError } from 'zod';
 import { ModelOutputValidationError } from './types';
 
 export async function runWithValidationRetry<T>(
   run: () => Promise<unknown>,
   schema: z.ZodType<T>,
 ): Promise<T> {
-  let lastError: unknown;
   for (let attempt = 0; attempt < 2; attempt += 1) {
+    const output = await run();
     try {
-      return schema.parse(await run());
+      return schema.parse(output);
     } catch (error) {
-      lastError = error;
+      if (!(error instanceof ZodError)) throw error;
     }
   }
-  void lastError;
   throw new ModelOutputValidationError();
 }
 

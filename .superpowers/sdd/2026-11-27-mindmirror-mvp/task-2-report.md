@@ -38,7 +38,30 @@ The domain and LLM focus suite was rerun after the final metric and Chinese-toke
   ```
 
 - Final verification: `npm test` exited 0 (`7` files, `23` tests passed); `npm run lint` and `npm run typecheck` both exited 0.
-- Retry-helper review: `runWithValidationRetry` currently catches provider/network exceptions as if they were validation failures, retries them, then replaces the original error with `ModelOutputValidationError`. This can issue an unnecessary second API request and obscures the cause. It remains unchanged in this score-only fix and should be narrowed to schema validation failures in a separate provider-boundary change.
+- Retry-helper review: the initial helper retried and masked provider/network failures. Fix-Round 2 below resolves this by retrying only schema validation failures and preserving provider errors unchanged.
+
+## Fix-Round 2: Preserve Provider Errors
+
+- RED command: `npm test -- tests/llm/provider.test.ts` exited 1. Exact failing output:
+
+  ```text
+  × propagates provider failures unchanged without retrying
+  AssertionError: expected ModelOutputValidationError: Model output … to be Error: upstream unavailable
+  - "message": "upstream unavailable"
+  + "message": "Model output did not match the required structured response."
+  Test Files  1 failed (1)
+  Tests  1 failed | 4 passed (5)
+  ```
+
+- The helper now awaits provider execution outside the schema-parse catch. Provider exceptions propagate unchanged after one call; only `ZodError` from output validation triggers the single retry. Invalid output after the retry still fails closed with `ModelOutputValidationError`.
+- GREEN command: `npm test -- tests/llm/provider.test.ts` exited 0. Exact summary:
+
+  ```text
+  Test Files  1 passed (1)
+  Tests  5 passed (5)
+  ```
+
+- Final verification: `npm test` exited 0 (`7` files, `24` tests passed); `npm run lint` and `npm run typecheck` both exited 0.
 
 ## Scope Notes
 

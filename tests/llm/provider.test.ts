@@ -25,6 +25,14 @@ describe('model provider boundary', () => {
     expect(run).toHaveBeenCalledTimes(2);
   });
 
+  it('propagates provider failures unchanged without retrying', async () => {
+    const schema = z.object({ answer: z.string() });
+    const networkError = new Error('upstream unavailable');
+    const run = vi.fn().mockRejectedValue(networkError);
+    await expect(runWithValidationRetry(run, schema)).rejects.toBe(networkError);
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
   it('labels deterministic restrained mock results explicitly', async () => {
     const provider = new MockProvider();
     const result = await provider.run('extraction', { text: 'I sometimes prefer a plan' }, z.object({ hypotheses: z.array(z.object({ claim: z.string(), confidence: z.number() })) }));
