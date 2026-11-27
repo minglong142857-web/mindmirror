@@ -1,0 +1,6 @@
+[
+  { "id": "real-1", "predictedChoice": "A", "actualChoice": "A", "confidence": 0.7, "provenance": "real", "evidenceIds": ["e1", "e2"], "corrected": false },
+  { "id": "real-2", "predictedChoice": "B", "actualChoice": "A", "confidence": 0.8, "provenance": "real", "evidenceIds": ["e3"], "corrected": true },
+  { "id": "mock-1", "predictedChoice": "A", "actualChoice": "A", "confidence": 0.5, "provenance": "mock", "evidenceIds": [], "corrected": false },
+  { "id": "seed-1", "predictedChoice": "C", "actualChoice": "B", "confidence": 0.4, "provenance": "seed", "evidenceIds": ["seed-e1"], "corrected": true }
+]

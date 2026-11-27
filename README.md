@@ -26,7 +26,7 @@ npm run dev -- --webpack --hostname 127.0.0.1
 
 默认使用显式标记的本机 Mock。它保存访谈证据、给出固定追问，不从访谈推断新认知；盲测用第一个有效选项演示流程。影子任务当前接受手动填写的草稿。Mock 与虚构种子指标仅用于验证流程。
 
-配置真实提供方时，在本地 `.env` 中填写服务器端变量并重启应用。OpenAI-compatible Responses API 优先于 Chat Completions；可用 `RESPONSES_*` 配置 sol 等端点。模型 ID 和 JSON 输出支持以提供方当前账号和区域为准。本项目尚未用真实凭据完成端到端质量验证。
+配置真实提供方时，在本地 `.env` 中填写服务器端变量并重启应用。OpenAI-compatible Responses API 优先于 Chat Completions；可用 `RESPONSES_*` 配置 sol 等端点。模型 ID 和 JSON 输出支持以提供方当前账号和区域为准。已完成一次 sol Responses 合成输入合约验证；尚未完成真实用户数据端到端质量评估。
 
 ```dotenv
 # OpenAI-compatible Responses API（例如 sol）
@@ -63,6 +63,8 @@ npm run test
 npm run build
 npx playwright install chromium
 npm run test:e2e
+npm run eval:prediction
+npm run verify:responses
 ```
 
-Playwright 启动临时回环服务，使用独立的临时 SQLite 文件和 Mock。也可用 `MINDMIRROR_CHROME=1 npm run test:e2e` 验证已安装的 Chrome。后续优先区分真实样本与演示样本的指标、验证真实提供方质量，并在引入远程访问前补齐鉴权与数据保护。
+Playwright 启动临时回环服务，使用独立的临时 SQLite 文件和 Mock。也可用 `MINDMIRROR_CHROME=1 npm run test:e2e` 验证已安装的 Chrome。后续优先把数据库中的预测导出为评测 observation、区分真实样本与演示样本、扩大真实提供方回归评测，并在引入远程访问前补齐鉴权与数据保护。评测 harness 说明见 `evals/README.md`。

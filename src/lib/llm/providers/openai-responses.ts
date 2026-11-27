@@ -3,6 +3,7 @@ import { buildPurposePrompt } from '../prompts';
 import type { ModelProvider, ModelPurpose } from '../types';
 
 const responseTextSchema = z.object({
+  usage: z.unknown().optional(),
   output_text: z.string().optional(),
   output: z.array(z.object({
     content: z.array(z.object({
@@ -23,14 +24,26 @@ function parseJsonObjectText(text: string): unknown {
   }
 }
 
-function extractOutputText(envelope: unknown): string {
+function extractOutput(envelope: unknown): { text: string; usage?: unknown } {
   const parsed = responseTextSchema.parse(envelope);
-  if (parsed.output_text) return parsed.output_text;
+  if (parsed.output_text) return { text: parsed.output_text, usage: parsed.usage };
   const parts = (parsed.output ?? []).flatMap((item) => item.content ?? [])
     .filter((part) => typeof part.text === 'string')
     .map((part) => part.text as string);
   if (!parts.length) throw new Error('Responses API returned no text output.');
-  return parts.join('');
+  return { text: parts.join(''), usage: parsed.usage };
+}
+
+export interface ResponsesRunMeta {
+  model: string;
+  effort: string;
+  latencyMs: number;
+  usage?: unknown;
+}
+
+export interface ResponsesRunResult<T> {
+  output: T;
+  meta: ResponsesRunMeta;
 }
 
 export class OpenAIResponsesProvider implements ModelProvider {
@@ -46,7 +59,12 @@ export class OpenAIResponsesProvider implements ModelProvider {
   }
 
   async run<T>(purpose: ModelPurpose, input: unknown, schema: z.ZodType<T>): Promise<T> {
+    return (await this.runWithMeta(purpose, input, schema)).output;
+  }
+
+  async runWithMeta<T>(purpose: ModelPurpose, input: unknown, schema: z.ZodType<T>): Promise<ResponsesRunResult<T>> {
     if (!this.apiKey) throw new Error('Responses provider requires RESPONSES_API_KEY or ALTAPI_API_KEY.');
+    const startedAt = Date.now();
     const response = await fetch(`${this.baseUrl}/responses`, {
       method: 'POST',
       headers: { authorization: `Bearer ${this.apiKey}`, 'content-type': 'application/json' },
@@ -62,7 +80,8 @@ export class OpenAIResponsesProvider implements ModelProvider {
     });
     if (!response.ok) throw new Error(`Responses provider returned HTTP ${response.status}.`);
     const envelope: unknown = await response.json();
-    const text = extractOutputText(envelope).trim();
-    return schema.parse(parseJsonObjectText(text));
+    const extracted = extractOutput(envelope);
+    const output = schema.parse(parseJsonObjectText(extracted.text.trim()));
+    return { output, meta: { model: this.model, effort: this.effort, latencyMs: Date.now() - startedAt, usage: extracted.usage } };
   }
 }

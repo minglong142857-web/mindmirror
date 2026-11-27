@@ -49,7 +49,7 @@ MindMirror 的目标不是做一个“聊天 + 标签”的界面，而是开源
 
 - 标准化决策情境格式；
 - predicted choice / confidence / used evidence 的审计表；
-- 预测准确率、校准误差、证据覆盖率；
+- 预测准确率、Brier score、校准误差、证据覆盖率；
 - 真人题与合成题分离。
 
 ### 5. Correction Loop（纠错更新）
@@ -98,13 +98,16 @@ MindMirror 不能用“看起来像懂我”作为验收。最低技术标准应
 - SQLite/Prisma 证据、认知、预测、纠错模型；
 - 预测先落库再揭晓；
 - 种子、lint/typecheck/test/build/E2E；
-- OpenAI-compatible Responses provider 初版。
+- OpenAI-compatible Responses provider 初版；
+- `core/prediction-quality.ts` 纯函数评测核心：accuracy、mean confidence、Brier score、ECE、correction rate、evidence coverage，并按 provenance 分组；
+- `npm run eval:prediction` fixture 评测入口；
+- `npm run verify:responses` provider 合约检查；2026-11-28 已用 sol/gpt-6.2-sol 完成一次合成输入 live 验证，schema 成功、预测选项合法、input 188 tokens、output 119 tokens、latency 6.19s。
 
 仍未完成：
 
-- 真实 provider 的端到端质量验证；
+- 真实用户数据上的 provider 端到端质量评估；
 - 假设合并/拆分和 probe 信息增益；
-- 真实数据与演示数据指标分离；
+- 数据库预测自动导出为评测 observation，并强制区分真实数据与演示数据；
 - 登录、鉴权、数据库加密；
 - 开源仓库整理、license、贡献指南、示例数据集。
 

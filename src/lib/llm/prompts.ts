@@ -9,7 +9,16 @@ const instructions: Record<ModelPurpose, string> = {
   shadow_generation: 'Draft a useful response using only supplied style context. Mark uncertain style choices; do not act externally.',
   evaluation: 'Compare prediction or draft against the user outcome. Be specific, restrained, and suggest evidence-backed updates only.',
 };
+const contracts: Record<ModelPurpose, string> = {
+  chat_reply: '{"reply": string, "suggestedFollowUp": string|null}',
+  extraction: '{"hypotheses": [{"claim": string, "category": string, "scope": string, "confidence": number, "evidenceQuote": string, "polarity": "support"|"counter"|"context"}]}',
+  hypothesis_update: '{"updates": [{"itemId": string, "status": "hypothesis"|"supported"|"confirmed"|"disputed"|"rejected"|"expired", "confidence": number, "explanation": string}]}',
+  probe_design: '{"bestProbe": string, "why": string, "targetItemIds": string[], "expectedSignal": string}',
+  decision_prediction: '{"predictedChoice": string, "predictedReason": string, "confidence": number, "usedItemIds": string[], "uncertaintyNote": string}',
+  shadow_generation: '{"draft": string, "styleNotes": string[], "uncertainties": string[]}',
+  evaluation: '{"choiceCorrect": boolean, "reasonScore": number, "mainMismatch": string, "suggestedModelUpdate": string, "newEvidence": string[]}',
+};
 
 export function buildPurposePrompt(purpose: ModelPurpose, input: unknown): string {
-  return `${instructions[purpose]}\nReturn only JSON matching the required response schema.\n\nInput:\n${JSON.stringify(input)}`;
+  return `${instructions[purpose]}\nReturn only one JSON object with exactly these top-level keys and value types: ${contracts[purpose]}\nDo not use snake_case aliases, markdown fences, explanations, or extra keys.\n\nInput:\n${JSON.stringify(input)}`;
 }
