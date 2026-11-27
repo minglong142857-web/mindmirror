@@ -46,7 +46,7 @@ Can a local-first system learn a person's decision-relevant cognitive patterns i
 
 ## Immediate implementation order
 
-1. Correction effectiveness harness.
+1. Correction effectiveness harness. `core/correction-effectiveness.ts` 已有纯函数核心：adoption/overcorrection/persistence/mean delta；下一步接真实实验数据。
 2. Hypothesis update persistence audit.
 3. Probe scoring/abstention core.
 4. Frozen synthetic benchmark corpus.
