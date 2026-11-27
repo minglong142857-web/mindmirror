@@ -1,0 +1,32 @@
+import { z } from 'zod';
+import { prisma } from '../db/prisma';
+import { buildModelContext } from '../llm/context';
+import { extractionSchema, probeDesignSchema } from '../llm/schemas';
+import { getProvider, runStructured, shortText, type ServiceOptions } from './shared';
+
+const interviewContextSchema = z.object({ title: z.string().trim().max(160).optional(), scope: z.string().trim().max(120).default('general'), sensitivity: z.enum(['low', 'medium', 'high']).default('low') });
+
+export async function submitInterview(userId: string, text: string, context: unknown = {}, options: ServiceOptions = {}) {
+  const content = shortText.parse(text);
+  const parsedContext = interviewContextSchema.parse(context);
+  const provider = getProvider(options.provider);
+  const priorEvidence = await prisma.evidence.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 30 });
+  const modelContext = buildModelContext({ evidence: priorEvidence.map((item) => ({ id: item.id, summary: item.quote, sensitivity: item.sensitivity })) });
+  const extraction = await runStructured(provider, 'extraction', { text: content, context: parsedContext, priorEvidence: modelContext }, extractionSchema);
+  const probe = await runStructured(provider, 'probe_design', { hypotheses: extraction.hypotheses.slice(0, 1), context: modelContext }, probeDesignSchema);
+  const hypothesis = extraction.hypotheses[0];
+
+  return prisma.$transaction(async (tx) => {
+    const conversation = await tx.conversation.create({ data: { userId, title: parsedContext.title || content.slice(0, 80) } });
+    const message = await tx.message.create({ data: { userId, conversationId: conversation.id, role: 'user', content } });
+    const evidence = await tx.evidence.create({ data: { userId, quote: content, sourceType: 'interview', sensitivity: parsedContext.sensitivity, kind: 'observation', conversationId: conversation.id, messageId: message.id } });
+    let savedHypothesis = null;
+    if (hypothesis) {
+      const item = await tx.cognitiveItem.create({ data: { userId, title: hypothesis.claim, description: `Candidate assumption: ${hypothesis.claim}`, category: hypothesis.category, scope: hypothesis.scope || parsedContext.scope, status: 'hypothesis', confidence: Math.max(0, Math.min(1, hypothesis.confidence)) } });
+      await tx.cognitiveItemEvidence.create({ data: { userId, cognitiveItemId: item.id, evidenceId: evidence.id, polarity: hypothesis.polarity, note: hypothesis.evidenceQuote.slice(0, 500) } });
+      savedHypothesis = item;
+    }
+    await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, bestProbe: probe.bestProbe.trim() || null } } });
+    return { conversationId: conversation.id, messageId: message.id, evidence, hypothesis: savedHypothesis, bestProbe: probe.bestProbe.trim() || null };
+  });
+}

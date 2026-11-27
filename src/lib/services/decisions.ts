@@ -1,0 +1,46 @@
+import { z } from 'zod';
+import { prisma } from '../db/prisma';
+import { evaluatePrediction } from '../domain/decisions';
+import { buildModelContext } from '../llm/context';
+import { decisionPredictionSchema } from '../llm/schemas';
+import { getProvider, runStructured, reasonText, type ServiceOptions, shortText } from './shared';
+
+export async function prepareDecision(userId: string, scenarioId: string, options: ServiceOptions = {}) {
+  const id = shortText.parse(scenarioId);
+  const scenario = await prisma.decisionScenario.findFirst({ where: { id, userId, status: { not: 'archived' } } });
+  if (!scenario) throw new Error('Scenario not found.');
+  const items = await prisma.cognitiveItem.findMany({ where: { userId, status: { in: ['hypothesis', 'supported', 'confirmed', 'disputed'] } }, include: { evidence: { include: { evidence: true } } } });
+  const context = buildModelContext({ evidence: items.flatMap((item) => item.evidence.map((link) => ({ id: link.evidence.id, summary: `${item.title}: ${link.evidence.quote}`, sensitivity: link.evidence.sensitivity }))) });
+  const provider = getProvider(options.provider);
+  const result = await runStructured(provider, 'decision_prediction', { scenario: { title: scenario.title, prompt: scenario.prompt, options: scenario.options }, context }, decisionPredictionSchema);
+  const prediction = await prisma.$transaction(async (tx) => {
+    const created = await tx.prediction.create({ data: { userId, scenarioId: id, choice: result.predictedChoice, reason: result.predictedReason, confidence: Math.max(0, Math.min(1, result.confidence)) } });
+    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: result.usedItemIds.length } } });
+    return created;
+  });
+  void prediction;
+  return { scenario: { id: scenario.id, title: scenario.title, prompt: scenario.prompt, options: scenario.options } };
+}
+
+export async function answerDecision(userId: string, scenarioId: string, choice: string, reason: string) {
+  const id = shortText.parse(scenarioId);
+  const parsedChoice = shortText.parse(choice);
+  const parsedReason = reasonText.parse(reason);
+  return prisma.$transaction(async (tx) => {
+    const scenario = await tx.decisionScenario.findFirst({ where: { id, userId } });
+    if (!scenario) throw new Error('Scenario not found.');
+    const options = z.array(z.string()).safeParse(scenario.options);
+    if (options.success && !options.data.includes(parsedChoice)) throw new Error('Invalid answer choice.');
+    const prediction = await tx.prediction.findFirst({ where: { userId, scenarioId: id, sample: null }, orderBy: { createdAt: 'desc' } });
+    if (!prediction) throw new Error('No pending prediction.');
+    const sample = await tx.decisionSample.create({ data: { userId, scenarioId: id, predictionId: prediction.id, actualChoice: parsedChoice, actualReason: parsedReason } });
+    const evaluation = evaluatePrediction({ choice: prediction.choice, reason: prediction.reason, confidence: prediction.confidence }, { choice: parsedChoice, reason: parsedReason });
+    const savedEvaluation = await tx.predictionEvaluation.create({ data: { userId, predictionId: prediction.id, decisionSampleId: sample.id, ...evaluation } });
+    let correction = null;
+    if (!evaluation.choiceCorrect) {
+      const evidence = await tx.evidence.create({ data: { userId, quote: `Decision correction: expected ${prediction.choice}; user chose ${parsedChoice}. ${parsedReason}`.slice(0, 2000), sourceType: 'decision', sourceId: id, sensitivity: 'low', kind: 'counter' } });
+      correction = await tx.userCorrection.create({ data: { userId, evidenceId: evidence.id, targetType: 'decision', correctionType: 'decision_denial', details: `Stored prediction ${prediction.id} did not match the user's answer.` } });
+    }
+    return { prediction: { id: prediction.id, choice: prediction.choice, reason: prediction.reason, confidence: prediction.confidence }, answer: sample, evaluation: savedEvaluation, correction };
+  });
+}
