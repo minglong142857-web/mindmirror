@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { runWithValidationRetry } from '../../src/lib/llm';
+import { runStructured } from '../../src/lib/services/shared';
 import { MockProvider } from '../../src/lib/llm/providers/mock';
 import { purposeSchemas } from '../../src/lib/llm/schemas';
 import { MODEL_PURPOSES } from '../../src/lib/llm/types';
@@ -21,6 +22,18 @@ describe('model provider boundary', () => {
     const run = vi.fn().mockResolvedValueOnce({ answer: 1 }).mockResolvedValueOnce({ answer: 'valid' });
     await expect(runWithValidationRetry(run, schema)).resolves.toEqual({ answer: 'valid' });
     expect(run).toHaveBeenCalledTimes(2);
+  });
+
+
+  it('passes schema validation feedback into the provider retry input', async () => {
+    const schema = z.object({ answer: z.string() });
+    const run = vi.fn().mockResolvedValueOnce({ answer: 1 }).mockResolvedValueOnce({ answer: 'valid' });
+    const provider = { label: 'Retry test provider', run };
+    await expect(runStructured(provider, 'evaluation', { original: true }, schema)).resolves.toEqual({ answer: 'valid' });
+    expect(run).toHaveBeenCalledTimes(2);
+    const secondInput = run.mock.calls[1][1] as { input: unknown; validationFeedback: { issues: Array<{ path: string }> } };
+    expect(secondInput.input).toEqual({ original: true });
+    expect(secondInput.validationFeedback.issues[0].path).toBe('answer');
   });
 
   it('fails closed when the retry is still malformed', async () => {

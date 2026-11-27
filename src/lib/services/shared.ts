@@ -14,7 +14,16 @@ export function getProvider(provider?: ModelProvider): ModelProvider {
 }
 
 export function runStructured<T>(provider: ModelProvider, purpose: ModelPurpose, input: unknown, schema: z.ZodType<T>): Promise<T> {
-  return runWithValidationRetry(() => provider.run(purpose, input, z.unknown()), schema);
+  return runWithValidationRetry((attempt, validationError) => {
+    const retryInput = attempt === 0 ? input : {
+      input,
+      validationFeedback: {
+        instruction: 'Previous output failed schema validation. Return only JSON with the exact required keys and types.',
+        issues: validationError?.issues.map((issue) => ({ path: issue.path.join('.'), code: issue.code, message: issue.message })) ?? [],
+      },
+    };
+    return provider.run(purpose, retryInput, z.unknown());
+  }, schema);
 }
 
 export const shortText = z.string().trim().min(1).max(12000);
