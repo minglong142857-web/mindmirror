@@ -3,6 +3,7 @@ import { prisma } from '../db/prisma';
 import { evaluatePrediction } from '../domain/decisions';
 import { buildModelContext } from '../llm/context';
 import { decisionPredictionSchema } from '../llm/schemas';
+import { getProviderRunMeta } from '../llm/types';
 import { getProvider, runStructured, reasonText, type ServiceOptions, shortText } from './shared';
 
 export async function prepareDecision(userId: string, scenarioId: string, options: ServiceOptions = {}) {
@@ -20,9 +21,11 @@ export async function prepareDecision(userId: string, scenarioId: string, option
     predictedChoice: z.string().refine((choice) => scenarioOptions.includes(choice)),
   });
   const result = await runStructured(provider, 'decision_prediction', { scenario: { title: scenario.title, prompt: scenario.prompt, options: scenarioOptions }, context }, predictionSchema);
+  const providerRun = getProviderRunMeta(provider);
+  const providerRunJson = providerRun ? JSON.parse(JSON.stringify(providerRun)) : undefined;
   const prediction = await prisma.$transaction(async (tx) => {
     const created = await tx.prediction.create({ data: { userId, scenarioId: id, choice: result.predictedChoice, reason: result.predictedReason, confidence: Math.max(0, Math.min(1, result.confidence)), usedItemIds: result.usedItemIds, provenance: scenario.provenance } });
-    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: result.usedItemIds.length } } });
+    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: result.usedItemIds.length, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
     return created;
   });
   void prediction;

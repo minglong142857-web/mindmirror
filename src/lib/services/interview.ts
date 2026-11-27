@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { prisma } from '../db/prisma';
 import { buildModelContext } from '../llm/context';
 import { extractionSchema, probeDesignSchema } from '../llm/schemas';
+import { getProviderRunMeta } from '../llm/types';
 import { getProvider, runStructured, shortText, type ServiceOptions } from './shared';
 
 const interviewContextSchema = z.object({ title: z.string().trim().max(160).optional(), scope: z.string().trim().max(120).default('general'), sensitivity: z.enum(['low', 'medium', 'high']).default('low'), allowThirdPartyProcessing: z.boolean().default(false) });
@@ -27,6 +28,8 @@ export async function submitInterview(userId: string, text: string, context: unk
   const probe = await runStructured(provider, 'probe_design', { hypotheses: extraction.hypotheses.slice(0, 1), context: modelContext }, probeDesignSchema);
   const hypothesis = extraction.hypotheses[0];
 
+  const providerRun = getProviderRunMeta(provider);
+  const providerRunJson = providerRun ? JSON.parse(JSON.stringify(providerRun)) : undefined;
   return prisma.$transaction(async (tx) => {
     const conversation = await tx.conversation.create({ data: { userId, title: parsedContext.title || content.slice(0, 80) } });
     const message = await tx.message.create({ data: { userId, conversationId: conversation.id, role: 'user', content } });
@@ -37,7 +40,7 @@ export async function submitInterview(userId: string, text: string, context: unk
       await tx.cognitiveItemEvidence.create({ data: { userId, cognitiveItemId: item.id, evidenceId: evidence.id, polarity: hypothesis.polarity, note: hypothesis.evidenceQuote.slice(0, 500) } });
       savedHypothesis = item;
     }
-    await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, bestProbe: probe.bestProbe.trim() || null } } });
+    await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, bestProbe: probe.bestProbe.trim() || null, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
     return { conversationId: conversation.id, messageId: message.id, evidence, hypothesis: savedHypothesis, bestProbe: probe.bestProbe.trim() || null, localOnly: false };
   });
 }

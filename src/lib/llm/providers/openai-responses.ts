@@ -55,6 +55,7 @@ export interface ResponsesRunResult<T> {
 
 export class OpenAIResponsesProvider implements ModelProvider {
   readonly label = 'OpenAI-compatible Responses API';
+  lastRunMeta?: ResponsesRunMeta;
   private readonly apiKey = process.env.RESPONSES_API_KEY ?? process.env.ALTAPI_API_KEY;
   private readonly baseUrl = (process.env.RESPONSES_BASE_URL ?? process.env.ALTAPI_BASE_URL ?? 'https://api.independent-review-api.cc/v1').replace(/\/$/, '');
   private readonly model = process.env.RESPONSES_MODEL ?? process.env.ALTAPI_MODEL ?? 'gpt-6.2-sol';
@@ -89,6 +90,8 @@ export class OpenAIResponsesProvider implements ModelProvider {
     const envelope: unknown = await response.json();
     const extracted = extractOutput(envelope);
     const output = schema.parse(parseJsonObjectText(extracted.text.trim()));
-    return { output, meta: { model: this.model, effort: this.effort, latencyMs: Date.now() - startedAt, usage: extracted.usage } };
+    const meta = { model: this.model, effort: this.effort, latencyMs: Date.now() - startedAt, usage: extracted.usage };
+    this.lastRunMeta = meta;
+    return { output, meta };
   }
 }

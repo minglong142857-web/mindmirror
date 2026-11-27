@@ -11,6 +11,17 @@ export interface ModelProvider {
   run<T>(purpose: ModelPurpose, input: unknown, schema: z.ZodType<T>): Promise<T>;
 }
 
+export interface ProviderRunMeta {
+  model?: string;
+  effort?: string;
+  latencyMs?: number;
+  usage?: unknown;
+}
+
+export function getProviderRunMeta(provider: ModelProvider): ProviderRunMeta | undefined {
+  return 'lastRunMeta' in provider ? provider.lastRunMeta as ProviderRunMeta | undefined : undefined;
+}
+
 export class ModelOutputValidationError extends Error {
   constructor() {
     super('Model output did not match the required structured response.');
