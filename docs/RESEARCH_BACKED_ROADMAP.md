@@ -1,0 +1,53 @@
+# Research-backed roadmap for MindMirror
+
+Status: working synthesis for implementation. Citations must be verified before public release.
+
+## Research question
+
+Can a local-first system learn a person's decision-relevant cognitive patterns in a way that is evidence-linked, calibrated, correctable, privacy-preserving, and measurably better than a generic LLM transcript summary?
+
+## Research foundations to verify and implement
+
+1. **Memory-augmented agents are not enough.** Generative Agents, MemGPT, MemoryBank and related systems show that retrieval + reflection can sustain behavior, but retrieval does not prove correctness. MindMirror therefore treats memory as evidence, not truth.
+2. **Human preference/plan inference is probabilistic.** Inverse reinforcement learning, Bayesian theory-of-mind, and preference elicitation imply hypotheses must carry uncertainty and competing explanations, not persona labels.
+3. **Active learning beats passive accumulation.** Uncertainty sampling and query-by-committee motivate probes that maximally separate competing hypotheses under a budget.
+4. **Calibration is measurable.** Reliability diagrams, ECE and Brier score are already represented in `core/prediction-quality.ts`; correctness must be evaluated against pre-registered predictions.
+5. **Abstention is necessary.** Selective prediction literature supports low-confidence refusal rather than forced claims.
+6. **Corrections need causal effect.** A correction is successful only if it changes later probe choice, prediction, or hypothesis confidence in a measurable direction.
+7. **Psychometrics warns against thin evidence.** Reliability/validity and item response theory imply repeated situations, varied contexts, and no claims from one-off self-report.
+8. **Privacy requires data minimization.** High-sensitivity raw evidence should remain local; model context should use the minimum sufficient evidence representation.
+
+## Execution plan
+
+### Phase A — research verification layer
+- Build `docs/research/` with one verified note per paper: claim, method, limitation, implication for MindMirror.
+- Verify exact bibliographic metadata with DOI/arXiv before release.
+- No paper may be cited in README until verified.
+
+### Phase B — correction effectiveness harness
+- Synthetic controlled experiments: initial evidence -> prediction -> correction -> related probe/prediction.
+- Metrics: correction adoption rate, overcorrection rate, persistence after contradictory evidence, calibration before/after.
+- Use `provenance=synthetic`; never mix with real user metrics.
+
+### Phase C — active probe engine
+- Competing hypotheses as explicit candidates.
+- Score probe by expected information gain, cost, sensitivity, and repetition penalty.
+- Abstain when no probe has enough expected value.
+
+### Phase D — benchmark suite and release gate
+- Fixed synthetic benchmark corpus with frozen scenarios and expected behavioral invariants.
+- Provider reliability regression gate already started; extend to correction and probing.
+- CI must run deterministic tests; live provider benchmarks remain explicit/local.
+
+### Phase E — open-source technical product
+- Package provider-independent core separately from workbench UI.
+- Document threat model, evaluation protocol, limitations, and non-goals.
+- Publish only after citation verification, license confirmation, and reproducible benchmark instructions.
+
+## Immediate implementation order
+
+1. Correction effectiveness harness.
+2. Hypothesis update persistence audit.
+3. Probe scoring/abstention core.
+4. Frozen synthetic benchmark corpus.
+5. Verified research notes.
