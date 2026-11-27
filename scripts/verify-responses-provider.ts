@@ -52,6 +52,8 @@ async function main() {
   const all = process.argv.includes('--all');
   const purposeArg = process.argv.find((arg) => arg.startsWith('--purpose='))?.split('=')[1] as ModelPurpose | undefined;
   const purposes = all ? Object.keys(purposeSchemas) as ModelPurpose[] : [purposeArg ?? 'decision_prediction'];
+  const repeat = Math.max(1, Number(process.argv.find((arg) => arg.startsWith('--repeat='))?.split('=')[1] ?? 1));
+  if (!Number.isInteger(repeat) || repeat > 20) throw new Error('--repeat must be an integer from 1 to 20.');
   const provider = new OpenAIResponsesProvider();
   const config = {
     baseUrl: process.env.RESPONSES_BASE_URL ?? process.env.ALTAPI_BASE_URL ?? 'https://api.independent-review-api.cc/v1',
@@ -60,6 +62,7 @@ async function main() {
     keyConfigured: OpenAIResponsesProvider.configured(),
     live,
     purposes,
+    repeat,
   };
   if (!live) {
     process.stdout.write(`${JSON.stringify({ mode: 'dry-run', config, inputs: Object.fromEntries(purposes.map((purpose) => [purpose, cases[purpose]])) }, null, 2)}\n`);
@@ -68,20 +71,23 @@ async function main() {
   if (!config.keyConfigured) throw new Error('Missing RESPONSES_API_KEY or ALTAPI_API_KEY.');
   const startedAt = new Date();
   type CheckResult =
-    | { purpose: ModelPurpose; success: true; output: unknown; meta: { model: string; effort: string; latencyMs: number; usage?: unknown } }
-    | { purpose: ModelPurpose; success: false; error: string; rawOutputPreview?: string };
+    | { purpose: ModelPurpose; repetition: number; success: true; output: unknown; meta: { model: string; effort: string; latencyMs: number; usage?: unknown } }
+    | { purpose: ModelPurpose; repetition: number; success: false; error: string; rawOutputPreview?: string };
   const results: CheckResult[] = [];
   for (const purpose of purposes) {
-    try {
-      const { output, meta } = await provider.runWithMeta(purpose, cases[purpose], purposeSchemas[purpose] as z.ZodType<unknown>);
-      results.push({ purpose, success: true, output, meta });
-    } catch (error) {
-      results.push({
-        purpose,
-        success: false,
-        error: error instanceof Error ? error.message : String(error),
-        ...(error instanceof ResponsesJsonParseError ? { rawOutputPreview: error.rawText.slice(0, 1000) } : {}),
-      });
+    for (let repetition = 1; repetition <= repeat; repetition += 1) {
+      try {
+        const { output, meta } = await provider.runWithMeta(purpose, cases[purpose], purposeSchemas[purpose] as z.ZodType<unknown>);
+        results.push({ purpose, repetition, success: true, output, meta });
+      } catch (error) {
+        results.push({
+          purpose,
+          repetition,
+          success: false,
+          error: error instanceof Error ? error.message : String(error),
+          ...(error instanceof ResponsesJsonParseError ? { rawOutputPreview: error.rawText.slice(0, 1000) } : {}),
+        });
+      }
     }
   }
   const totals = results.reduce((sum, row) => ({
@@ -94,6 +100,18 @@ async function main() {
     successCount: results.filter((row) => row.success).length,
     failureCount: results.filter((row) => !row.success).length,
     totals: { ...totals, estimatedCost: estimateCost(totals.inputTokens, totals.outputTokens, config.baseUrl) },
+    byPurpose: Object.fromEntries(purposes.map((purpose) => {
+      const rows = results.filter((row) => row.purpose === purpose);
+      const successes = rows.filter((row) => row.success);
+      return [purpose, {
+        attempts: rows.length,
+        successes: successes.length,
+        successRate: rows.length ? successes.length / rows.length : null,
+        meanLatencyMs: successes.length ? Math.round(successes.reduce((sum, row) => sum + row.meta.latencyMs, 0) / successes.length) : null,
+        inputTokens: successes.reduce((sum, row) => sum + numericUsage(row.meta.usage, 'input_tokens'), 0),
+        outputTokens: successes.reduce((sum, row) => sum + numericUsage(row.meta.usage, 'output_tokens'), 0),
+      }];
+    })),
     results,
   };
   await mkdir('evals/results', { recursive: true });

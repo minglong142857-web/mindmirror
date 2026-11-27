@@ -8,6 +8,7 @@ This directory is part of the technical core, not the demo UI. It measures wheth
 npm run eval:prediction
 npm run eval:prediction -- path/to/observations.json
 npm run verify:responses
+npm run verify:responses -- --live --all --repeat=3
 npm run verify:responses -- --live
 ```
 
@@ -22,7 +23,7 @@ npm run verify:responses -- --live
 
 `export:predictions` converts persisted answered predictions into observations, expanding `usedItemIds` into linked evidence IDs. `verify:decision-loop` runs the application-level prepare-answer-evaluate loop; dry-run by default, live only with `--live`.
 
-`verify:responses` is a provider contract check. Without `--live` it only prints the exact synthetic input and redacted configuration. With `--live` it sends one small non-personal decision scenario to the configured Responses provider, validates the returned schema, records latency and usage, and writes a local report under `evals/results/`. That results directory is gitignored.
+`verify:responses` is a provider contract check. Without `--live` it only prints the exact synthetic input and redacted configuration. With `--live` it sends small non-personal scenarios; `--repeat=N` repeats the contract benchmark and reports per-purpose success rate, latency, input/output tokens to the configured Responses provider, validates the returned schema, records latency and usage, and writes a local report under `evals/results/`. That results directory is gitignored.
 
 ## Observation format
 

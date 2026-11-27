@@ -101,7 +101,7 @@ MindMirror 不能用“看起来像懂我”作为验收。最低技术标准应
 - OpenAI-compatible Responses provider 初版；
 - `core/prediction-quality.ts` 纯函数评测核心：accuracy、mean confidence、Brier score、ECE、correction rate、evidence coverage，并按 provenance 分组；
 - `npm run eval:prediction` fixture 评测入口；
-- `npm run verify:responses` provider 合约检查；2026-11-28 sol/gpt-6.2-sol 七类 purpose 一轮 one-shot 验证为 6/7 成功，`shadow_generation` 初次偶发非 JSON，单独重试成功，说明结构化输出可靠性必须持续测量；总 input 987、output 1607、latency 52.9s、估算 ¥0.0325。
+- `npm run verify:responses` provider 合约检查；2026-11-28 sol/gpt-6.2-sol 七类 purpose 一轮 one-shot 验证为 6/7 成功，`shadow_generation` 初次偶发非 JSON，单独重试成功，说明结构化输出可靠性必须持续测量；总 input 987、output 1607、latency 52.9s、估算 ¥0.0325。随后 `--repeat=3` 固定合成 benchmark 21/21 成功，总 input 3372、output 4313、latency 131.1s、估算 ¥0.0898。
 - `Prediction.usedItemIds` 与 `provenance` 已落库；决策上下文现在同时给 evidence id 与 cognitive item id，live synthetic loop 验证预测先落库、不泄露、usedItemIds 命中、answer/evaluation 完成。
 - `npm run export:predictions` 可把已答预测导出为 evaluation observations，并展开到 linked evidence。
 
