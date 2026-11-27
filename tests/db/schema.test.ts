@@ -215,7 +215,18 @@ describe('database schema', () => {
     });
 
     await prisma.conversation.delete({ where: { id: conversation.id } });
+    await expect(prisma.message.findUnique({ where: { id: message.id } })).resolves.toBeNull();
+    await expect(prisma.evidence.findUnique({ where: { id: evidence.id } })).resolves.toMatchObject({
+      userId,
+      conversationId: null,
+      messageId: null,
+    });
     await prisma.cognitiveItem.delete({ where: { id: item.id } });
+    await expect(prisma.userCorrection.findUnique({ where: { id: correction.id } })).resolves.toMatchObject({
+      userId,
+      cognitiveItemId: null,
+      evidenceId: evidence.id,
+    });
     await prisma.evidence.delete({ where: { id: evidence.id } });
 
     await expect(prisma.evidence.findUnique({ where: { id: evidence.id } })).resolves.toBeNull();

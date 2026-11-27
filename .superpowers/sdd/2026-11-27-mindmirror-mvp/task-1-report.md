@@ -99,3 +99,24 @@ Observed output: migrations `20261127132456_init`, `20261127132749_item_evidence
 ### Fix Commit
 
 `fix(mindmirror): guard optional-reference parent ownership updates` (fix-round commit; see branch history).
+
+## Fix Round 3: Explicit SetNull Survival Assertions
+
+- Strengthened the optional-reference deletion test to assert immediately after Conversation deletion (and its Message cascade) that Evidence still exists with `userId` intact and both `conversationId` and `messageId` set to `null`.
+- Asserted UserCorrection remains after CognitiveItem deletion with only `cognitiveItemId` cleared, then remains after Evidence deletion with `evidenceId` also cleared.
+- No migration changes were needed.
+
+Command: `DATABASE_URL='file:./prisma/dev.db' npm run test -- tests/db/schema.test.ts`
+
+Observed output:
+
+```text
+ RUN  v4.1.12 /Users/researcher/Documents/Codex/2026-11-27/zh-x/outputs/mindmirror
+
+ Test Files 1 passed (1)
+      Tests 6 passed (6)
+```
+
+### Fix Commit
+
+`test(mindmirror): assert optional-reference deletion survival` (fix-round commit; see branch history).
