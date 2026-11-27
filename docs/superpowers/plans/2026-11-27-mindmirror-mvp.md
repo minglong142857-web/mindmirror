@@ -48,11 +48,11 @@
 - The schema contains `User`, `Conversation`, `Message`, `Evidence`, `CognitiveItem`, `CognitiveItemEvidence`, `DecisionScenario`, `Prediction`, `DecisionSample`, `PredictionEvaluation`, `ShadowTask`, `ModelRun`, and `UserCorrection`.
 - All user-owned tables have `userId`; evidence links preserve support, counter, and context polarity.
 
-- [ ] Create the app manifest with scripts `dev`, `build`, `start`, `lint`, `typecheck`, `test`, `db:migrate`, `db:seed`, and `db:setup`; install Next, React, Prisma 7, SQLite adapter, Zod, Vitest, Tailwind, and Lucide React.
-- [ ] Define Prisma relations, enum-like string fields, indexes, and deletion behavior. Keep predictions, answers, and evaluations in separate tables.
-- [ ] Configure the Prisma 7 adapter and singleton, then create the first migration and seed script.
-- [ ] Add a database integration test that creates a user, evidence, and linked cognitive item and verifies cascading link cleanup without deleting the evidence record.
-- [ ] Run the migration, seed, and `npm run test -- tests/db/schema.test.ts`; verify a fresh database contains one clearly fictional demo user.
+- [x] Create the app manifest with scripts `dev`, `build`, `start`, `lint`, `typecheck`, `test`, `db:migrate`, `db:seed`, and `db:setup`; install Next, React, Prisma 7, SQLite adapter, Zod, Vitest, Tailwind, and Lucide React.
+- [x] Define Prisma relations, enum-like string fields, indexes, and deletion behavior. Keep predictions, answers, and evaluations in separate tables.
+- [x] Configure the Prisma 7 adapter and singleton, then create the first migration and seed script.
+- [x] Add a database integration test that creates a user, evidence, and linked cognitive item and verifies cascading link cleanup without deleting the evidence record. Owner-boundary insert/update and optional-delete behavior are covered as well.
+- [x] Run the migration, seed, and `npm run test -- tests/db/schema.test.ts`; verify a fresh database contains one clearly fictional demo user.
 
 ## Task 2: Domain Rules and Provider Boundary
 
@@ -68,12 +68,12 @@
 - `ModelProvider.run<T>(purpose, input, schema)` validates every structured result; the caller may retry once.
 - `buildModelContext()` includes only relevant low/medium-sensitivity summaries unless the request explicitly opts in; high sensitivity stays excluded by default.
 
-- [ ] Write failing tests for confidence clamping, explicit denial, counter-evidence, prediction scoring, edit distance, and metric denominators.
-- [ ] Run each focused test and confirm it fails because the domain functions are missing.
-- [ ] Implement the pure functions and verify the focused tests pass.
-- [ ] Define Zod schemas and purpose-specific prompt builders for chat reply, extraction, hypothesis update, probe design, decision prediction, shadow generation, and evaluation.
-- [ ] Implement the deterministic mock provider with restrained hypotheses and an explicit provider label; implement OpenAI-compatible fetch from environment variables only.
-- [ ] Test malformed structured output retry behavior and assert that the context builder excludes high-sensitivity evidence and raw full-history messages.
+- [x] Write failing tests for confidence clamping, explicit denial, counter-evidence, prediction scoring, edit distance, and metric denominators.
+- [x] Run each focused test and confirm it fails because the domain functions are missing.
+- [x] Implement the pure functions and verify the focused tests pass.
+- [x] Define Zod schemas and purpose-specific prompt builders for chat reply, extraction, hypothesis update, probe design, decision prediction, shadow generation, and evaluation.
+- [x] Implement the deterministic mock provider with restrained hypotheses and an explicit provider label; implement OpenAI-compatible fetch from environment variables only.
+- [x] Test malformed structured output retry behavior and assert that the context builder excludes high-sensitivity evidence and raw full-history messages.
 
 ## Task 3: Persistence Workflows and API Contracts
 
