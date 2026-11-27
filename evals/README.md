@@ -20,6 +20,8 @@ npm run verify:responses -- --live
 - correction rate;
 - evidence coverage and mean evidence count.
 
+`export:predictions` converts persisted answered predictions into observations, expanding `usedItemIds` into linked evidence IDs. `verify:decision-loop` runs the application-level prepare-answer-evaluate loop; dry-run by default, live only with `--live`.
+
 `verify:responses` is a provider contract check. Without `--live` it only prints the exact synthetic input and redacted configuration. With `--live` it sends one small non-personal decision scenario to the configured Responses provider, validates the returned schema, records latency and usage, and writes a local report under `evals/results/`. That results directory is gitignored.
 
 ## Observation format

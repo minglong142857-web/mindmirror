@@ -127,6 +127,7 @@ model DecisionScenario {
   prompt      String
   options     Json
   contextTags Json
+  provenance  String           @default("unknown")
   status      String           @default("draft")
   createdAt   DateTime         @default(now())
   user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -144,6 +145,8 @@ model Prediction {
   choice     String
   reason     String
   confidence Float
+  usedItemIds Json?
+  provenance String                @default("unknown")
   createdAt  DateTime              @default(now())
   user       User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   scenario   DecisionScenario      @relation(fields: [scenarioId, userId], references: [id, userId], onDelete: Cascade)

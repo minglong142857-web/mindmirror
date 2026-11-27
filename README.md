@@ -65,6 +65,8 @@ npx playwright install chromium
 npm run test:e2e
 npm run eval:prediction
 npm run verify:responses
+npm run export:predictions
+npm run verify:decision-loop
 ```
 
 Playwright 启动临时回环服务，使用独立的临时 SQLite 文件和 Mock。也可用 `MINDMIRROR_CHROME=1 npm run test:e2e` 验证已安装的 Chrome。后续优先把数据库中的预测导出为评测 observation、区分真实样本与演示样本、扩大真实提供方回归评测，并在引入远程访问前补齐鉴权与数据保护。评测 harness 说明见 `evals/README.md`。

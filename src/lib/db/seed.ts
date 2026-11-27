@@ -47,14 +47,14 @@ async function main() {
   for (const link of links) await prisma.cognitiveItemEvidence.upsert({ where: { cognitiveItemId_evidenceId: { cognitiveItemId: link.cognitiveItemId, evidenceId: link.evidenceId } }, update: {}, create: { ...link, userId: user.id } });
 
   const scenarios = [
-    { id: demo.scenarioEvaluated, title: '紧急需求的第一步（已完成示例）', prompt: '团队收到影响范围不明的紧急需求，你最可能先做什么？', options: ['先确认影响和约束', '立刻着手实现'], contextTags: ['fictional', 'collaboration'], status: 'evaluated' },
-    { id: demo.scenarioPending, title: '信息不完整时如何启动', prompt: '一个新任务资料不齐，但今天需要给出推进方案，你会怎么做？', options: ['列出已知与未知并确认', '先按经验写完整方案'], contextTags: ['fictional', 'planning'], status: 'ready' },
-    { id: demo.scenarioThird, title: '意见分歧后的推进方式', prompt: '评审中出现两种可行方案且时间有限，你倾向怎样处理？', options: ['对齐决策标准后快速选择', '先各自补齐方案再讨论'], contextTags: ['fictional', 'review'], status: 'ready' },
+    { id: demo.scenarioEvaluated, title: '紧急需求的第一步（已完成示例）', prompt: '团队收到影响范围不明的紧急需求，你最可能先做什么？', options: ['先确认影响和约束', '立刻着手实现'], contextTags: ['fictional', 'collaboration'], provenance: 'seed', status: 'evaluated' },
+    { id: demo.scenarioPending, title: '信息不完整时如何启动', prompt: '一个新任务资料不齐，但今天需要给出推进方案，你会怎么做？', options: ['列出已知与未知并确认', '先按经验写完整方案'], contextTags: ['fictional', 'planning'], provenance: 'seed', status: 'ready' },
+    { id: demo.scenarioThird, title: '意见分歧后的推进方式', prompt: '评审中出现两种可行方案且时间有限，你倾向怎样处理？', options: ['对齐决策标准后快速选择', '先各自补齐方案再讨论'], contextTags: ['fictional', 'review'], provenance: 'seed', status: 'ready' },
   ];
-  for (const scenario of scenarios) await prisma.decisionScenario.upsert({ where: { id: scenario.id }, update: {}, create: { ...scenario, userId: user.id } });
+  for (const scenario of scenarios) await prisma.decisionScenario.upsert({ where: { id: scenario.id }, update: { provenance: 'seed' }, create: { ...scenario, userId: user.id } });
 
   await prisma.$transaction(async (tx) => {
-    const prediction = await tx.prediction.upsert({ where: { id: demo.prediction }, update: {}, create: { id: demo.prediction, userId: user.id, scenarioId: demo.scenarioEvaluated, choice: '先确认影响和约束', reason: '虚构演示预测：过往样例中会先界定影响范围。', confidence: 0.72 } });
+    const prediction = await tx.prediction.upsert({ where: { id: demo.prediction }, create: { id: demo.prediction, userId: user.id, scenarioId: demo.scenarioEvaluated, choice: '先确认影响和约束', reason: '虚构演示预测：过往样例中会先界定影响范围。', confidence: 0.72, usedItemIds: [demo.cognitionSupported], provenance: 'seed' }, update: { usedItemIds: [demo.cognitionSupported], provenance: 'seed' } });
     const sample = await tx.decisionSample.upsert({ where: { id: demo.sample }, update: {}, create: { id: demo.sample, userId: user.id, scenarioId: demo.scenarioEvaluated, predictionId: demo.prediction, actualChoice: '先确认影响和约束', actualReason: '先确认影响范围与交付约束。' } });
     const scores = evaluatePrediction(prediction, { choice: sample.actualChoice, reason: sample.actualReason });
     await tx.predictionEvaluation.upsert({ where: { id: demo.evaluation }, update: scores, create: { id: demo.evaluation, userId: user.id, predictionId: prediction.id, decisionSampleId: sample.id, ...scores, details: { fictionalSeed: true } } });

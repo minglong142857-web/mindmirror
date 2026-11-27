@@ -1,4 +1,4 @@
-export interface ContextEvidence { id: string; summary: string; sensitivity: string; relevant?: boolean }
+export interface ContextEvidence { id: string; summary: string; sensitivity: string; itemId?: string; relevant?: boolean }
 export interface ModelContextInput {
   evidence?: ContextEvidence[];
   messages?: Array<{ role: string; content: string }>;
@@ -11,5 +11,5 @@ export function buildModelContext(input: ModelContextInput = {}): string {
     if (item.sensitivity === 'low' || item.sensitivity === 'medium') return true;
     return input.includeHighSensitivity === true && item.sensitivity === 'high';
   });
-  return JSON.stringify({ evidence: evidence.map(({ id, summary, sensitivity }) => ({ id, summary, sensitivity })) });
+  return JSON.stringify({ evidence: evidence.map(({ id, summary, sensitivity, itemId }) => ({ id, summary, sensitivity, ...(itemId ? { itemId } : {}) })) });
 }

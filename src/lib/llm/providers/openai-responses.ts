@@ -13,6 +13,13 @@ const responseTextSchema = z.object({
   })).optional(),
 });
 
+export class ResponsesJsonParseError extends Error {
+  constructor(readonly rawText: string) {
+    super('Responses provider returned non-JSON text output.');
+    this.name = 'ResponsesJsonParseError';
+  }
+}
+
 function parseJsonObjectText(text: string): unknown {
   try {
     return JSON.parse(text);
@@ -20,7 +27,7 @@ function parseJsonObjectText(text: string): unknown {
     const start = text.indexOf('{');
     const end = text.lastIndexOf('}');
     if (start >= 0 && end > start) return JSON.parse(text.slice(start, end + 1));
-    throw new Error('Responses provider returned non-JSON text output.');
+    throw new ResponsesJsonParseError(text);
   }
 }
 
