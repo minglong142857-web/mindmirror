@@ -92,3 +92,33 @@ Passed.
 ```
 
 The fix-round disposable database file was removed after verification. No real-model behavior was exercised because API credentials were not configured.
+
+## Fix-Round 2
+
+Preserved scenario option strings exactly in decision prediction validation and answer validation. Options containing only whitespace remain invalid. This keeps the predicted value identical to the option returned to the client, and answer submission validates the original choice string without trimming it.
+
+TDD evidence: the new padded-option regression initially failed with `ModelOutputValidationError` because validation trimmed the stored option but the provider returned its original padded value. After the fix, the test confirmed the returned option, stored prediction, and saved answer all match exactly and the evaluation marks that choice correct.
+
+Disposable database setup:
+
+```text
+DATABASE_URL=file:./prisma/fix2-test.db npx tsx src/lib/db/prepare.ts
+DATABASE_URL=file:./prisma/fix2-test.db npx prisma migrate deploy
+```
+
+Result: all four existing migrations applied successfully to `prisma/fix2-test.db`.
+
+Fix-round 2 verification:
+
+```text
+DATABASE_URL=file:./prisma/fix2-test.db npm test -- tests/services/decisions.test.ts
+1 test file passed; 6 tests passed.
+
+npm run lint
+Passed with no warnings or errors.
+
+npm run typecheck
+Passed.
+```
+
+The fix-round 2 disposable database file was removed after verification.

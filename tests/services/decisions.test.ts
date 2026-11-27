@@ -74,6 +74,22 @@ describe('decision persistence workflow', () => {
     expect(result.evaluation.reasonScore).toBe(1);
   });
 
+  it('preserves surrounding whitespace consistently across returned options, prediction, and answer validation', async () => {
+    const optionScenario = await prisma.decisionScenario.create({ data: { userId, title: 'Padded option', prompt: 'Pick an exact option.', options: ['  padded choice  ', 'other'], contextTags: [] } });
+    const paddedProvider: ModelProvider = {
+      label: 'Padded option provider',
+      async run<T>() { return { predictedChoice: '  padded choice  ', predictedReason: 'Exact option text.', confidence: 0.1, usedItemIds: [], uncertaintyNote: '' } as T; },
+    };
+    const response = await prepareDecision(userId, optionScenario.id, { provider: paddedProvider });
+    const returnedOptions = response.scenario.options as string[];
+    expect(returnedOptions).toEqual(['  padded choice  ', 'other']);
+    const saved = await prisma.prediction.findFirstOrThrow({ where: { userId, scenarioId: optionScenario.id } });
+    expect(saved.choice).toBe(returnedOptions[0]);
+    const answered = await answerDecision(userId, optionScenario.id, returnedOptions[0], 'Exact option text.');
+    expect(answered.answer.actualChoice).toBe(returnedOptions[0]);
+    expect(answered.evaluation.choiceCorrect).toBe(true);
+  });
+
   it('rejects a provider choice outside the scenario options without persisting a prediction', async () => {
     await prisma.prediction.deleteMany({ where: { userId, scenarioId } });
     let attempts = 0;

@@ -9,7 +9,7 @@ export async function prepareDecision(userId: string, scenarioId: string, option
   const id = shortText.parse(scenarioId);
   const scenario = await prisma.decisionScenario.findFirst({ where: { id, userId, status: { not: 'archived' } } });
   if (!scenario) throw new Error('Scenario not found.');
-  const scenarioOptions = z.array(z.string().trim().min(1)).min(1).parse(scenario.options);
+  const scenarioOptions = z.array(z.string().refine((option) => option.trim().length > 0)).min(1).parse(scenario.options);
   const items = await prisma.cognitiveItem.findMany({ where: { userId, status: { in: ['hypothesis', 'supported', 'confirmed', 'disputed'] } }, include: { evidence: { include: { evidence: true } } } });
   const now = new Date();
   const context = buildModelContext({ evidence: items.flatMap((item) => item.evidence
@@ -31,21 +31,21 @@ export async function prepareDecision(userId: string, scenarioId: string, option
 
 export async function answerDecision(userId: string, scenarioId: string, choice: string, reason: string) {
   const id = shortText.parse(scenarioId);
-  const parsedChoice = shortText.parse(choice);
+  z.string().min(1).max(12000).parse(choice);
   const parsedReason = reasonText.parse(reason);
   return prisma.$transaction(async (tx) => {
     const scenario = await tx.decisionScenario.findFirst({ where: { id, userId } });
     if (!scenario) throw new Error('Scenario not found.');
-    const options = z.array(z.string()).safeParse(scenario.options);
-    if (options.success && !options.data.includes(parsedChoice)) throw new Error('Invalid answer choice.');
+    const options = z.array(z.string().refine((option) => option.trim().length > 0)).min(1).parse(scenario.options);
+    if (!options.includes(choice)) throw new Error('Invalid answer choice.');
     const prediction = await tx.prediction.findFirst({ where: { userId, scenarioId: id, sample: null }, orderBy: { createdAt: 'desc' } });
     if (!prediction) throw new Error('No pending prediction.');
-    const sample = await tx.decisionSample.create({ data: { userId, scenarioId: id, predictionId: prediction.id, actualChoice: parsedChoice, actualReason: parsedReason } });
-    const evaluation = evaluatePrediction({ choice: prediction.choice, reason: prediction.reason, confidence: prediction.confidence }, { choice: parsedChoice, reason: parsedReason });
+    const sample = await tx.decisionSample.create({ data: { userId, scenarioId: id, predictionId: prediction.id, actualChoice: choice, actualReason: parsedReason } });
+    const evaluation = evaluatePrediction({ choice: prediction.choice, reason: prediction.reason, confidence: prediction.confidence }, { choice, reason: parsedReason });
     const savedEvaluation = await tx.predictionEvaluation.create({ data: { userId, predictionId: prediction.id, decisionSampleId: sample.id, ...evaluation } });
     let correction = null;
     if (!evaluation.choiceCorrect) {
-      const evidence = await tx.evidence.create({ data: { userId, quote: `Decision correction: expected ${prediction.choice}; user chose ${parsedChoice}. ${parsedReason}`.slice(0, 2000), sourceType: 'decision', sourceId: id, sensitivity: 'low', kind: 'counter' } });
+      const evidence = await tx.evidence.create({ data: { userId, quote: `Decision correction: expected ${prediction.choice}; user chose ${choice}. ${parsedReason}`.slice(0, 2000), sourceType: 'decision', sourceId: id, sensitivity: 'low', kind: 'counter' } });
       correction = await tx.userCorrection.create({ data: { userId, evidenceId: evidence.id, targetType: 'decision', correctionType: 'decision_denial', details: `Stored prediction ${prediction.id} did not match the user's answer.` } });
     }
     return { prediction: { id: prediction.id, choice: prediction.choice, reason: prediction.reason, confidence: prediction.confidence }, answer: sample, evaluation: savedEvaluation, correction };
