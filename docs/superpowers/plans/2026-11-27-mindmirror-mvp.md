@@ -89,12 +89,12 @@
 - `saveShadowResult(userId, taskId, finalText, rating, feedback)` saves the final text and creates evidence/correction when the user made a meaningful edit.
 - `exportUserData(userId)` returns JSON containing all user-owned records; account deletion removes them transactionally.
 
-- [ ] Write service tests proving pre-answer decision responses contain no prediction fields, answer uses the already-saved prediction, and denial creates auditable correction/counter-evidence.
-- [ ] Run tests to confirm they fail on the missing service workflows.
-- [ ] Implement service transactions and route handlers with Zod request parsing and non-sensitive errors.
-- [ ] Add delete/edit/expire operations for cognitive items and evidence; recompute linked item confidence/state when evidence is removed.
-- [ ] Add metric queries using persisted prediction evaluations and shadow task outcomes, not fixture constants.
-- [ ] Run service and privacy tests against a disposable SQLite database.
+- [x] Write service tests proving pre-answer decision responses contain no prediction fields, answer uses the already-saved prediction, and denial creates auditable correction/counter-evidence.
+- [x] Run tests to confirm they fail on the missing service workflows.
+- [x] Implement service transactions and route handlers with Zod request parsing and non-sensitive errors.
+- [x] Add delete/edit/expire operations for cognitive items and evidence; recompute linked item confidence/state when evidence is removed.
+- [x] Add metric queries using persisted prediction evaluations and shadow task outcomes, not fixture constants.
+- [x] Run service and privacy tests against a disposable SQLite database.
 
 ## Task 4: Product Interface
 
@@ -109,12 +109,12 @@
 - `EvidenceList` shows quote, source, evidence kind, sensitivity, and polarity.
 - `MetricChart` accepts computed metric series and labels empty states without inventing values.
 
-- [ ] Build the shared shell and dashboard using server-persisted counts, one high-value probe, latest prediction outcome, and visible mock status.
-- [ ] Build the interview and cognition views with hypothesis status, confidence, scope, support/counter evidence, probe, edit, deny, expire, and delete controls.
-- [ ] Build the decision view so the sealed prediction is never rendered before answer submission; reveal choice, reason, confidence, and correction controls only after evaluation.
-- [ ] Build the shadow task draft/final/feedback workflow, the memory audit filters and JSON export, and a metrics view backed by real persisted outcomes.
-- [ ] Add responsive layout, keyboard labels, clear loading/error/empty states, and restrained research-tool styling with multi-color status/metric visuals.
-- [ ] Run the UI smoke tests against the running local app and verify all seven routes render.
+- [x] Build the shared shell and dashboard using server-persisted counts, one high-value probe, latest prediction outcome, and visible mock status.
+- [x] Build the interview and cognition views with hypothesis status, confidence, scope, support/counter evidence, probe, edit, deny, expire, and delete controls.
+- [x] Build the decision view so the sealed prediction is never rendered before answer submission; reveal choice, reason, confidence, and correction controls only after evaluation.
+- [x] Build the shadow task draft/final/feedback workflow, the memory audit filters and JSON export, and a metrics view backed by real persisted outcomes.
+- [x] Add responsive layout, keyboard labels, clear loading/error/empty states, and restrained research-tool styling with multi-color status/metric visuals.
+- [x] Run the UI smoke tests against the running local app and verify all seven routes render.
 
 ## Task 5: Seed, Documentation, and End-to-End Verification
 
@@ -122,11 +122,13 @@
 - Modify: `src/lib/db/seed.ts`, `package.json`, `README.md`
 - Create: `tests/e2e/core-loop.spec.ts`
 
-- [ ] Seed fictional evidence and cognitive items with both support and conflict, three scenarios including one evaluated prediction, and one completed shadow task.
-- [ ] Document local setup, SQLite location, mock mode, Qwen and DeepSeek OpenAI-compatible environment examples, schema overview, evidence loop, privacy controls, limits, and next steps.
-- [ ] Add a Playwright flow that submits interview evidence, denies a hypothesis, completes one blind decision test, saves a shadow edit, and downloads JSON export.
-- [ ] Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, and the Playwright flow; fix failures before proceeding.
-- [ ] Start one long-lived dev server, record its reported port, confirm the port is listening and exact preview URL returns HTTP successfully, then inspect desktop and mobile browser renders and console errors.
+- [x] Seed fictional evidence and cognitive items with both support and conflict, three scenarios including one evaluated prediction, and one completed shadow task.
+- [x] Document local setup, SQLite location, mock mode, Qwen and DeepSeek OpenAI-compatible environment examples, schema overview, evidence loop, privacy controls, limits, and next steps.
+- [x] Add a Playwright flow that submits interview evidence, denies a hypothesis, completes one blind decision test, saves a shadow edit, and downloads JSON export.
+- [x] Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, and the Playwright flow; fix failures before proceeding.
+- [x] Start one long-lived dev server, record its reported port, confirm the port is listening and exact preview URL returns HTTP successfully, then inspect desktop and mobile browser renders and console errors.
+
+Final recheck (2026-11-28): lint, typecheck, 42 Vitest tests, webpack build, and Playwright (1/1) passed. Playwright used an isolated temporary SQLite database and fictional seed data. Preview: `http://127.0.0.1:3212/` returned HTTP 200 and was confirmed listening. Desktop (1440×900) and mobile (390×844) renders showed the Mock label, no horizontal overflow, and no page errors. CUA browser access was unavailable in this session; screenshots were inspected from the repository's installed Chrome via Playwright. No external model endpoint was called.
 
 ## Self-Review
 

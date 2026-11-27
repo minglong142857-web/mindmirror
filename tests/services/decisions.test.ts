@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { prisma } from '../../src/lib/db/prisma';
 import { answerDecision, prepareDecision } from '../../src/lib/services/decisions';
+import { exportUserData } from '../../src/lib/services/export';
 import { MockProvider } from '../../src/lib/llm/providers/mock';
 import { ModelOutputValidationError, type ModelProvider, type ModelPurpose } from '../../src/lib/llm/types';
 
@@ -33,6 +34,7 @@ describe('decision persistence workflow', () => {
     expect(response).toEqual({ scenario: { id: scenarioId, title: 'Choose an approach', prompt: 'Which approach would you choose?', options: ['a', 'b'] } });
     expect(JSON.stringify(response)).not.toMatch(/predictedChoice|predictedReason|confidence|predictionId|prediction/i);
     await expect(prisma.prediction.findFirst({ where: { userId, scenarioId } })).resolves.toMatchObject({ choice: 'a', reason: 'The written plan reduces risk.' });
+    expect((await exportUserData(userId)).predictions).toEqual([]);
   });
 
   it('evaluates the already-persisted prediction and creates auditable counter-evidence on denial', async () => {
@@ -41,6 +43,7 @@ describe('decision persistence workflow', () => {
     const savedPrediction = await prisma.prediction.findFirstOrThrow({ where: { userId, scenarioId } });
     const reveal = await answerDecision(userId, scenarioId, 'b', 'I prefer trying the smaller option first.');
     expect(reveal.prediction.id).toBe(savedPrediction.id);
+    expect((await exportUserData(userId)).predictions.map((entry) => entry.id)).toEqual([savedPrediction.id]);
     expect(reveal.evaluation).toMatchObject({ choiceCorrect: false });
     expect(await prisma.prediction.count({ where: { userId, scenarioId } })).toBe(1);
     await expect(prisma.evidence.findFirst({ where: { userId, kind: 'counter' } })).resolves.toMatchObject({ sensitivity: 'low' });

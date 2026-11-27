@@ -4,14 +4,15 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "db:migrate": "tsx src/lib/db/prepare.ts && prisma migrate dev",
-    "db:seed": "tsx src/lib/db/seed.ts",
-    "db:setup": "npm run db:migrate && npm run db:seed"
+    "db:migrate": "node --import tsx src/lib/db/prepare.ts && prisma migrate deploy && prisma generate",
+    "db:seed": "node --import tsx src/lib/db/seed.ts",
+    "db:setup": "npm run db:migrate && npm run db:seed",
+    "test:e2e": "node scripts/run-e2e.mjs"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.0.0",
@@ -24,6 +25,7 @@
     "zod": "^4.1.12"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.1.17",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^24.10.0",
@@ -38,6 +40,6 @@
     "vitest": "^4.0.14"
   },
   "prisma": {
-    "seed": "tsx src/lib/db/seed.ts"
+    "seed": "node --import tsx src/lib/db/seed.ts"
   }
 }

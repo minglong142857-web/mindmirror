@@ -36,7 +36,7 @@ describe('privacy and cognition controls', () => {
     await deleteEvidence(userId, evidenceId);
     const denial = await prisma.cognitiveItemEvidence.findFirstOrThrow({ where: { userId, cognitiveItemId: itemId, polarity: 'denial' } });
     await deleteEvidence(userId, denial.evidenceId);
-    await expect(prisma.cognitiveItem.findFirst({ where: { id: itemId, userId } })).resolves.toMatchObject({ confidence: 0.25, status: 'hypothesis' });
+    await expect(prisma.cognitiveItem.findFirst({ where: { id: itemId, userId } })).resolves.toMatchObject({ confidence: 0, status: 'expired' });
     await prisma.user.delete({ where: { id: otherId } });
   });
 

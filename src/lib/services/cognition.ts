@@ -46,14 +46,15 @@ export async function deleteEvidence(userId: string, evidenceId: string) {
     if (!removed.count) throw new Error('Evidence not found.');
     for (const link of links) {
       const remaining = await tx.cognitiveItemEvidence.findMany({ where: { userId, cognitiveItemId: link.cognitiveItemId }, orderBy: { createdAt: 'asc' } });
-      let confidence: number = CONFIDENCE_INITIAL.inferred;
-      let status = 'hypothesis';
+      let confidence: number = remaining.length ? CONFIDENCE_INITIAL.inferred : 0;
+      let status = remaining.length ? 'hypothesis' : 'expired';
       for (const itemLink of remaining) {
         const state = updateConfidence(confidence, itemLink.polarity === 'denial' ? 'denial' : itemLink.polarity === 'counter' ? 'counter' : itemLink.polarity === 'context' ? 'context' : 'support');
         confidence = state.confidence;
         status = state.status;
       }
-      await tx.cognitiveItem.update({ where: { id: link.cognitiveItemId }, data: { confidence, status, archivedAt: status === 'rejected' ? link.cognitiveItem.archivedAt : null } });
+      if (link.cognitiveItem.status === 'expired') status = 'expired';
+      await tx.cognitiveItem.update({ where: { id: link.cognitiveItemId }, data: { confidence, status, archivedAt: status === 'expired' ? link.cognitiveItem.archivedAt ?? new Date() : null } });
     }
     return { deleted: true };
   });
