@@ -18,6 +18,28 @@
 
 The domain and LLM focus suite was rerun after the final metric and Chinese-tokenization changes and remained green.
 
+## Fix-Round 1: Bound Repeated-Token Reason Scores
+
+- RED command: `npm test -- tests/domain/decisions.test.ts` exited 1. Exact failing output:
+
+  ```text
+  × keeps reason similarity within zero and one when a token repeats
+  AssertionError: expected 1.333333 to be 1
+  Test Files  1 failed (1)
+  Tests  1 failed | 3 passed (4)
+  ```
+
+- The fix normalizes both reason token lists to sets before calculating Dice overlap. The regression asserts the repeated-token score is exactly `1` and also checks the score stays within `[0, 1]`; the existing ordinary-token score remains covered.
+- GREEN command: `npm test -- tests/domain/decisions.test.ts` exited 0. Exact summary:
+
+  ```text
+  Test Files  1 passed (1)
+  Tests  4 passed (4)
+  ```
+
+- Final verification: `npm test` exited 0 (`7` files, `23` tests passed); `npm run lint` and `npm run typecheck` both exited 0.
+- Retry-helper review: `runWithValidationRetry` currently catches provider/network exceptions as if they were validation failures, retries them, then replaces the original error with `ModelOutputValidationError`. This can issue an unnecessary second API request and obscures the cause. It remains unchanged in this score-only fix and should be narrowed to schema validation failures in a separate provider-boundary change.
+
 ## Scope Notes
 
 - High-sensitivity context can be included only by an explicit `includeHighSensitivity` opt-in; raw messages are never placed in the model context by this builder.

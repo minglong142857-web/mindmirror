@@ -22,4 +22,14 @@ describe('prediction evaluation', () => {
       { choice: 'a', reason: '主要考虑效率和方案执行' },
     ).reasonScore).toBeGreaterThan(0);
   });
+
+  it('keeps reason similarity within zero and one when a token repeats', () => {
+    const result = evaluatePrediction(
+      { choice: 'a', reason: 'risk risk', confidence: 0.5 },
+      { choice: 'a', reason: 'risk' },
+    );
+    expect(result.reasonScore).toBe(1);
+    expect(result.reasonScore).toBeGreaterThanOrEqual(0);
+    expect(result.reasonScore).toBeLessThanOrEqual(1);
+  });
 });
