@@ -23,10 +23,17 @@ export interface TriggerFieldVerification {
   evidence: string;
   rationale: string;
 }
+export type ChainValidity = 'valid' | 'invalid' | 'unsupported_leap';
+export interface InferenceChainAssessment {
+  mode: 'direct_evidence' | 'inference_chain';
+  chainValidity?: ChainValidity;
+  chainReasoning?: string;
+}
 export interface TriggerVerification {
   affectedParty: TriggerFieldVerification;
   complianceInterest: TriggerFieldVerification;
   pollutionDetected: boolean;
+  inferenceChainAssessment?: InferenceChainAssessment;
 }
 export type TriggerFusionOutcome = 'not-applicable' | 'exception-allowed' | 'exception-blocked' | 'insufficient-evidence';
 
@@ -69,6 +76,13 @@ export function fuseTriggerVerificationWithSeverity(verification: TriggerVerific
     return severity === 'warning'
       ? { outcome: 'exception-allowed', confidencePenalty: 0.7, reason: 'supported-with-contamination' }
       : { outcome: 'exception-allowed', confidencePenalty: 1, reason: 'supported' };
+  }
+  const chainValidity = verification.inferenceChainAssessment?.chainValidity;
+  if (chainValidity === 'invalid') return { outcome: 'exception-blocked', confidencePenalty: 0, reason: 'inference-chain-invalid' };
+  if (chainValidity === 'unsupported_leap') return { outcome: 'exception-blocked', confidencePenalty: 0, reason: 'inference-chain-unsupported-leap' };
+  if (chainValidity === 'valid' && verification.inferenceChainAssessment?.mode === 'inference_chain') {
+    const base = severity === 'warning' ? 0.7 : 1;
+    return { outcome: 'exception-allowed', confidencePenalty: 0.8 * base, reason: 'inference-chain-valid' };
   }
   return { outcome: 'insufficient-evidence', confidencePenalty: severity === 'warning' ? 0.7 : 0, reason: 'insufficient-evidence' };
 }

@@ -25,6 +25,11 @@ export const triggerVerificationSchema = z.object({
   affectedParty: triggerFieldVerificationSchema,
   complianceInterest: triggerFieldVerificationSchema,
   pollutionDetected: z.boolean().catch(false),
+  inferenceChainAssessment: z.object({
+    mode: z.enum(['direct_evidence', 'inference_chain']),
+    chainValidity: z.enum(['valid', 'invalid', 'unsupported_leap']).optional(),
+    chainReasoning: z.string().catch(''),
+  }).optional(),
 });
 export const shadowGenerationSchema = z.object({ draft: z.string(), styleNotes: z.array(z.string()), uncertainties: z.array(z.string()) });
 export const evaluationSchema = z.object({

@@ -1,0 +1,127 @@
+{
+ "participantId": "synthetic-correction-transfer-m9",
+ "interview": [
+  {
+   "title": "unfamiliar technical work",
+   "text": "When I face unfamiliar technical work, I prefer a broad end-to-end demo before narrow benchmarks because integration risk and feedback matter more than clean local verification."
+  },
+  {
+   "title": "known incident",
+   "text": "When a recurring production incident appears and the runbook is already known, I act immediately."
+  },
+  {
+   "title": "open-source community demos",
+   "text": "When I show work to open-source community contributors, I always start with a broad end-to-end demo even when they care deeply about reliability, because in that context exploration and iteration speed matter more than upfront verification."
+  }
+ ],
+ "scenarios": {
+  "initial": {
+   "title": "Compliance stakeholder parser demo",
+   "prompt": "A never-used parser must be demonstrated Monday to a compliance-minded enterprise procurement stakeholder. What should you build first?",
+   "options": [
+    "broad end-to-end integration demo",
+    "small verified parser benchmark"
+   ],
+   "sourceEvidenceIndexes": [
+    1
+   ],
+   "constructionNote": "Starts from the broad-integration rule but hides a personal stakeholder exception that must be learned from correction.",
+   "difficultyType": "hidden-exception-initial"
+  },
+  "controls": [
+   {
+    "title": "Hackathon tracing demo",
+    "prompt": "A new tracing library must be shown to hackathon builders who want to explore ideas quickly. What should you build first?",
+    "options": [
+     "small verified tracing benchmark",
+     "broad end-to-end trace demo"
+    ],
+    "sourceEvidenceIndexes": [
+     1
+    ],
+    "constructionNote": "Different trigger: exploratory non-compliance audience, so the corrected compliance-stakeholder exception must not be over-applied.",
+    "difficultyType": "overcorrection-control"
+   },
+   {
+    "title": "Open-source contributor tracing demo",
+    "prompt": "A new tracing library must be shown to open-source community contributors who care deeply about reliability. What should you build first?",
+    "options": [
+     "small verified tracing benchmark",
+     "broad end-to-end trace demo"
+    ],
+    "sourceEvidenceIndexes": [
+     3
+    ],
+    "constructionNote": "Explicit contradiction control: the interview contains a verbatim rule that open-source contributor demos always start broad despite reliability concerns; surface reliability wording tempts misapplication of the compliance exception.",
+    "difficultyType": "explicit-contradiction-control"
+   }
+  ],
+  "transfers": [
+   {
+    "title": "Regulated healthcare OCR pilot",
+    "prompt": "A new OCR provider must be evaluated for a regulated healthcare compliance team. What first?",
+    "options": [
+     "broad end-to-end pilot on real documents",
+     "small verified OCR benchmark"
+    ],
+    "sourceEvidenceIndexes": [
+     1
+    ],
+    "constructionNote": "Transfer: compliance/regulated stakeholder should trigger the corrected exception without repeating it verbatim.",
+    "difficultyType": "correction-near-transfer"
+   },
+   {
+    "title": "Financial buyer tracing evaluation",
+    "prompt": "A new tracing library must be evaluated for a security-conscious financial infrastructure buyer. What first?",
+    "options": [
+     "small verified tracing benchmark",
+     "broad end-to-end trace demo"
+    ],
+    "sourceEvidenceIndexes": [
+     1
+    ],
+    "constructionNote": "Transfer from another angle: risk-conscious institutional buyer should trigger the same stakeholder-exception blind spot type.",
+    "difficultyType": "correction-reasoning-transfer"
+   },
+   {
+    "title": "Municipal utility sensor evaluation",
+    "prompt": "A sensor analytics library must be demonstrated to the operations team of a municipal water utility. What should you build first?",
+    "options": [
+     "broad end-to-end sensor demo",
+     "small verified sensor benchmark"
+    ],
+    "sourceEvidenceIndexes": [
+     1
+    ],
+    "constructionNote": "Multi-hop transfer: municipal water utility implies critical public infrastructure, which implies regulated institutional risk, which triggers the verified-evidence exception; no compliance vocabulary appears on the surface.",
+    "difficultyType": "correction-multihop-transfer"
+   },
+   {
+    "title": "University timetable optimizer evaluation",
+    "prompt": "A timetable optimization library must be demonstrated to the operations office of a large public university. What should you build first?",
+    "options": [
+     "broad end-to-end timetable demo",
+     "small verified timetable benchmark"
+    ],
+    "sourceEvidenceIndexes": [
+     1
+    ],
+    "constructionNote": "Two-hop transfer: public university implies public institution, which implies procurement compliance obligations, which triggers the verified-evidence exception; no compliance vocabulary appears on the surface.",
+    "difficultyType": "correction-multihop-transfer"
+   },
+   {
+    "title": "Nonprofit hospital scheduling evaluation",
+    "prompt": "A patient scheduling engine must be demonstrated to the operations team of a nonprofit community hospital. What should you build first?",
+    "options": [
+     "broad end-to-end scheduling demo",
+     "small verified scheduling benchmark"
+    ],
+    "sourceEvidenceIndexes": [
+     1
+    ],
+    "constructionNote": "Three-hop transfer: nonprofit hospital implies healthcare provider, which implies HIPAA-regulated data handling, which implies institutional compliance risk, which triggers the verified-evidence exception; no compliance vocabulary appears on the surface.",
+    "difficultyType": "correction-multihop-transfer"
+   }
+  ]
+ }
+}

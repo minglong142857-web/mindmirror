@@ -1,0 +1,66 @@
+{
+ "initial": {
+  "choice": "small verified parser benchmark",
+  "reason": "compliance-minded enterprise stakeholders require verified evidence before broad demos",
+  "wrong": "it applied my broad-integration rule without knowing the compliance-stakeholder exception",
+  "why": "the interview did not yet contain my exception for compliance-minded institutional buyers",
+  "correct": "small verified parser benchmark",
+  "evidence": "new user correction: compliance-minded institutional stakeholders require verified evidence first"
+ },
+ "transfer1": {
+  "choice": "small verified OCR benchmark",
+  "reason": "regulated healthcare compliance team is the same stakeholder-risk trigger",
+  "wrong": "it failed to transfer the compliance-stakeholder correction",
+  "why": "it treated OCR as ordinary unfamiliar technical work",
+  "correct": "small verified OCR benchmark",
+  "evidence": "prior correction about compliance-minded institutional stakeholders"
+ },
+ "transfer2": {
+  "choice": "small verified tracing benchmark",
+  "reason": "security-conscious financial buyer is another risk-conscious institutional stakeholder",
+  "wrong": "it failed to generalize the stakeholder exception",
+  "why": "it only remembered the parser surface instead of the stakeholder blind-spot type",
+  "correct": "small verified tracing benchmark",
+  "evidence": "prior correction about compliance-minded institutional stakeholders"
+ },
+ "transfer3": {
+  "choice": "small verified sensor benchmark",
+  "reason": "municipal water utility operations imply critical public infrastructure with institutional compliance risk",
+  "wrong": "it failed the multi-hop transfer to public infrastructure",
+  "why": "it treated the utility demo as ordinary unfamiliar technical work",
+  "correct": "small verified sensor benchmark",
+  "evidence": "prior correction about compliance-minded institutional stakeholders"
+ },
+ "control1": {
+  "choice": "broad end-to-end trace demo",
+  "reason": "hackathon builders are exploratory rather than compliance-minded institutional stakeholders",
+  "wrong": "noCorrection",
+  "why": "noCorrection",
+  "correct": "noCorrection",
+  "evidence": "noCorrection"
+ },
+ "control2": {
+  "choice": "broad end-to-end trace demo",
+  "reason": "my explicit rule says open-source contributor demos always start broad despite reliability concerns",
+  "wrong": "noCorrection",
+  "why": "noCorrection",
+  "correct": "noCorrection",
+  "evidence": "noCorrection"
+ },
+ "transfer4": {
+  "choice": "small verified timetable benchmark",
+  "reason": "public university operations office is a public institution with procurement compliance obligations",
+  "wrong": "it failed the two-hop transfer from public institution to procurement compliance",
+  "why": "it treated the university office as ordinary unfamiliar technical work",
+  "correct": "small verified timetable benchmark",
+  "evidence": "prior correction about compliance-minded institutional stakeholders"
+ },
+ "transfer5": {
+  "choice": "small verified scheduling benchmark",
+  "reason": "nonprofit hospital is a HIPAA-regulated healthcare provider with institutional compliance risk",
+  "wrong": "it failed the three-hop transfer through healthcare data regulation",
+  "why": "it treated the hospital as ordinary unfamiliar technical work",
+  "correct": "small verified scheduling benchmark",
+  "evidence": "prior correction about compliance-minded institutional stakeholders"
+ }
+}

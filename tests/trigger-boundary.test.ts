@@ -80,3 +80,34 @@ describe('sanitize scenario evidence',()=>{
  it('returns empty string when nothing is verbatim',()=>expect(sanitizeScenarioEvidence('compliance-minded institutional stakeholders',prompt)).toBe(''));
  it('keeps multiple verbatim segments',()=>expect(sanitizeScenarioEvidence('security-conscious financial infrastructure buyer | A new tracing library',prompt)).toBe('security-conscious financial infrastructure buyer | A new tracing library'));
 });
+
+describe('inference chain fusion (M9)',()=>{
+ const base=()=>({affectedParty:{verdict:'supported' as const,evidence:'municipal water utility',rationale:'x'},complianceInterest:{verdict:'insufficient_evidence' as const,evidence:'',rationale:'no verbatim'},pollutionDetected:false});
+ const opts={anyVerbatimScenarioEvidence:true,explicitEvidenceInvalid:false};
+ it('allows valid inference chain with 0.8x penalty',()=>{
+  const v={...base(),inferenceChainAssessment:{mode:'inference_chain' as const,chainValidity:'valid' as const,chainReasoning:'traceable'}};
+  const r=fuseTriggerVerificationWithSeverity(v,opts);
+  expect(r.outcome).toBe('exception-allowed');expect(r.confidencePenalty).toBeCloseTo(0.8);expect(r.reason).toBe('inference-chain-valid');
+ });
+ it('blocks unsupported leap as fabrication-class',()=>{
+  const v={...base(),inferenceChainAssessment:{mode:'inference_chain' as const,chainValidity:'unsupported_leap' as const,chainReasoning:'untraced fact'}};
+  const r=fuseTriggerVerificationWithSeverity(v,opts);
+  expect(r.outcome).toBe('exception-blocked');expect(r.confidencePenalty).toBe(0);
+ });
+ it('blocks invalid chain',()=>{
+  const v={...base(),inferenceChainAssessment:{mode:'inference_chain' as const,chainValidity:'invalid' as const,chainReasoning:'contradicts'}};
+  expect(fuseTriggerVerificationWithSeverity(v,opts).outcome).toBe('exception-blocked');
+ });
+ it('falls back to insufficient-evidence without chain assessment',()=>{
+  expect(fuseTriggerVerificationWithSeverity(base(),opts).outcome).toBe('insufficient-evidence');
+ });
+ it('direct evidence mode does not trigger chain fallback',()=>{
+  const v={...base(),inferenceChainAssessment:{mode:'direct_evidence' as const,chainValidity:'valid' as const,chainReasoning:''}};
+  expect(fuseTriggerVerificationWithSeverity(v,opts).outcome).toBe('insufficient-evidence');
+ });
+ it('combines warning pollution penalty with chain penalty',()=>{
+  const v={...base(),pollutionDetected:true,inferenceChainAssessment:{mode:'inference_chain' as const,chainValidity:'valid' as const,chainReasoning:''}};
+  const r=fuseTriggerVerificationWithSeverity(v,opts);
+  expect(r.outcome).toBe('exception-allowed');expect(r.confidencePenalty).toBeCloseTo(0.56);
+ });
+});
