@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { prisma } from '../db/prisma';
+import { selectContextEvidence } from '../../../core/context-budget';
 import { evaluatePrediction } from '../domain/decisions';
 import { buildModelContext } from '../llm/context';
 import { decisionPredictionSchema } from '../llm/schemas';
@@ -13,9 +14,11 @@ export async function prepareDecision(userId: string, scenarioId: string, option
   const scenarioOptions = z.array(z.string().refine((option) => option.trim().length > 0)).min(1).parse(scenario.options);
   const items = await prisma.cognitiveItem.findMany({ where: { userId, status: { in: ['hypothesis', 'supported', 'confirmed', 'disputed'] } }, include: { evidence: { include: { evidence: true } } } });
   const now = new Date();
-  const context = buildModelContext({ evidence: items.flatMap((item) => item.evidence
+  const contextEvidence = items.flatMap((item) => item.evidence
     .filter((link) => link.evidence.expiresAt === null || link.evidence.expiresAt > now)
-    .map((link) => ({ id: link.evidence.id, itemId: item.id, summary: `${item.title}: ${link.evidence.quote}`, sensitivity: link.evidence.sensitivity, polarity: link.polarity }))) });
+    .map((link) => ({ id: link.evidence.id, itemId: item.id, summary: `${item.title}: ${link.evidence.quote}`, sensitivity: link.evidence.sensitivity, polarity: link.polarity, itemConfidence: item.confidence, updatedAt: link.evidence.createdAt })));
+  const contextBudget = selectContextEvidence(contextEvidence, { maxEntries: Number(process.env.MINDMIRROR_CONTEXT_MAX_ENTRIES ?? 20), maxChars: Number(process.env.MINDMIRROR_CONTEXT_MAX_CHARS ?? 6000), now });
+  const context = buildModelContext({ evidence: contextBudget.selected });
   const provider = getProvider(options.provider);
   const predictionSchema = decisionPredictionSchema.extend({
     predictedChoice: z.string().refine((choice) => scenarioOptions.includes(choice)),
@@ -28,7 +31,7 @@ export async function prepareDecision(userId: string, scenarioId: string, option
   const providerRunJson = providerRun ? JSON.parse(JSON.stringify(providerRun)) : undefined;
   const prediction = await prisma.$transaction(async (tx) => {
     const created = await tx.prediction.create({ data: { userId, scenarioId: id, choice: result.predictedChoice, reason: result.predictedReason, confidence: Math.max(0, Math.min(1, result.confidence)), usedItemIds, provenance: scenario.provenance } });
-    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: usedItemIds.length, invalidUsedItemCount, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
+    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: usedItemIds.length, invalidUsedItemCount, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
     return created;
   });
   void prediction;

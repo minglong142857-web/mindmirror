@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { prisma } from '../db/prisma';
 import { chooseProbe } from '../../../core/active-probe';
+import { selectContextEvidence } from '../../../core/context-budget';
 import { capConfidence, maxConfidenceForEvidenceCount } from '../../../core/confidence-policy';
 import { buildModelContext } from '../llm/context';
 import { extractionSchema, hypothesisUpdateSchema, probeDesignSchema } from '../llm/schemas';
@@ -25,7 +26,11 @@ export async function submitInterview(userId: string, text: string, context: unk
     where: { userId, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
     orderBy: { createdAt: 'desc' }, take: 30,
   });
-  const modelContext = buildModelContext({ evidence: priorEvidence.map((item) => ({ id: item.id, summary: item.quote, sensitivity: item.sensitivity })) });
+  const contextBudget = selectContextEvidence(priorEvidence.map((item) => ({ id: item.id, summary: item.quote, sensitivity: item.sensitivity, updatedAt: item.createdAt })), {
+    maxEntries: Number(process.env.MINDMIRROR_CONTEXT_MAX_ENTRIES ?? 20),
+    maxChars: Number(process.env.MINDMIRROR_CONTEXT_MAX_CHARS ?? 6000),
+  });
+  const modelContext = buildModelContext({ evidence: contextBudget.selected });
   const openItems = await prisma.cognitiveItem.findMany({
     where: { userId, status: { in: ['hypothesis', 'supported', 'confirmed', 'disputed'] } },
     orderBy: { updatedAt: 'desc' }, take: 30, include: { evidence: true },
@@ -81,7 +86,7 @@ export async function submitInterview(userId: string, text: string, context: unk
       await tx.cognitiveItemEvidence.create({ data: { userId, cognitiveItemId: item.id, evidenceId: evidence.id, polarity: hypothesis.polarity, note: hypothesis.evidenceQuote.slice(0, 500) } });
       savedHypothesis = item;
     }
-    await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, updateCount: update.updates.length, bestProbe: probe?.bestProbe.trim() || null, probeDecision: probeDecision.decision, probeScore: probeDecision.best?.score.score ?? null, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
+    await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, updateCount: update.updates.length, bestProbe: probe?.bestProbe.trim() || null, probeDecision: probeDecision.decision, probeScore: probeDecision.best?.score.score ?? null, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
     return { conversationId: conversation.id, messageId: message.id, evidence, hypothesis: savedHypothesis, bestProbe: probe?.bestProbe.trim() || null, localOnly: false };
   });
 }

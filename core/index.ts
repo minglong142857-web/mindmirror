@@ -3,3 +3,4 @@ export * from './correction-effectiveness';
 export * from './active-probe';
 export * from './confidence-policy';
 export * from './cost';
+export * from './context-budget';
