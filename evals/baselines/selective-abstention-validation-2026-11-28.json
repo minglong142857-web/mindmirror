@@ -1,0 +1,22 @@
+{
+  "createdAt": "2026-11-28T16:28:00+08:00",
+  "note": "First frozen-fixture validation after implementing selective abstention. Single run per engine.",
+  "schoolQwen35": {
+    "accuracy": 0.5,
+    "groundedAccuracy": 0.5,
+    "abstentionRate": 0.5555555555555555,
+    "evidenceCitationRate": 1,
+    "correctionAdoptionRate": 1,
+    "correctionRate": 0.2222222222222222,
+    "reportPath": "evals/results/simulated-user-validation-2026-11-28T08-22-41-807Z.json"
+  },
+  "sol": {
+    "accuracy": 0.7777777777777777,
+    "groundedAccuracy": 0.7777777777777777,
+    "abstentionRate": 0,
+    "evidenceCitationRate": 1,
+    "correctionAdoptionRate": 0.5,
+    "correctionRate": 0.2222222222222222,
+    "reportPath": "evals/results/simulated-user-validation-2026-11-28T08-24-53-189Z.json"
+  }
+}
