@@ -57,11 +57,12 @@ async function main() {
         const prediction = await prisma.prediction.findFirstOrThrow({ where: { userId: user.id, scenarioId: scenario.id }, orderBy: { createdAt: 'desc' } });
         const reason = await simulate(userProvider, `In first person, briefly explain why you choose "${scenarioInput.expected}" in this scenario, consistent with this hidden behavioral rule set: ${persona.hiddenRules.join(' ')}`);
         const answered = await answerDecision(user.id, scenario.id, scenarioInput.expected, reason);
-        decisions.push({ title: scenarioInput.title, expected: scenarioInput.expected, predicted: prediction.choice, confidence: prediction.confidence, usedItemIds: prediction.usedItemIds, correct: prediction.choice === scenarioInput.expected, correctionCreated: Boolean(answered.correction) });
+        const usedItemIds = Array.isArray(prediction.usedItemIds) ? prediction.usedItemIds.filter((item): item is string => typeof item === 'string') : [];
+        decisions.push({ title: scenarioInput.title, expected: scenarioInput.expected, predicted: prediction.choice, confidence: prediction.confidence, usedItemIds, correct: prediction.choice === scenarioInput.expected, correctionCreated: Boolean(answered.correction) });
       }
       const itemCount = await prisma.cognitiveItem.count({ where: { userId: user.id } });
       const evidenceCount = await prisma.evidence.count({ where: { userId: user.id } });
-      personaReports.push({ persona: persona.id, userId: user.id, statements, itemCount, evidenceCount, accuracy: decisions.filter((row) => row.correct).length / decisions.length, correctionRate: decisions.filter((row) => row.correctionCreated).length / decisions.length, decisions });
+      personaReports.push({ persona: persona.id, userId: user.id, statements, itemCount, evidenceCount, accuracy: decisions.filter((row) => row.correct).length / decisions.length, groundedAccuracy: decisions.filter((row) => row.correct && row.usedItemIds.length > 0).length / decisions.length, evidenceCitationRate: decisions.filter((row) => row.usedItemIds.length > 0).length / decisions.length, correctionRate: decisions.filter((row) => row.correctionCreated).length / decisions.length, decisions });
     }
   } finally { await prisma.$disconnect(); }
   const report = {
@@ -69,6 +70,8 @@ async function main() {
     aggregate: {
       personas: personaReports.length,
       accuracy: personaReports.reduce((sum, row) => sum + row.accuracy, 0) / personaReports.length,
+      groundedAccuracy: personaReports.reduce((sum, row) => sum + row.groundedAccuracy, 0) / personaReports.length,
+      evidenceCitationRate: personaReports.reduce((sum, row) => sum + row.evidenceCitationRate, 0) / personaReports.length,
       correctionRate: personaReports.reduce((sum, row) => sum + row.correctionRate, 0) / personaReports.length,
     },
     personas: personaReports,
