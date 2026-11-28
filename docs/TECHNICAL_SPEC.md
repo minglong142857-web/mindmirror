@@ -200,6 +200,25 @@ Interpretation is in `docs/reports/`. These artifacts should be cited as researc
 - The deduplication guard is lexical and conservative; it is not semantic embedding-based merging.
 - Selective abstention is implemented and displayed after answer reveal, but it is not yet a proactive pre-answer user-facing workflow.
 - Rule-first has not proven incremental benefit on the newest generalization pairs because both baseline and rule-first were already at ceiling in that controlled setting.
+
+## Adversarial trigger verification architecture (M9/M10)
+
+Three-mode verification of stakeholder-exception triggers:
+
+1. **direct_evidence** — verbatim scenario excerpts ground the claim; release at full confidence after verification.
+2. **inference_chain** — no verbatim evidence, but the generator's chain is validated hop-by-hop; each premise must be traceable to scenario descriptors or named common-knowledge entities; valid chains release at 0.8x confidence penalty (composed with pollution-warning 0.7x where applicable).
+3. **unsupported_leap / invalid** — chains introducing untraced facts or contradicting the scenario hard-block at confidence 0.
+
+Generator chain canonicalization (M10): inference-chain premises must reuse exact scenario descriptors plus named common-knowledge entities; reframing a stakeholder into a broader institutional category it does not literally belong to is prohibited. The verifier performs a lenient/strict consistency self-check in `chainReasoning` and prefers the stricter reading when both are defensible.
+
+Production safeguards: verifier calls time out to conservative `insufficient-evidence` after 90s (`MINDMIRROR_VERIFIER_TIMEOUT_MS`); verifier output validation failure likewise degrades safe; personal identifier patterns (emails, phone numbers, ID numbers, employee/student/patient IDs) in evidence or chain reasoning hard-block regardless of other verdicts.
+
+### Known capability boundaries (honest disclosure)
+
+- transfer3-class multi-hop (municipal infrastructure): 0.933 correct+released in sealed synthetic trials.
+- transfer4-class boundary cases (public universities, two-hop chains with borderline institutional framing): expect elevated correct+abstain rates; the verifier's strictness on intermediate-premise framing is calibrated conservative, and residual variance exists on semantically equivalent premise wordings. This is a known research boundary, not a defect: the system abstains rather than risk over-application.
+- The verbatim direct-evidence path remains necessary as a fabrication backstop even where chain-only fusion would reproduce decisions (post-hoc ablation, 75/75 agreement in M9 batch) — adversarial fabrication cases (M6 history) are only caught by verbatim grounding.
+
 - Trigger-boundary interpretation: partially validated (M8). Adversarial verification eliminates control over-correction (0/34 wrong releases) while preserving transfer (0.882 correct+released) in sealed synthetic trials. Remaining boundary: multi-hop inference chains show verifier verdict variance; M9 adds explicit chain-validity assessment with graded confidence penalties.
 - The local workbench has no authentication, transport security, or database encryption and must remain bound to loopback.
 - Cost estimates are simple token-rate estimates, not invoices.

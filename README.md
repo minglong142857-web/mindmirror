@@ -64,6 +64,8 @@ npm run benchmark:learning-curve -- --personas=8 --questions=6 --workers=2
 
 限制声明：以上为 synthetic persona 密封实验，不是真人用户验证；transfer/control 场景由 fixture 构造，结论外推到真实交互需要进一步真人实验。
 
+M9/M10 扩展（推理链核验）：多跳迁移 transfer3 0.65→0.933、三跳 transfer5 0.933；全部 33 条放行推理链人工审查零幻觉；control 红线保持 0/30。已知边界：transfer4 类（公立大学两跳、机构措辞边界）预期较高正确弃答率——系统在措辞边界上宁可弃答也不冒险放行。生产化护栏：verifier 90s 超时降级为保守弃答、个人标识符模式硬阻断、生成器链前提规范化。本项目定位为**研究原型**而非生产就绪系统；部署到真实场景需要接入使用方的隐私合规流程，场景描述应匿名化、不得包含个人标识符。
+
 ## Quickstart
 
 ### 1. 无浏览器、无 Web 服务、无 API key 的 CLI 闭环
