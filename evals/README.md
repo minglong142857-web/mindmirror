@@ -142,9 +142,9 @@ npm run benchmark:learning-curve -- --personas=8 --questions=6 --workers=2
 Recomputing an already committed score report does not call any API:
 
 ```sh
-npm run score:learning-curve -- evals/baselines/learning-curve-qwen-2026-11-28.json /tmp/learning-curve-rescore.json
-npm run render:learning-curve -- /tmp/learning-curve-rescore.json docs/reports/learning-curve-qwen-2026-11-28.md
-npm run audit:learning-curve -- evals/baselines/learning-curve-qwen-rows-2026-11-28.jsonl
+npm run score:learning-curve evals/baselines/learning-curve-qwen-2026-11-28.json /tmp/learning-curve-rescore.json
+npm run render:learning-curve /tmp/learning-curve-rescore.json docs/reports/learning-curve-qwen-2026-11-28.md
+npm run audit:learning-curve evals/baselines/learning-curve-qwen-rows-2026-11-28.jsonl
 ```
 
 The committed report, when present, is real API measurements on synthetic data. It is distinct from offline Mock/CLI demonstrations and from real-user validation.

@@ -2,7 +2,52 @@
 
 MindMirror 是一个单用户、本地运行的个人认知建模研究框架。它验证的不是“聊天 + 标签”界面，而是一套可审计技术：证据链、候选假设、主动追问、先落库的决策预测、引用校验、选择性弃答和用户纠错更新。当前 Next.js 界面只是本地研究台和验收壳；核心技术边界见 `docs/TECHNICAL_SPEC.md`，开源路线见 `docs/OPEN_SOURCE_TECHNOLOGY.md`。
 
-> 状态：`v0.1.0-rc.1` 研究发布候选。它不是心理测评、人格诊断或产品级个性化系统。置信度和理由相似度都是启发式分值。
+> 状态：`v0.1.0-rc.2` 研究发布候选。它不是心理测评、人格诊断或产品级个性化系统。置信度和理由相似度都是启发式分值。
+
+## “越聊越懂”真实 API 合成基准（v0.1.0-rc.2）
+
+这是用真实 `Qwen3.5-35B-A3B` OpenAI-compatible API 跑出的 **synthetic benchmark**，不是 Mock 离线演示，也不是真人用户验证。冻结输入包含 8 个虚构用户、96 段自然对话和 48 个未见盲测 persona-question instances；标准答案只保存在评分端 fixture。A 组只看题目，B 组直接读截至当轮的原始对话，C 组通过 MindMirror 访谈提取、证据链、rule-first 预测、引用校验和选择性弃答。
+
+主结果单位是“每 100 道未见题，C（MindMirror）相对 B（直接读聊天记录）多放行的正确/错误答案数”；正数表示更多：
+
+| 对话轮次 | 正确放行差 / 100 题 | 错误放行差 / 100 题 |
+|---:|---:|---:|
+| 0 | 0.0 | -16.7 |
+| 3 | 2.1 | 0.0 |
+| 6 | 0.0 | -2.1 |
+| 12 | -14.6 | 14.6 |
+
+**如实结论：本次曲线没有证明 MindMirror 最终超过直接读聊天记录；第 12 轮 C 比 B 每 100 题少正确放行 14.6 道、多错误放行 14.6 道。**
+
+关键成绩单（完整逐题数据见下方链接）：
+
+- 第 12 轮：B 正确放行 45/48、错误放行 3/48；C 正确放行 38/48、错误放行 10/48。
+- 规则反转配对两题都答对率：41.7%。
+- 纠错迁移题（正确放行/题数）：B 第 6 轮 7/8 → 第 12 轮 8/8；C 第 6 轮 6/8 → 第 12 轮 8/8。
+- 第 12 轮过度纠正控制题：B 7/8，C 6/8。
+- 实测 provider 逻辑用量：753 次调用，573049 total tokens，序列化 latency 合计约 4932.0s。
+
+公开 artifacts：
+
+- [学习曲线完整报告](docs/reports/learning-curve-qwen-2026-11-28.md)
+- [审核过的逐题 raw rows](evals/baselines/learning-curve-qwen-rows-2026-11-28.jsonl)
+- [重算后的成绩单 JSON](evals/baselines/learning-curve-qwen-2026-11-28.json)
+- [公开输入 fixture](evals/fixtures/learning-curve-public.fixture.json) 与 [评分端 fixture](evals/fixtures/learning-curve-scoring.fixture.json)
+- [冻结协议](evals/protocols/learning-curve-v1.md)
+
+复跑/复算：
+
+```sh
+# 不重跑真实 API，只复算已提交成绩
+npm run score:learning-curve evals/baselines/learning-curve-qwen-2026-11-28.json /tmp/learning-curve-rescore.json
+npm run render:learning-curve /tmp/learning-curve-rescore.json docs/reports/learning-curve-qwen-2026-11-28.md
+npm run audit:learning-curve evals/baselines/learning-curve-qwen-rows-2026-11-28.jsonl
+
+# 配置自己的 OPENAI_* 凭据后，完整真实 API 重跑；会消耗额度
+npm run benchmark:learning-curve -- --personas=8 --questions=6 --workers=2
+```
+
+这里的 CLI `example:core-loop` 是离线确定性机制演示；本节的 learning-curve artifacts 才是真实 API 实测。两者不要混为一谈。
 
 ## Quickstart
 

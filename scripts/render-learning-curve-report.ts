@@ -11,6 +11,9 @@ const row=(r:Metric)=>`| ${r.stage} | ${r.arm} | ${r.n} | ${r.correctReleased} |
 const typeRows=(x.byType??[]).filter((r)=>r.arm==='C').map((r)=>`| ${r.stage} | ${r.questionType} | ${r.n} | ${r.correctReleased} | ${r.wrongReleased} | ${r.abstentions} | ${r.reasonHits} |`).join('\n');
 const personaRows=(x.byPersona??[]).map((p)=>`| ${p.personaId} | ${p.stages.map((s)=>`${s.stage}: B ${s.B.correctReleased}/${s.B.n}, C ${s.C.correctReleased}/${s.C.n}`).join('<br>')} |`).join('\n');
 const failures=(x.failureExamples??[]).slice(0,10).map((r)=>`| ${r.personaId} | ${r.stage} | ${r.arm} | ${r.questionId} | ${r.questionType} | ${r.choice} | ${r.expectedChoice ?? ''} | ${(r.reason??'').replaceAll('|','/').slice(0,180)} |`).join('\n');
+const mainSeries=x.mainResultPer100??[];
+const lastMain=mainSeries[mainSeries.length-1];
+const curveConclusion=lastMain?lastMain.correctReleasedDelta>0?'MindMirror ended above the raw-chat baseline in this run.':lastMain.correctReleasedDelta===0?'MindMirror ended tied with the raw-chat baseline in this run.':`MindMirror ended below the raw-chat baseline in this run: at round ${lastMain.stage}, correct released delta was ${lastMain.correctReleasedDelta.toFixed(1)} per 100 and wrong released delta was ${lastMain.wrongReleasedDelta.toFixed(1)} per 100. This negative result is reported as-is.`:'Main-result series unavailable.';
 const md=`# Learning-curve benchmark: Qwen3.5-35B-A3B real-API synthetic evaluation
 
 This report is generated from committed scored rows. It uses synthetic personas and synthetic unseen questions only. It is a real API measurement of the configured Qwen-compatible endpoint, not an offline Mock demonstration and not real-user validation.
@@ -24,6 +27,12 @@ Interpretation unit: per 100 unseen question predictions at each dialogue stage,
 ${(x.mainResultPer100??[]).map((r)=>`| ${r.stage} | ${r.correctReleasedDelta.toFixed(1)} | ${r.wrongReleasedDelta.toFixed(1)} |`).join('\n')}
 
 Positive correct delta means MindMirror correctly released more answers than raw-chat reading. Positive wrong delta means it also released more wrong answers.
+
+## Observed conclusion
+
+${curveConclusion}
+
+The curve is not monotonic evidence of “more chat always helps MindMirror”: round 3 has a small positive correct-release delta, round 6 is tied on correct releases with fewer wrong releases, and round 12 regresses after correction feedback. See the per-type table for the boundary/over-correction failures behind that regression.
 
 ## Coverage and release quality
 
