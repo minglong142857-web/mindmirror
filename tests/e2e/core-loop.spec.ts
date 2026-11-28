@@ -47,8 +47,8 @@ test('records evidence and denial, evaluates a sealed decision, saves a revision
   const prepared = await response.json();
   expect(Object.keys(prepared)).toEqual(['scenario']);
   const db = new Database(fileURLToPath(process.env.DATABASE_URL!), { readonly: true, fileMustExist: true });
-  const sealed = db.prepare('SELECT id, reason FROM Prediction WHERE scenarioId = ? AND NOT EXISTS (SELECT 1 FROM DecisionSample WHERE predictionId = Prediction.id)')
-    .get(prepared.scenario.id) as { id: string; reason: string } | undefined;
+  const sealed = db.prepare('SELECT id, reason, abstained FROM Prediction WHERE scenarioId = ? AND NOT EXISTS (SELECT 1 FROM DecisionSample WHERE predictionId = Prediction.id)')
+    .get(prepared.scenario.id) as { id: string; reason: string; abstained: number } | undefined;
   db.close();
   if (!sealed) throw new Error('No prediction was persisted before the answer.');
   await expect(page.getByText('预测已封存 · 作答前不可见')).toBeVisible();
@@ -60,8 +60,9 @@ test('records evidence and denial, evaluates a sealed decision, saves a revision
   await page.getByLabel('原因（选填）').fill('我会先写出可以讨论的版本。');
   const answer = page.waitForResponse((res) => res.url().endsWith('/answer') && res.request().method() === 'POST');
   await page.getByRole('button', { name: '提交答案并揭晓' }).click();
-  expect(await (await answer).json()).toMatchObject({ prediction: { id: sealed.id }, evaluation: { choiceCorrect: false }, correction: { evidenceId: expect.any(String) } });
-  await expect(page.getByText('预测未命中')).toBeVisible();
+  expect(sealed.abstained).toBe(1);
+  expect(await (await answer).json()).toMatchObject({ prediction: { id: sealed.id, abstained: true }, evaluation: { choiceCorrect: false }, correction: null });
+  await expect(page.getByText('预测已弃答')).toBeVisible();
   await expect(page.getByText(sealed.reason)).toBeVisible();
 
   await page.goto('/shadow');
