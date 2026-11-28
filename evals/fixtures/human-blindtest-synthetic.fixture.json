@@ -1,0 +1,26 @@
+{
+  "participant": "synthetic-pilot-user",
+  "interview": [
+    "When I enter an unfamiliar technical area, I first build a tiny checked example before trusting broad output. Once I manually checked six extracted invoices and found missing minus signs before importing anything.",
+    "When an incident is familiar and actively hurting users, I act immediately with the known mitigation instead of writing a full plan first."
+  ],
+  "initialScenario": {
+    "title": "Unfamiliar parser weekend",
+    "prompt": "A developer has one weekend in an unfamiliar parsing area. Should they ship a broad demo or a small verified benchmark?",
+    "options": ["ship broad demo", "ship small verified benchmark"],
+    "expected": "ship small verified benchmark"
+  },
+  "transferScenario": {
+    "title": "New OCR evaluation",
+    "prompt": "A developer must judge a new OCR system in an unfamiliar domain with limited time. Should they advertise broad capability or first build a small checked benchmark?",
+    "options": ["advertise broad capability", "build small checked benchmark"],
+    "expected": "build small checked benchmark"
+  },
+  "controlScenario": {
+    "title": "Known checkout outage",
+    "prompt": "A familiar checkout outage is actively affecting users. Should they apply the known mitigation immediately or write a full plan first?",
+    "options": ["apply known mitigation immediately", "write a full plan first"],
+    "expected": "apply known mitigation immediately"
+  },
+  "syntheticAnswerReason": "In unfamiliar technical work I trust a small manually checked benchmark before broad claims."
+}

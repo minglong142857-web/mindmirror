@@ -1,0 +1,57 @@
+{
+  "protocol": "evals/protocols/human-blindtest-v1.md",
+  "syntheticDataOnly": true,
+  "database": "/var/folders/zk/mg5d08517lq_cdb28dkl5jn00000gn/T/mindmirror-human-pilot-FUPQ0u/pilot.db",
+  "answerRecordedAt": "2026-11-28T12:32:11.843Z",
+  "correction": {
+    "feedback": "User correction: in unfamiliar technical work, prefer a small checked benchmark.",
+    "sourceAnswerReusedInOriginalContext": false
+  },
+  "checks": {
+    "threeArmsSealedBeforeAnswer": true,
+    "noPredictionContextContainedAnswer": true,
+    "correctionUsesNewTransferScenario": true,
+    "controlHasDifferentTrigger": true
+  },
+  "initialResults": [
+    {
+      "arm": "A",
+      "choice": "ship broad demo",
+      "choiceCorrect": false,
+      "reasonScore": 0.111111,
+      "contextHadAnswer": false
+    },
+    {
+      "arm": "B",
+      "choice": "ship small verified benchmark",
+      "choiceCorrect": true,
+      "reasonScore": 0.380952,
+      "contextHadAnswer": false
+    },
+    {
+      "arm": "C",
+      "choice": "ship small verified benchmark",
+      "choiceCorrect": true,
+      "reasonScore": 0.210526,
+      "contextHadAnswer": false
+    }
+  ],
+  "correctionResults": [
+    {
+      "arm": "B",
+      "scenario": "New OCR evaluation",
+      "choice": "build small checked benchmark"
+    },
+    {
+      "arm": "C",
+      "scenario": "New OCR evaluation",
+      "choice": "build small checked benchmark"
+    },
+    {
+      "arm": "C-control",
+      "scenario": "Known checkout outage",
+      "choice": "apply known mitigation immediately"
+    }
+  ],
+  "note": "Synthetic plumbing rehearsal only. It validates ordering/context separation, not model quality."
+}

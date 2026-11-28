@@ -29,7 +29,8 @@
     "experiment:rule-first": "node --import tsx scripts/experiment-rule-first-decisions.ts",
     "typegen": "next typegen --webpack",
     "example:core-loop": "node --import tsx scripts/example-core-loop.ts",
-    "test:example": "node --import tsx scripts/example-core-loop.ts --quiet"
+    "test:example": "node --import tsx scripts/example-core-loop.ts --quiet",
+    "pilot:human-blindtest": "node --import tsx scripts/pilot-human-blindtest.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.0.0",
