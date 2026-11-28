@@ -20,14 +20,16 @@
     "eval:provider-diff": "node --import tsx scripts/compare-provider-baseline.ts",
     "experiment:correction": "node --import tsx scripts/run-correction-experiment.ts",
     "verify:interview-loop": "node --import tsx scripts/run-live-interview-loop.ts",
-    "verify:technical": "npm run lint && npm run typecheck && npm run test && npm run eval:prediction && npm run build",
+    "verify:technical": "npm run lint && npm run typecheck && npm run test:example && npm run test && npm run eval:prediction && npm run build",
     "report:cost": "node --import tsx scripts/report-cost.ts",
     "experiment:simulated-user": "node --import tsx scripts/run-simulated-user-validation.ts",
     "summarize:simulated-user": "node --import tsx scripts/summarize-simulated-user-runs.ts",
     "report:simulated-user-cost": "node --import tsx scripts/report-simulated-user-cost.ts",
     "diagnose:prediction-citation": "node --import tsx scripts/diagnose-prediction-citation.ts",
     "experiment:rule-first": "node --import tsx scripts/experiment-rule-first-decisions.ts",
-    "typegen": "next typegen --webpack"
+    "typegen": "next typegen --webpack",
+    "example:core-loop": "node --import tsx scripts/example-core-loop.ts",
+    "test:example": "node --import tsx scripts/example-core-loop.ts --quiet"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.0.0",

@@ -36,6 +36,23 @@ npm run eval:prediction -- path/to/observations.json
 
 Core metrics include accuracy, mean confidence, Brier score, bounded-bin expected calibration error, correction rate, evidence coverage, mean evidence count, and risk-coverage points. Metrics are separated by provenance (`real`, `seed`, `mock`, `synthetic`, or custom labels).
 
+## Deterministic service-loop example
+
+The fastest no-key smoke test is:
+
+```sh
+npm ci
+npm run --silent example:core-loop
+```
+
+It creates a temporary SQLite database, applies migrations, ingests one frozen synthetic evidence statement, creates a blind prediction, reveals the answer, writes a correction/counter-evidence record, and runs a second prediction. The stdout JSON includes citations, confidence caps, abstention decisions, correction ids, and final evidence links. To save it:
+
+```sh
+npm run --silent example:core-loop -- --out=/tmp/mindmirror-core-loop-audit.json
+```
+
+This uses `evals/fixtures/simulated-personas.fixture.json` plus a deterministic fixture provider. It verifies service-loop mechanics only; it is not a model-quality benchmark and uses synthetic data only.
+
 ## Provider contract check
 
 `verify:responses` is safe by default and does not call the provider:

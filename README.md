@@ -4,6 +4,77 @@ MindMirror 是一个单用户、本地运行的个人认知建模研究框架。
 
 > 状态：`v0.1.0-rc.1` 研究发布候选。它不是心理测评、人格诊断或产品级个性化系统。置信度和理由相似度都是启发式分值。
 
+## Quickstart
+
+### 1. 无浏览器、无 Web 服务、无 API key 的 CLI 闭环
+
+只需要 Node.js 22.12+ 和 npm。命令会创建临时 SQLite 数据库、执行迁移，并使用确定性 provider 与冻结 synthetic persona fixture；不会读取或调用外部模型 key。
+
+```sh
+npm ci
+npm run --silent example:core-loop
+```
+
+它依次执行：证据录入 → 生成证据链接的认知条目 → 盲测预测先落库 → 揭晓答案 → 创建纠错/反例证据 → 同一情境再次预测。stdout 是可读 JSON 审计结果，包含预测、有效 `usedItemIds`、置信度封顶、弃答判断、纠错记录和最终证据链。
+
+如需保存审计 JSON：
+
+```sh
+npm run --silent example:core-loop -- --out=/tmp/mindmirror-core-loop-audit.json
+```
+
+这个命令只验证服务闭环机制。它使用 deterministic fixture provider 和合成数据，**不是**模型质量或真实用户建模效果证据。
+
+### 2. 本地确定性验证
+
+```sh
+npm run eval:prediction
+npm run verify:technical
+```
+
+`eval:prediction` 使用冻结 observations fixture；`verify:technical` 运行 lint、typecheck、CLI service-loop smoke test、tests、deterministic eval 和 production build。可选浏览器验收也不需要 API key：
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+### 3. 可选本地工作台
+
+```sh
+cp -n .env.example .env
+npm run db:setup
+npm run dev -- --webpack --hostname 127.0.0.1
+```
+
+工作台用于人工检查和演示，不是核心算法边界。默认 Mock 不调用外部模型；真实 Qwen/sol provider 只在用户主动配置 `.env` 后启用。
+
+### 4. 关键评测入口
+
+公开 fixture、baseline 和完整复现说明在 [`evals/README.md`](evals/README.md)。常用命令：
+
+```sh
+npm run eval:prediction
+npm run verify:responses                  # dry-run，不调用外部模型
+RULE_ENGINES=qwen,sol \
+RULE_PAIR_FIXTURE=evals/fixtures/rule-conflict-generalization.fixture.json \
+RULE_REGRESSION_EXPERT_ONLY=1 \
+npm run experiment:rule-first
+```
+
+最后一条是 live-provider 对照，需要用户自己的 Qwen/sol 凭据，可能产生费用；无凭据时不要运行。
+
+## 仓库技术边界
+
+- `core/`：不依赖 Next.js 的确定性核心策略，包括置信度上限、校准收缩、选择性弃答、主动追问打分、上下文预算、指标与假设去重。
+- `src/lib/services/`：应用服务层，负责访谈摄入、证据链更新、决策准备/揭晓/纠错、影子任务和导出；这里组合 core 策略、Prisma 持久化和 provider 抽象。
+- `src/lib/llm/`：结构化输出 schema、上下文构造、重试与 Mock/OpenAI-compatible provider 适配。
+- `evals/`：冻结 fixture、benchmark、公开 baseline、复现命令和本地 raw output 约定；是技术验证入口。
+- `scripts/`：命令行示例、诊断和实验 runner，包括 `example:core-loop` 使用的 `scripts/example-core-loop.ts`。
+- `src/app/`、`src/components/`：可选本地 Next.js 研究工作台和验收壳，用于人工检查，不是使用 core/service 的必要条件。
+
+引用 ID 输入对照实验见 [prediction-citation-input-ablation](docs/reports/prediction-citation-input-ablation-2026-11-28.md)。该实验使用手工固定的 synthetic upstream state 和 frozen personas；结论只说明引用接口混淆及修复效果，不代表真实用户表现。
+
 ## 当前实现要点
 
 - **Evidence Graph**：认知条目必须链接原始证据；证据保留来源、敏感度、支持/反对方向和过期状态。
@@ -21,7 +92,7 @@ MindMirror 是一个单用户、本地运行的个人认知建模研究框架。
 
 - 真实用户端到端验证：**尚未完成**；没有真实用户准确率、校准度或纠错效果结论。
 - 固定 simulated-user 输入的三次复测曾显示：Qwen-compatible engine 的表面选择准确率略高但证据引用不稳定；sol 的 grounded accuracy 和证据引用率更高。该结果发生在 rule-first 成为默认之前，只应作为历史基线。
-- hard implicit personas 暴露了 Qwen 将 evidence id 复制到 `usedItemIds` 的接口混淆。改为 `item-only` 输入后，三轮配对复测中 Qwen 有效引用从 3/18 提升到 18/18，sol 无回归。
+- hard implicit personas 暴露了 Qwen 将 evidence id 复制到 `usedItemIds` 的接口混淆。改为 `item-only` 输入后，三轮配对复测中 Qwen 有效引用从 3/18 提升到 18/18，sol 无回归（见 [引用 ID 输入对照实验](docs/reports/prediction-citation-input-ablation-2026-11-28.md)，范围为 synthetic controlled upstream）。
 - rule-first 在初始受控冲突题上改善 Qwen（成对全对 1/3 → 3/3），在未用于调试的 4 组泛化成对题上没有伤害表现；但这些新题 baseline 也已经达到上限，因此不能证明 rule-first 在它们上面有额外收益。
 - 旧的 `Expert disagreement` 回归题仍暴露边界解释问题：模型可能判断“weak intuition”不满足“contextual personal knowledge”的触发条件。rule-first 后原始选择改善，但 sol 有一次因低置信度按规则弃答。
 
