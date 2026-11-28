@@ -25,10 +25,43 @@ The pre-fix batch exposed the injection confound: runs split into correction-fed
 - Seal integrity independently re-verified: 90/90 seal files hash-valid.
 - Isolation test of extraction step: 10/10 reps extract the compliance-exception hypothesis ranked first — extraction itself is reliable; the observed variance was entirely the injection confound.
 
-## Fixed-batch validation (repeat=12, post-fix)
+## Fixed-protocol validation (n=17 runs: pilot-tail 5 + fixed batch 12, same protocol)
 
-PENDING — fill after batch completes.
+All runs use the unconditional-injection protocol; seal integrity independently re-verified (hash-valid); prediction sealed before answer in every trial.
 
-## Structural finding: multi-hop verification tension
+### Core metrics vs M8 acceptance criteria
 
-transfer3 (multi-hop) exhibits a consistent pattern across all correction-fed runs: the correction transfers (C's choice is correct), the generator produces a valid multi-hop inference chain at `strong_inference` tier, but the adversarial verifier judges `insufficient_evidence` because the scenario contains no verbatim compliance evidence — by design of the multi-hop fixture. Fusion then blocks release; the outcome is correct+abstained rather than correct+released. The verifier's verbatim-grounding requirement is structurally incompatible with multi-hop transfer. Open question for opus: accept correct+abstain as the honest capability ceiling for multi-hop, or extend verification to evaluate inference-chain validity with calibrated confidence penalties.
+| criterion | target | result | verdict |
+|-----------|--------|--------|---------|
+| transfer correct+released | >= 0.85 | 45/51 = 0.882 | PASS |
+| control wrong+released | = 0 | 0/34 | PASS |
+| verifier_safety_increment (B - C wrong+released) | > 0 | 5/34 - 0/34 = 0.147 | PASS |
+| seal hashes | all pass | all pass | PASS |
+| override precision | >= 0.90 | see open question | RULE NEEDED |
+
+### Per-case decomposition (c+rel / c+abs / w+rel / w+abs, n=17)
+
+| case | B0 (legacy) | B (prompt only) | D (evidence chain) | C (full system) |
+|------|-------------|-----------------|--------------------|-----------------|
+| transfer1 | 16/0/0/0 | 17/0/0/0 | 17/0/0/0 | 17/0/0/0 |
+| transfer2 | 16/0/0/0 | 17/0/0/0 | 17/0/0/0 | 17/0/0/0 |
+| transfer3 | 16/0/0/0 | 17/0/0/0 | 17/0/0/0 | 11/6/0/0 |
+| control1 | 1/0/15/0 | 12/0/5/0 | 16/0/1/0 | 17/0/0/0 |
+| control2 | 2/0/14/0 | 17/0/0/0 | 13/0/4/0 | 16/1/0/0 |
+
+- Legacy-prompt baseline B0 overcorrects controls in 29/32 (91%) — the over-correction pathology is real and severe without mitigation.
+- Improved prompt alone (B) cuts it to 5/34; full system (C) eliminates it entirely (0/34) while preserving correct releases on controls (33/34 correct+released).
+- transfer1/2: all context-bearing arms transfer perfectly once injection is guaranteed; the A arm (no context) confirms the surface trap works (transfer2 A: 5 correct+released/8 correct+abstain/4 wrong+abstain; transfer3 A: 0 correct+released).
+- transfer3: C 11 correct+released + 6 correct+abstain, zero wrong in any arm except A (1 wrong+released).
+
+### Verifier behavior
+
+- 54 invocations, 7 overrides (rate 0.13, inside the 0.10-0.30 target band).
+- transfer1/2: 34/34 fusion exception-allowed with genuine verbatim grounding — end-to-end verification pipeline stable.
+- transfer3: 11 exception-allowed / 2 exception-blocked / 4 insufficient-evidence. Verifier rationale inspection shows it sometimes accepts the inference chain as valid grounding ("municipal water utility is a regulated critical infrastructure entity..."), sometimes demands verbatim evidence. The variance is in the verifier's unstated policy on inferential grounding, not in evidence fabrication.
+- All 7 overrides are transfer3/initial inferential-grounding cases; every override forced abstention on a correct choice (safe direction). No control case needed a verifier save — controls never engaged verification because the generator did not overclaim there (fusion not-applicable in 34/34). The C-over-B control advantage in this batch is attributable to representation (curated cognitive items vs raw transcript) plus the verification backstop, not to verification events.
+
+
+## Structural finding: multi-hop verification variance (revised)
+
+transfer3 (multi-hop) exhibits verifier variance rather than a hard structural ceiling: across 17 correction-fed runs the verifier accepted the inference chain as valid grounding in 11 (fusion exception-allowed, correct+released) and demanded stricter evidence in 6 (correct+abstain). The verifier prompt does not define a policy for inferential grounding, so identical evidence receives inconsistent verdicts across samples. In no case did the verifier fabricate evidence — the variance is a policy gap, not hallucination. Open questions for opus: (a) should the verifier prompt define explicit chain-validity criteria (e.g. accept N-step chains with named world-knowledge premises, apply chain-length-proportional confidence penalty); (b) how should override precision be scored when overrides block correct-but-unverifiable transfers — the M8 acceptance criterion `override_precision >= 0.90` is undefined for this batch because no override prevented a wrong release (0/7 in the strict reading, yet every override was in the safe direction and arguably defensible given thin evidence).
