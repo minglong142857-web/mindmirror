@@ -29,7 +29,8 @@ export async function prepareDecision(userId: string, scenarioId: string, option
   const result = await runStructured(provider, 'decision_prediction', { scenario: { title: scenario.title, prompt: scenario.prompt, options: scenarioOptions }, context }, predictionSchema);
   const validItemIds = new Set(items.map((item) => item.id));
   const usedItemIds = result.usedItemIds.filter((itemId) => validItemIds.has(itemId));
-  const invalidUsedItemCount = result.usedItemIds.length - usedItemIds.length;
+  const invalidUsedItemIds = result.usedItemIds.filter((itemId) => !validItemIds.has(itemId));
+  const invalidUsedItemCount = invalidUsedItemIds.length;
   const usedEvidenceIds = new Set(items.filter((item) => usedItemIds.includes(item.id)).flatMap((item) => item.evidence
     .filter((link) => link.evidence.expiresAt === null || link.evidence.expiresAt > now)
     .map((link) => link.evidence.id)));
@@ -45,7 +46,7 @@ export async function prepareDecision(userId: string, scenarioId: string, option
   const providerRunJson = providerRun ? JSON.parse(JSON.stringify(providerRun)) : undefined;
   const prediction = await prisma.$transaction(async (tx) => {
     const created = await tx.prediction.create({ data: { userId, scenarioId: id, choice: result.predictedChoice, reason: result.predictedReason, confidence: finalConfidence, usedItemIds, abstained: abstention.abstain, abstainReason: abstention.reasons.join(',') || null, provenance: scenario.provenance } });
-    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: usedItemIds.length, invalidUsedItemCount, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, rawConfidence: result.confidence, confidenceAfterEvidenceCap, finalConfidence, evidenceBasisCount: usedEvidenceIds.size, calibration, abstention, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
+    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: usedItemIds.length, invalidUsedItemCount, invalidUsedItemIds, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, rawConfidence: result.confidence, confidenceAfterEvidenceCap, finalConfidence, evidenceBasisCount: usedEvidenceIds.size, calibration, abstention, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
     return created;
   });
   void prediction;

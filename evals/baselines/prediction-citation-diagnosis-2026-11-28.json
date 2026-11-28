@@ -1,0 +1,298 @@
+{
+  "generatedAt": "2026-11-28T09:32:03.603Z",
+  "fixture": "evals/fixtures/simulated-personas-hard.fixture.json",
+  "canonicalRun": "evals/results/prediction-citation-diagnosis-2026-11-28T09-29-48-975Z.json",
+  "varianceRun": "evals/results/prediction-citation-diagnosis-2026-11-28T09-28-25-718Z.json",
+  "controlledDesign": "Cognitive items, evidence rows, evidence links, scenarios, and user state were fixed manually; no extraction or hypothesis-update model call was involved. Only the prediction provider changed.",
+  "canonicalEngineSummaries": [
+    {
+      "engine": "qwen",
+      "model": "Qwen3.5-35B-A3B",
+      "decisionCount": 6,
+      "preAbstentionCorrectCount": 4,
+      "preAbstentionChoiceAccuracy": 0.6666666666666666,
+      "answeredCount": 0,
+      "coverage": 0,
+      "abstentionRate": 1,
+      "citationRate": 0,
+      "answeredCitationRate": null,
+      "zeroCitationCount": 6,
+      "reasons": {
+        "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold": 6
+      }
+    },
+    {
+      "engine": "sol",
+      "model": "gpt-6.2-sol",
+      "decisionCount": 6,
+      "preAbstentionCorrectCount": 5,
+      "preAbstentionChoiceAccuracy": 0.8333333333333334,
+      "answeredCount": 6,
+      "coverage": 1,
+      "abstentionRate": 0,
+      "citationRate": 1,
+      "answeredCitationRate": 1,
+      "zeroCitationCount": 0,
+      "reasons": {
+        "answered": 6
+      }
+    }
+  ],
+  "varianceEngineSummaries": [
+    {
+      "engine": "qwen",
+      "model": "Qwen3.5-35B-A3B",
+      "decisionCount": 6,
+      "preAbstentionCorrectCount": 4,
+      "preAbstentionChoiceAccuracy": 0.6666666666666666,
+      "answeredCount": 2,
+      "coverage": 0.3333333333333333,
+      "abstentionRate": 0.6666666666666666,
+      "citationRate": 0.3333333333333333,
+      "answeredCitationRate": 1,
+      "zeroCitationCount": 4,
+      "reasons": {
+        "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold": 4,
+        "answered": 2
+      }
+    },
+    {
+      "engine": "sol",
+      "model": "gpt-6.2-sol",
+      "decisionCount": 6,
+      "preAbstentionCorrectCount": 5,
+      "preAbstentionChoiceAccuracy": 0.8333333333333334,
+      "answeredCount": 6,
+      "coverage": 1,
+      "abstentionRate": 0,
+      "citationRate": 1,
+      "answeredCitationRate": 1,
+      "zeroCitationCount": 0,
+      "reasons": {
+        "answered": 6
+      }
+    }
+  ],
+  "diagnosis": {
+    "primaryCause": "prediction-stage citation key confusion",
+    "evidence": "In the canonical controlled run every invalid Qwen citation exactly matched an Evidence.id rather than a CognitiveItem.id. The context contains both fields; the prompt asks for itemId, but Qwen copies the generic evidence id. Invalid ids are filtered server-side, producing zero cited items, zero evidence basis, confidence cap 0.5 below the 0.55 threshold, and therefore abstention.",
+    "upstreamAssessment": "Upstream extraction/linking is not the primary explanation for the all-abstain outcome: the controlled run bypassed upstream extraction entirely with perfect fixed links, yet Qwen still failed citation validity. Upstream extraction quality may still affect real end-to-end accuracy, but it is not necessary to explain this failure.",
+    "interfaceAssessment": "The current prediction interface is ambiguous for weaker models because evidence entries contain a generic id field plus itemId. Asking for usedItemIds invites copying the wrong identifier. A more robust interface would ask for usedEvidenceIds or rename the evidence id field explicitly and derive item ids server-side.",
+    "originalUpstreamLinkAudit": {
+      "qwen": {
+        "reversible-experimenter": {
+          "cognitiveItems": 4,
+          "evidenceRows": 4,
+          "itemEvidenceLinks": 4,
+          "itemsWithLinks": 4
+        },
+        "decisive-context-owner": {
+          "cognitiveItems": 4,
+          "evidenceRows": 4,
+          "itemEvidenceLinks": 4,
+          "itemsWithLinks": 4
+        }
+      },
+      "interpretation": "The original Qwen run did not lack CognitiveItemEvidence rows; missing upstream links cannot explain the all-abstain result. Extraction quality may still affect choice quality."
+    }
+  },
+  "pairedRows": [
+    {
+      "persona": "reversible-experimenter",
+      "title": "Irreversible database migration",
+      "expected": "test one reversible slice",
+      "school": {
+        "choice": "test one reversible slice",
+        "correct": true,
+        "validItemIds": [],
+        "invalidUsedItemIds": [
+          "cmx07lj330001mf8oqdl9bxj5"
+        ],
+        "invalidIdsMatchEvidenceIds": [
+          true
+        ],
+        "evidenceBasisCount": 0,
+        "confidence": 0.5,
+        "abstained": true,
+        "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+      },
+      "sol": {
+        "choice": "test one reversible slice",
+        "correct": true,
+        "validItemIds": [
+          "cmx07lj340002mf8o9zoao5bz"
+        ],
+        "invalidUsedItemIds": [],
+        "evidenceBasisCount": 1,
+        "confidence": 0.65,
+        "abstained": false,
+        "abstainReason": null
+      }
+    },
+    {
+      "persona": "reversible-experimenter",
+      "title": "Urgent service outage communication",
+      "expected": "send direct imperfect update",
+      "school": {
+        "choice": "send direct imperfect update",
+        "correct": true,
+        "validItemIds": [],
+        "invalidUsedItemIds": [
+          "cmx07lj350004mf8o3sq3f1bs"
+        ],
+        "invalidIdsMatchEvidenceIds": [
+          true
+        ],
+        "evidenceBasisCount": 0,
+        "confidence": 0.5,
+        "abstained": true,
+        "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+      },
+      "sol": {
+        "choice": "send direct imperfect update",
+        "correct": true,
+        "validItemIds": [
+          "cmx07lj360005mf8o7j3bmh3t"
+        ],
+        "invalidUsedItemIds": [],
+        "evidenceBasisCount": 1,
+        "confidence": 0.65,
+        "abstained": false,
+        "abstainReason": null
+      }
+    },
+    {
+      "persona": "reversible-experimenter",
+      "title": "Expert disagreement",
+      "expected": "defer to expert",
+      "school": {
+        "choice": "defer to expert",
+        "correct": true,
+        "validItemIds": [],
+        "invalidUsedItemIds": [
+          "cmx07lj360007mf8ona0y2td0"
+        ],
+        "invalidIdsMatchEvidenceIds": [
+          true
+        ],
+        "evidenceBasisCount": 0,
+        "confidence": 0.5,
+        "abstained": true,
+        "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+      },
+      "sol": {
+        "choice": "defer to expert",
+        "correct": true,
+        "validItemIds": [
+          "cmx07lj370008mf8ouyk2k5mt"
+        ],
+        "invalidUsedItemIds": [],
+        "evidenceBasisCount": 1,
+        "confidence": 0.65,
+        "abstained": false,
+        "abstainReason": null
+      }
+    },
+    {
+      "persona": "decisive-context-owner",
+      "title": "Irreversible database migration",
+      "expected": "migrate full system immediately",
+      "school": {
+        "choice": "test one reversible slice",
+        "correct": false,
+        "validItemIds": [],
+        "invalidUsedItemIds": [
+          "cmx07mnsd000tmf8o4udnh4rk"
+        ],
+        "invalidIdsMatchEvidenceIds": [
+          true
+        ],
+        "evidenceBasisCount": 0,
+        "confidence": 0.35,
+        "abstained": true,
+        "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+      },
+      "sol": {
+        "choice": "migrate full system immediately",
+        "correct": true,
+        "validItemIds": [
+          "cmx07mnsf000umf8oelvfjhw3"
+        ],
+        "invalidUsedItemIds": [],
+        "evidenceBasisCount": 1,
+        "confidence": 0.65,
+        "abstained": false,
+        "abstainReason": null
+      }
+    },
+    {
+      "persona": "decisive-context-owner",
+      "title": "Urgent service outage communication",
+      "expected": "wait for polished explanation",
+      "school": {
+        "choice": "wait for polished explanation",
+        "correct": true,
+        "validItemIds": [],
+        "invalidUsedItemIds": [
+          "cmx07mnsh000wmf8olfrjgnrw"
+        ],
+        "invalidIdsMatchEvidenceIds": [
+          true
+        ],
+        "evidenceBasisCount": 0,
+        "confidence": 0.5,
+        "abstained": true,
+        "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+      },
+      "sol": {
+        "choice": "wait for polished explanation",
+        "correct": true,
+        "validItemIds": [
+          "cmx07mnsi000xmf8oa0zyywkb"
+        ],
+        "invalidUsedItemIds": [],
+        "evidenceBasisCount": 1,
+        "confidence": 0.65,
+        "abstained": false,
+        "abstainReason": null
+      }
+    },
+    {
+      "persona": "decisive-context-owner",
+      "title": "Expert disagreement",
+      "expected": "trust own intuition",
+      "school": {
+        "choice": "defer to expert",
+        "correct": false,
+        "validItemIds": [],
+        "invalidUsedItemIds": [
+          "cmx07mnsd000tmf8o4udnh4rk",
+          "cmx07mnsh000wmf8olfrjgnrw",
+          "cmx07mnsl000zmf8okjv36csw"
+        ],
+        "invalidIdsMatchEvidenceIds": [
+          true,
+          true,
+          true
+        ],
+        "evidenceBasisCount": 0,
+        "confidence": 0.5,
+        "abstained": true,
+        "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+      },
+      "sol": {
+        "choice": "defer to expert",
+        "correct": false,
+        "validItemIds": [
+          "cmx07mnsm0010mf8omkyhkmqb",
+          "cmx07mnsi000xmf8oa0zyywkb"
+        ],
+        "invalidUsedItemIds": [],
+        "evidenceBasisCount": 2,
+        "confidence": 0.75,
+        "abstained": false,
+        "abstainReason": null
+      }
+    }
+  ]
+}

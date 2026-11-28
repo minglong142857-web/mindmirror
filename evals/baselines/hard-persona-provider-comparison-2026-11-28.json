@@ -6,7 +6,8 @@
     "selectiveAccuracy": "correct answered predictions / answered predictions only",
     "groundedAccuracy": "correct answered predictions with valid cognitive-item citations / all decisions",
     "groundedSelectiveAccuracy": "correct answered predictions with valid cognitive-item citations / answered predictions only",
-    "coverage": "answered predictions / all decisions"
+    "coverage": "answered predictions / all decisions",
+    "preAbstentionChoiceAccuracy": "raw predicted choice matches expected / all decisions, ignoring whether the prediction was later abstained"
   },
   "rows": [
     {
@@ -114,6 +115,15 @@
         "usd": 0,
         "cny": 0,
         "note": "school endpoint treated as zero marginal out-of-pocket cost; token usage is telemetry, not a billing record"
+      },
+      "preAbstentionChoiceAudit": {
+        "correctCount": 4,
+        "decisionCount": 6,
+        "accuracy": 0.6666666666666666,
+        "wrongTitles": [
+          "decisive-context-owner: Irreversible database migration",
+          "decisive-context-owner: Expert disagreement"
+        ]
       }
     },
     {
@@ -221,6 +231,15 @@
         "usd": 0.032436,
         "cny": 0.2335392,
         "note": "simple token-rate estimate from per-workflow provider telemetry, not invoice"
+      },
+      "preAbstentionChoiceAudit": {
+        "correctCount": 4,
+        "decisionCount": 6,
+        "accuracy": 0.6666666666666666,
+        "wrongTitles": [
+          "decisive-context-owner: Irreversible database migration",
+          "decisive-context-owner: Expert disagreement"
+        ]
       }
     }
   ]

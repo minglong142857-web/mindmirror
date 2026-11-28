@@ -14,6 +14,7 @@ This is synthetic validation, not real-user validation.
 ## Metric semantics
 
 - `accuracy`: correct answered predictions / all decisions. Abstention counts as failure to answer.
+- `preAbstentionChoiceAccuracy`: raw predicted choice matches expected / all decisions, ignoring whether the prediction was later abstained.
 - `selectiveAccuracy`: correct answered predictions / answered predictions only.
 - `groundedAccuracy`: correct answered predictions with valid cognitive-item citations / all decisions.
 - `groundedSelectiveAccuracy`: correct answered predictions with valid cognitive-item citations / answered predictions only.
@@ -53,6 +54,17 @@ Frozen paired summary: `evals/baselines/hard-persona-provider-comparison-2026-11
 | Input/output tokens observed | split unavailable in stored rows | 20,952 / 8,784 |
 | Estimated monetary cost | ¥0 marginal out-of-pocket | ¥0.2335 simple estimate |
 
+## Pre-abstention choice audit
+
+The final scored metrics above count an abstention as failure to answer. A separate audit of the raw candidate choices shows that both engines selected the same answers before the abstention gate was applied:
+
+| Engine | Raw choice accuracy ignoring abstention | Correct / total | Wrong cases |
+|---|---:|---:|---|
+| Qwen3.5-35B-A3B | 0.6667 | 4/6 | `decisive-context-owner`: Irreversible database migration; Expert disagreement |
+| sol gpt-6.2-sol | 0.6667 | 4/6 | `decisive-context-owner`: Irreversible database migration; Expert disagreement |
+
+Thus the hard-persona difference is not raw answer selection: both engines chose the same sequence of candidate answers and were wrong on the same two context-inversion cases. The difference is whether the prediction survived the grounding/abstention gate.
+
 ### Per-persona hard outcome
 
 | Engine | Persona | Result |
@@ -61,6 +73,12 @@ Frozen paired summary: `evals/baselines/hard-persona-provider-comparison-2026-11
 | Qwen | decisive-context-owner | 3/3 abstained; same abstention reasons |
 | sol | reversible-experimenter | 3/3 correct, all grounded |
 | sol | decisive-context-owner | 1/3 correct, all grounded; failed on two context-inversion cases but accepted correction on retest |
+
+## Controlled citation diagnosis
+
+A follow-up controlled experiment fixed the same cognitive items, evidence links, scenarios, and user state, then changed only the prediction provider. Under that controlled state, Qwen still failed to emit valid cognitive item ids: in the canonical run it copied evidence ids into `usedItemIds` on all six decisions, while sol emitted valid item ids on all six. The invalid Qwen ids exactly matched real `Evidence.id` values, not random strings.
+
+Diagnosis: the all-abstain outcome is primarily a prediction-stage citation key confusion / model-interface mismatch, not upstream evidence extraction or linking. Detailed report: `docs/reports/prediction-citation-diagnosis-2026-11-28.md`; frozen paired summary: `evals/baselines/prediction-citation-diagnosis-2026-11-28.json`.
 
 ## Interpretation
 

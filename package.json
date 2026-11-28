@@ -24,7 +24,8 @@
     "report:cost": "node --import tsx scripts/report-cost.ts",
     "experiment:simulated-user": "node --import tsx scripts/run-simulated-user-validation.ts",
     "summarize:simulated-user": "node --import tsx scripts/summarize-simulated-user-runs.ts",
-    "report:simulated-user-cost": "node --import tsx scripts/report-simulated-user-cost.ts"
+    "report:simulated-user-cost": "node --import tsx scripts/report-simulated-user-cost.ts",
+    "diagnose:prediction-citation": "node --import tsx scripts/diagnose-prediction-citation.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.0.0",
