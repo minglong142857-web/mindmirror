@@ -36,6 +36,15 @@ export async function submitInterview(userId: string, text: string, context: unk
     where: { userId, status: { in: ['hypothesis', 'supported', 'confirmed', 'disputed'] } },
     orderBy: { updatedAt: 'desc' }, take: 30, include: { evidence: true },
   });
+  const recentInterviewRuns = await prisma.modelRun.findMany({
+    where: { userId, purpose: 'interview', status: 'succeeded' }, orderBy: { createdAt: 'desc' }, take: 50,
+  });
+  const lastProbedAtByItemId = new Map<string, string>();
+  for (const run of recentInterviewRuns) {
+    const meta = run.resultMeta && typeof run.resultMeta === 'object' && !Array.isArray(run.resultMeta) ? run.resultMeta as Record<string, unknown> : {};
+    const targets = Array.isArray(meta.probeTargetItemIds) ? meta.probeTargetItemIds.filter((item): item is string => typeof item === 'string') : [];
+    for (const itemId of targets) if (!lastProbedAtByItemId.has(itemId)) lastProbedAtByItemId.set(itemId, run.createdAt.toISOString());
+  }
   const rawExtraction = await runStructured(provider, 'extraction', { text: content, context: parsedContext, priorEvidence: modelContext }, extractionSchema);
   const extraction = {
     ...rawExtraction,
@@ -47,7 +56,7 @@ export async function submitInterview(userId: string, text: string, context: unk
   }, hypothesisUpdateSchema) : { updates: [] };
   const hypothesis = extraction.hypotheses[0];
   const scoringHypotheses = [
-    ...openItems.map((item) => ({ id: item.id, confidence: item.confidence, evidenceCount: item.evidence.length, status: item.status })),
+    ...openItems.map((item) => ({ id: item.id, confidence: item.confidence, evidenceCount: item.evidence.length, status: item.status, lastProbedAt: lastProbedAtByItemId.get(item.id) ?? null })),
     ...extraction.hypotheses.map((item, index) => ({ id: `candidate-${index}`, confidence: item.confidence, evidenceCount: 1, status: 'hypothesis' })),
   ];
   const probeInputHypotheses = [
@@ -114,7 +123,7 @@ export async function submitInterview(userId: string, text: string, context: unk
         savedHypothesis = item;
       }
     }
-    await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, duplicateHypothesisMerged: Boolean(duplicateHypothesis), duplicateHypothesisSimilarity: duplicateHypothesis?.similarity ?? null, updateCount: update.updates.length, bestProbe: probe?.bestProbe.trim() || null, probeInputHypothesisCount: probeInputHypotheses.length, probeProviderSkipped: probeInputHypotheses.length === 0, probeDecision: probeDecision.decision, probeScore: probeDecision.best?.score.score ?? null, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
+    await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, duplicateHypothesisMerged: Boolean(duplicateHypothesis), duplicateHypothesisSimilarity: duplicateHypothesis?.similarity ?? null, updateCount: update.updates.length, bestProbe: probe?.bestProbe.trim() || null, probeTargetItemIds: probe ? candidateProbe.targetItemIds : [], probeInputHypothesisCount: probeInputHypotheses.length, probeProviderSkipped: probeInputHypotheses.length === 0, probeDecision: probeDecision.decision, probeScore: probeDecision.best?.score.score ?? null, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
     return { conversationId: conversation.id, messageId: message.id, evidence, hypothesis: savedHypothesis, bestProbe: probe?.bestProbe.trim() || null, localOnly: false };
   });
 }

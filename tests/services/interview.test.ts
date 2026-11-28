@@ -161,3 +161,30 @@ it('skips probe-design provider calls when there are no open or candidate hypoth
     await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined);
   }
 });
+
+it('uses persisted probe targets to penalize immediate repetition', async () => {
+  const user = await prisma.user.create({ data: { email: `probe-repeat-${Date.now()}@example.invalid`, name: 'Probe Repeat Test' } });
+  try {
+    const item = await prisma.cognitiveItem.create({ data: { userId: user.id, title: 'Uncertain planning hypothesis', description: 'Existing hypothesis', category: 'decision', status: 'hypothesis', confidence: 0.5 } });
+    const provider: ModelProvider = {
+      label: 'Probe repeat provider',
+      async run<T>(purpose: ModelPurpose): Promise<T> {
+        if (purpose === 'extraction') return { hypotheses: [] } as T;
+        if (purpose === 'hypothesis_update') return { updates: [] } as T;
+        if (purpose === 'probe_design') return { bestProbe: 'What boundary applies?', why: 'Clarify scope.', targetItemIds: [item.id], expectedSignal: 'Boundary' } as T;
+        throw new Error('Unexpected provider purpose');
+      },
+    };
+    await submitInterview(user.id, 'First observation.', {}, { provider });
+    const firstRun = await prisma.modelRun.findFirstOrThrow({ where: { userId: user.id }, orderBy: { createdAt: 'desc' } });
+    await submitInterview(user.id, 'Second observation.', {}, { provider });
+    const secondRun = await prisma.modelRun.findFirstOrThrow({ where: { userId: user.id }, orderBy: { createdAt: 'desc' } });
+    const firstScore = (firstRun.resultMeta as { probeScore?: number }).probeScore ?? 0;
+    const secondScore = (secondRun.resultMeta as { probeScore?: number }).probeScore ?? 0;
+    expect(firstScore).toBeGreaterThan(0);
+    expect(secondScore).toBeLessThan(firstScore);
+    expect(secondRun.resultMeta).toMatchObject({ probeTargetItemIds: [item.id] });
+  } finally {
+    await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined);
+  }
+});

@@ -69,6 +69,11 @@ Interview ingestion now uses a conservative lexical similarity guard (`core/hypo
 
 Interview ingestion now skips the probe-design model call entirely when there are neither open uncertain items nor newly extracted candidate hypotheses. When probe design is needed, existing uncertain hypotheses are included as explicit probe targets instead of relying only on newly extracted candidates. The skip decision is recorded in modelRun metadata, reducing avoidable provider cost.
 
+
+### Probe repetition memory
+
+Probe scoring now has an operational repetition memory: selected probe target item ids are recorded in interview modelRun metadata, and subsequent interview runs hydrate `lastProbedAt` from recent successful runs before scoring new probes. This makes the repetition penalty real rather than a dead core parameter, while avoiding a new database table at this stage.
+
 ## Immediate implementation order
 
 1. Correction effectiveness harness. `core/correction-effectiveness.ts` 已有纯函数核心；`npm run experiment:correction -- --live` 已完成一次 synthetic live 验证：第一次预测 narrow/0.8，用户纠正后 item confidence 0.75→0.6 且新增 counter evidence，第二次相关预测变为 broad/0.88，behaviorChanged=true。加入边界情境后，2026-11-28 12:50 的 live 复测更强：first narrow/0.82 → correction 后 launch-like second broad/0.95，但 unfamiliar-research boundary 仍 narrow/0.92，boundaryHeld=true、overcorrectionIndicator=false。重复 3 次后首轮 aggregate 为 adoptionRate=1、boundaryHoldRate=1、overcorrectionRate=0、correctionCreatedRate=1；baseline 已存 `evals/baselines/correction-scope-sol-v1.json`。这仍只是 synthetic 管线证据，不是真实用户学习证明。
