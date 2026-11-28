@@ -105,13 +105,24 @@ MindMirror 不能用“看起来像懂我”作为验收。最低技术标准应
 - `Prediction.usedItemIds` 与 `provenance` 已落库；决策上下文现在同时给 evidence id 与 cognitive item id，live synthetic loop 验证预测先落库、不泄露、usedItemIds 命中、answer/evaluation 完成。
 - `npm run export:predictions` 可把已答预测导出为 evaluation observations，并展开到 linked evidence。
 
+
+2026-11-28 additional implemented core pieces:
+
+- `core/context-budget.ts`：按 polarity、uncertainty、sensitivity、recency 和显式字符/条数预算裁剪模型上下文；interview 与 decision 都已接入。
+- `core/confidence-calibration.ts` + evidence-count cap：预测置信度先受证据数量约束，再在最近评估显示过自信时向 0.5 收缩。
+- `core/hypothesis-dedupe.ts`：保守 lexical 近重复 guard，避免模型重复创建同一候选假设。
+- `core/risk-coverage.ts`：预测评测输出 selective risk-coverage curve，为后续 abstention 提供测量基础。
+- provider telemetry 现在聚合一次业务工作流内所有模型调用，并可用 `npm run report:cost` 做本地 token/成本汇总。
+- probe provider call 现在会在没有开放/候选假设时跳过；probe target 会写入 metadata，用于后续 repetition penalty。
+
 仍未完成：
 
 - 真实用户数据上的 provider 端到端质量评估；
-- 假设合并/拆分和 probe 信息增益；
+- 语义级假设合并/拆分；当前仅有保守 lexical dedupe guard；
 - 更大规模真实数据评测，以及 real/seed/mock provenance 的完整录入路径；
 - 登录、鉴权、数据库加密；
-- 开源仓库整理、license、贡献指南、示例数据集。
+- 用户可见的完整 selective abstention workflow；当前已有 risk-coverage 评测核心；
+- GitHub 发布前维护者确认。
 
 ## 开源形态
 
