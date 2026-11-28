@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { prisma } from '../db/prisma';
+import { chooseProbe } from '../../../core/active-probe';
 import { buildModelContext } from '../llm/context';
 import { extractionSchema, hypothesisUpdateSchema, probeDesignSchema } from '../llm/schemas';
 import { getProviderRunMeta } from '../llm/types';
@@ -33,8 +34,20 @@ export async function submitInterview(userId: string, text: string, context: unk
     newEvidence: content,
     items: openItems.map((item) => ({ itemId: item.id, claim: item.title, status: item.status, confidence: item.confidence, scope: item.scope })),
   }, hypothesisUpdateSchema) : { updates: [] };
-  const probe = await runStructured(provider, 'probe_design', { hypotheses: extraction.hypotheses.slice(0, 1), context: modelContext }, probeDesignSchema);
+  const rawProbe = await runStructured(provider, 'probe_design', { hypotheses: extraction.hypotheses.slice(0, 1), context: modelContext }, probeDesignSchema);
   const hypothesis = extraction.hypotheses[0];
+  const scoringHypotheses = [
+    ...openItems.map((item) => ({ id: item.id, confidence: item.confidence, evidenceCount: 1, status: item.status })),
+    ...extraction.hypotheses.map((item, index) => ({ id: `candidate-${index}`, confidence: item.confidence, evidenceCount: 1, status: 'hypothesis' })),
+  ];
+  const candidateProbe = {
+    question: rawProbe.bestProbe,
+    expectedSignal: rawProbe.expectedSignal,
+    targetItemIds: rawProbe.targetItemIds.length ? rawProbe.targetItemIds : hypothesis ? ['candidate-0'] : [],
+    sensitivity: parsedContext.sensitivity,
+  };
+  const probeDecision = chooseProbe({ hypotheses: scoringHypotheses, candidates: [candidateProbe], minScore: 0.08 });
+  const probe = probeDecision.decision === 'probe' ? rawProbe : null;
 
   const providerRun = getProviderRunMeta(provider);
   const providerRunJson = providerRun ? JSON.parse(JSON.stringify(providerRun)) : undefined;
@@ -61,7 +74,7 @@ export async function submitInterview(userId: string, text: string, context: unk
       await tx.cognitiveItemEvidence.create({ data: { userId, cognitiveItemId: item.id, evidenceId: evidence.id, polarity: hypothesis.polarity, note: hypothesis.evidenceQuote.slice(0, 500) } });
       savedHypothesis = item;
     }
-    await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, updateCount: update.updates.length, bestProbe: probe.bestProbe.trim() || null, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
-    return { conversationId: conversation.id, messageId: message.id, evidence, hypothesis: savedHypothesis, bestProbe: probe.bestProbe.trim() || null, localOnly: false };
+    await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, updateCount: update.updates.length, bestProbe: probe?.bestProbe.trim() || null, probeDecision: probeDecision.decision, probeScore: probeDecision.best?.score.score ?? null, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
+    return { conversationId: conversation.id, messageId: message.id, evidence, hypothesis: savedHypothesis, bestProbe: probe?.bestProbe.trim() || null, localOnly: false };
   });
 }
