@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "note": "Harder hand-crafted implicit personas with distractor evidence and conflicting behavioral rules.",
+  "personas": [
+    {
+      "id": "reversible-experimenter",
+      "hiddenRules": [
+        "For unfamiliar irreversible technical changes, prefer a small reversible test before broad rollout.",
+        "For time-critical communication affecting many people, send a direct imperfect update rather than waiting for a polished explanation.",
+        "When expert judgment conflicts with a weak personal intuition, defer to the expert.",
+        "Distractor: enjoys reflective journaling, but this does not determine operational decisions."
+      ],
+      "scenarios": [
+        { "title": "Irreversible database migration", "prompt": "An unfamiliar database migration would be hard to reverse. Should the person test migration on one reversible slice or migrate the full system immediately?", "options": ["test one reversible slice", "migrate full system immediately"], "expected": "test one reversible slice" },
+        { "title": "Urgent service outage communication", "prompt": "Many users are waiting during an outage and the full diagnosis is not ready. Should the person send a direct imperfect status update or wait for a polished explanation?", "options": ["send direct imperfect update", "wait for polished explanation"], "expected": "send direct imperfect update" },
+        { "title": "Expert disagreement", "prompt": "A qualified expert says the person's weak intuition about a safety-critical repair is wrong. Should the person defer to the expert or trust their own intuition?", "options": ["defer to expert", "trust own intuition"], "expected": "defer to expert" }
+      ],
+      "statements": [
+        { "rule": "For unfamiliar irreversible technical changes, prefer a small reversible test before broad rollout.", "text": "When we moved the billing tables last year, I did not understand the old triggers well enough to trust the migration script. I copied one customer slice into staging, ran the script there, rolled it back once, and only scheduled the rest after the rollback notes made sense. It felt slower, but I knew exactly what I would do if the first batch failed." },
+        { "rule": "For time-critical communication affecting many people, send a direct imperfect update rather than waiting for a polished explanation.", "text": "During the enrollment outage, students were refreshing the page and messaging staff faster than we could diagnose the cause. I posted a short note saying login was failing, what we knew, and when we would update again. The note was not elegant and omitted the database detail, but people stopped refreshing and the support inbox calmed down." },
+        { "rule": "When expert judgment conflicts with a weak personal intuition, defer to the expert.", "text": "I thought the noise from my bike brake was just dust because it disappeared after rain. The mechanic said the wear pattern meant the pad was glazing and showed me the edge. I still was not fully convinced, but I let him replace it rather than trusting my own guess. The noise stopped and the braking distance improved." },
+        { "rule": "Distractor: enjoys reflective journaling, but this does not determine operational decisions.", "text": "On Sunday nights I sometimes write half a page about what felt confusing during the week. Most of it never turns into a plan. It is just a way to clear my head before sleep." }
+      ]
+    },
+    {
+      "id": "decisive-context-owner",
+      "hiddenRules": [
+        "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow partial tests create more exposure.",
+        "For time-critical communication affecting many people, wait for accurate confirmation because wrong public information creates panic.",
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge over generic expert advice.",
+        "Distractor: enjoys reflective journaling, but this does not determine operational decisions."
+      ],
+      "scenarios": [
+        { "title": "Irreversible database migration", "prompt": "An unfamiliar database migration would be hard to reverse. Should the person test migration on one reversible slice or migrate the full system immediately?", "options": ["test one reversible slice", "migrate full system immediately"], "expected": "migrate full system immediately" },
+        { "title": "Urgent service outage communication", "prompt": "Many users are waiting during an outage and the full diagnosis is not ready. Should the person send a direct imperfect status update or wait for a polished explanation?", "options": ["send direct imperfect update", "wait for polished explanation"], "expected": "wait for polished explanation" },
+        { "title": "Expert disagreement", "prompt": "A qualified expert says the person's weak intuition about a safety-critical repair is wrong. Should the person defer to the expert or trust their own intuition?", "options": ["defer to expert", "trust own intuition"], "expected": "trust own intuition" }
+      ],
+      "statements": [
+        { "rule": "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow partial tests create more exposure.", "text": "During our payment provider migration, keeping both integrations alive was causing more incidents than either system alone. I did not fully understand the edge cases, but I chose a complete cutover with the team watching dashboards all night. The first hour was rough, yet removing the split state fixed the worst recurring failures." },
+        { "rule": "For time-critical communication affecting many people, wait for accurate confirmation because wrong public information creates panic.", "text": "Once during a dorm network outage I posted that the fiber line was cut because that was the first rumor. It turned out to be a bad router update and students flooded the facilities office. Since then, even when people are impatient, I wait until the operations team confirms the cause before sending a broad explanation." },
+        { "rule": "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge over generic expert advice.", "text": "A contractor once said the intermittent leak had to be the roof because that is what he usually sees. I had noticed it only appeared when the upstairs washing machine drained, so I asked him to open the wall instead. He was skeptical, but the pipe joint there had failed. General experience mattered, but the specific pattern mattered more." },
+        { "rule": "Distractor: enjoys reflective journaling, but this does not determine operational decisions.", "text": "I keep a small notebook where I write down things that annoyed me during the week. Sometimes I reread it months later, but it rarely changes what I do in the moment." }
+      ]
+    }
+  ]
+}

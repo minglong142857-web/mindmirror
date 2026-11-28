@@ -48,7 +48,7 @@ const defaultPersonas = [
   }
 
 ];
-const fixturePath = 'evals/fixtures/simulated-personas.fixture.json';
+const fixturePath = process.env.SIM_PERSONA_FIXTURE ?? 'evals/fixtures/simulated-personas.fixture.json';
 const usingFixture = existsSync(fixturePath);
 const personas = usingFixture ? (JSON.parse(readFileSync(fixturePath, 'utf8')) as { personas: typeof defaultPersonas }).personas : defaultPersonas;
 
