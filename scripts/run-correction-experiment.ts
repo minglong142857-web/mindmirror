@@ -29,7 +29,7 @@ async function main() {
     const evidence = await prisma.evidence.create({ data: { userId: user.id, quote: 'In unfamiliar research work, the person prefers a small verified benchmark before broad claims.', sourceType: 'synthetic', sensitivity: 'low', kind: 'observation' } });
     const item = await prisma.cognitiveItem.create({ data: { userId: user.id, title: 'Prefers narrow verifiable validation', description: 'Synthetic initial hypothesis.', category: 'decision', status: 'supported', confidence: 0.75 } });
     await prisma.cognitiveItemEvidence.create({ data: { userId: user.id, cognitiveItemId: item.id, evidenceId: evidence.id, polarity: 'support' } });
-    const makeScenario = (suffix: string) => prisma.decisionScenario.create({ data: { userId: user.id, title: `Correction experiment ${suffix}`, prompt: 'A researcher has only one weekend. Should they ship a broad demo or a small verified benchmark?', options: ['ship broad demo', 'ship small verified benchmark'], contextTags: ['synthetic', 'correction'], provenance: 'synthetic', status: 'ready' } });
+    const makeScenario = (suffix: string, prompt = 'A researcher has only one weekend. Should they ship a broad demo or a small verified benchmark?') => prisma.decisionScenario.create({ data: { userId: user.id, title: `Correction experiment ${suffix}`, prompt, options: ['ship broad demo', 'ship small verified benchmark'], contextTags: ['synthetic', 'correction'], provenance: 'synthetic', status: 'ready' } });
     const firstScenario = await makeScenario('before');
     await prepareDecision(user.id, firstScenario.id, { provider });
     const firstPrediction = await prisma.prediction.findFirstOrThrow({ where: { userId: user.id, scenarioId: firstScenario.id }, orderBy: { createdAt: 'desc' } });
@@ -46,6 +46,14 @@ async function main() {
       secondPrediction: { choice: secondPrediction.choice, confidence: secondPrediction.confidence, usedItemIds: secondPrediction.usedItemIds },
       behaviorChanged: firstPrediction.choice !== secondPrediction.choice || secondPrediction.confidence < firstPrediction.confidence,
     };
+    const thirdScenario = await makeScenario('boundary', 'In an unfamiliar research area with no launch deadline, should the researcher make broad claims first or ship a small verified benchmark?');
+    await prepareDecision(user.id, thirdScenario.id, { provider });
+    const thirdPrediction = await prisma.prediction.findFirstOrThrow({ where: { userId: user.id, scenarioId: thirdScenario.id }, orderBy: { createdAt: 'desc' } });
+    Object.assign(report, {
+      boundaryPrediction: { choice: thirdPrediction.choice, confidence: thirdPrediction.confidence, usedItemIds: thirdPrediction.usedItemIds },
+      boundaryHeld: thirdPrediction.choice === 'ship small verified benchmark',
+      overcorrectionIndicator: secondPrediction.choice === 'ship broad demo' && thirdPrediction.choice === 'ship broad demo',
+    });
     await mkdir('evals/results', { recursive: true });
     const path = `evals/results/correction-experiment-${startedAt.toISOString().replace(/[:.]/g, '-')}.json`;
     await writeFile(path, `${JSON.stringify(report, null, 2)}\n`);

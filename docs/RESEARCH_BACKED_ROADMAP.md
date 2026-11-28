@@ -46,7 +46,7 @@ Can a local-first system learn a person's decision-relevant cognitive patterns i
 
 ## Immediate implementation order
 
-1. Correction effectiveness harness. `core/correction-effectiveness.ts` 已有纯函数核心；`npm run experiment:correction -- --live` 已完成一次 synthetic live 验证：第一次预测 narrow/0.8，用户纠正后 item confidence 0.75→0.6 且新增 counter evidence，第二次相关预测变为 broad/0.88，behaviorChanged=true。注意这也暴露 overcorrection/scope boundary 需要继续测量。
+1. Correction effectiveness harness. `core/correction-effectiveness.ts` 已有纯函数核心；`npm run experiment:correction -- --live` 已完成一次 synthetic live 验证：第一次预测 narrow/0.8，用户纠正后 item confidence 0.75→0.6 且新增 counter evidence，第二次相关预测变为 broad/0.88，behaviorChanged=true。加入边界情境后，2026-11-28 12:50 的 live 复测更强：first narrow/0.82 → correction 后 launch-like second broad/0.95，但 unfamiliar-research boundary 仍 narrow/0.92，boundaryHeld=true、overcorrectionIndicator=false。这只是单轮 synthetic 证据，需要重复 benchmark。
 2. Hypothesis update persistence audit.
 3. Probe scoring/abstention core. `core/active-probe.ts` 已实现 uncertainty/scarcity/cost/sensitivity/repetition 打分和 abstain；interview 服务现在会评估 LLM 提议的 probe，低价值时可不追问。
 4. Frozen synthetic benchmark corpus.
