@@ -12,7 +12,7 @@ const instructions: Record<ModelPurpose, string> = {
 const contracts: Record<ModelPurpose, string> = {
   chat_reply: '{"reply": string, "suggestedFollowUp": string|null}',
   extraction: '{"hypotheses": [{"claim": string, "category": string, "scope": string, "confidence": number, "evidenceQuote": string, "polarity": "support"|"counter"|"context"}]}',
-  hypothesis_update: '{"updates": [{"itemId": string, "status": "hypothesis"|"supported"|"confirmed"|"disputed"|"rejected"|"expired", "confidence": number, "explanation": string}]}',
+  hypothesis_update: '{"updates": [{"itemId": string, "claim"?: string, "scope"?: string, "status": "hypothesis"|"supported"|"confirmed"|"disputed"|"rejected"|"expired", "confidence": number, "explanation": string}]}',
   probe_design: '{"bestProbe": string, "why": string, "targetItemIds": string[], "expectedSignal": string}',
   decision_prediction: '{"predictedChoice": string, "predictedReason": string, "confidence": number, "usedItemIds": string[], "uncertaintyNote": string}',
   shadow_generation: '{"draft": string, "styleNotes": string[], "uncertainties": string[]}',

@@ -1,3 +1,4 @@
 export * from './prediction-quality';
 export * from './correction-effectiveness';
 export * from './active-probe';
+export * from './confidence-policy';

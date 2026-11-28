@@ -18,7 +18,8 @@
     "export:predictions": "node --import tsx scripts/export-prediction-observations.ts",
     "verify:decision-loop": "node --import tsx scripts/run-live-decision-loop.ts",
     "eval:provider-diff": "node --import tsx scripts/compare-provider-baseline.ts",
-    "experiment:correction": "node --import tsx scripts/run-correction-experiment.ts"
+    "experiment:correction": "node --import tsx scripts/run-correction-experiment.ts",
+    "verify:interview-loop": "node --import tsx scripts/run-live-interview-loop.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.0.0",

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { prisma } from '../db/prisma';
 import { chooseProbe } from '../../../core/active-probe';
+import { capConfidence, maxConfidenceForEvidenceCount } from '../../../core/confidence-policy';
 import { buildModelContext } from '../llm/context';
 import { extractionSchema, hypothesisUpdateSchema, probeDesignSchema } from '../llm/schemas';
 import { getProviderRunMeta } from '../llm/types';
@@ -29,7 +30,11 @@ export async function submitInterview(userId: string, text: string, context: unk
     where: { userId, status: { in: ['hypothesis', 'supported', 'confirmed', 'disputed'] } },
     orderBy: { updatedAt: 'desc' }, take: 30,
   });
-  const extraction = await runStructured(provider, 'extraction', { text: content, context: parsedContext, priorEvidence: modelContext }, extractionSchema);
+  const rawExtraction = await runStructured(provider, 'extraction', { text: content, context: parsedContext, priorEvidence: modelContext }, extractionSchema);
+  const extraction = {
+    ...rawExtraction,
+    hypotheses: rawExtraction.hypotheses.map((item) => ({ ...item, confidence: capConfidence(item.confidence, 1) })),
+  };
   const update = openItems.length ? await runStructured(provider, 'hypothesis_update', {
     newEvidence: content,
     items: openItems.map((item) => ({ itemId: item.id, claim: item.title, status: item.status, confidence: item.confidence, scope: item.scope })),
@@ -59,7 +64,9 @@ export async function submitInterview(userId: string, text: string, context: unk
     for (const item of openItems) {
       const row = updateByItemId.get(item.id);
       if (!row) continue;
-      await tx.cognitiveItem.update({ where: { id: item.id }, data: { status: row.status, confidence: Math.max(0, Math.min(1, row.confidence)) } });
+      const evidenceCount = await tx.cognitiveItemEvidence.count({ where: { cognitiveItemId: item.id } }) + 1;
+      const cappedConfidence = Math.min(Math.max(0, Math.min(1, row.confidence)), maxConfidenceForEvidenceCount(evidenceCount));
+      await tx.cognitiveItem.update({ where: { id: item.id }, data: { title: row.claim?.trim() || item.title, scope: row.scope?.trim() || item.scope, status: row.status, confidence: cappedConfidence } });
       const polarity = row.status === 'rejected' || row.status === 'disputed' ? 'counter' : row.status === 'supported' || row.status === 'confirmed' ? 'support' : 'context';
       await tx.cognitiveItemEvidence.upsert({
         where: { cognitiveItemId_evidenceId: { cognitiveItemId: item.id, evidenceId: evidence.id } },

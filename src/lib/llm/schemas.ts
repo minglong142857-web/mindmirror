@@ -5,7 +5,7 @@ export const extractionSchema = z.object({
   hypotheses: z.array(z.object({ claim: z.string(), category: z.string(), scope: z.string(), confidence: z.number().min(0).max(1), evidenceQuote: z.string(), polarity: z.enum(['support', 'counter', 'context']) })),
 });
 export const hypothesisUpdateSchema = z.object({
-  updates: z.array(z.object({ itemId: z.string(), status: z.enum(['hypothesis', 'supported', 'confirmed', 'disputed', 'rejected', 'expired']), confidence: z.number().min(0).max(1), explanation: z.string() })),
+  updates: z.array(z.object({ itemId: z.string(), claim: z.string().optional(), scope: z.string().optional(), status: z.enum(['hypothesis', 'supported', 'confirmed', 'disputed', 'rejected', 'expired']), confidence: z.number().min(0).max(1), explanation: z.string() })),
 });
 export const probeDesignSchema = z.object({ bestProbe: z.string(), why: z.string(), targetItemIds: z.array(z.string()), expectedSignal: z.string() });
 export const decisionPredictionSchema = z.object({
