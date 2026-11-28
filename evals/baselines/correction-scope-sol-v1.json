@@ -1,0 +1,12 @@
+{
+  "baselineId": "correction-scope-sol-v1",
+  "createdAt": "2026-11-28T04:51:42.577Z",
+  "repeat": 3,
+  "aggregate": {
+    "adoptionRate": 1,
+    "boundaryHoldRate": 1,
+    "overcorrectionRate": 0,
+    "correctionCreatedRate": 1
+  },
+  "note": "Aggregate-only synthetic correction-scope baseline. Raw reports remain gitignored. Single prompt family; not evidence of real-user learning."
+}
