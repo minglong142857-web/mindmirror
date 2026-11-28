@@ -27,7 +27,7 @@ function mockResult(purpose: ModelPurpose, input: unknown): unknown {
     case 'decision_prediction_rule_first': {
       const parsed = zod.object({ scenario: zod.object({ options: zod.array(zod.string()) }) }).safeParse(input);
       const choice = parsed.success ? parsed.data.scenario.options[0] ?? '' : '';
-      return { applicableRule: 'Mock placeholder rule', triggerConditions: 'Mock trigger', ruleItemId: '', affectedPartyPresent: false, affectedPartyComplianceInterest: false, predictedChoice: choice, predictedReason: 'Mock placeholder reason: the first supplied option is used for demonstration; no personalized modeling was performed.', confidence: 0.05, usedItemIds: [], uncertaintyNote: 'Local mock-only placeholder; this is not a real prediction.' };
+      return { applicableRule: 'Mock placeholder rule', triggerConditions: 'Mock trigger', ruleItemId: '', affectedPartyPresent: false, affectedPartyComplianceInterest: false, affectedPartyEvidence: '', affectedPartyComplianceEvidence: '', predictedChoice: choice, predictedReason: 'Mock placeholder reason: the first supplied option is used for demonstration; no personalized modeling was performed.', confidence: 0.05, usedItemIds: [], uncertaintyNote: 'Local mock-only placeholder; this is not a real prediction.' };
     }
     case 'shadow_generation': return { draft: '', styleNotes: [], uncertainties: ['Local mock; no personalized modeling was performed.'] };
     case 'evaluation': return { choiceCorrect: false, reasonScore: 0, mainMismatch: 'No model evaluation was performed.', suggestedModelUpdate: '', newEvidence: [] };
