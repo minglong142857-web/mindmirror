@@ -43,3 +43,9 @@ Local artifacts:
 
 - report: `evals/results/human-trial-report-1795877416688.json`
 - score artifact regenerated locally with `npm run score:human-trials`
+
+## Follow-up trigger-boundary prompt experiment
+
+A stricter rule-first prompt was tested locally. It explicitly said that a rule does not apply merely because present in context and that narrow exceptions apply only when their trigger is explicitly satisfied. The real API rerun still over-corrected the hackathon control: the model hallucinated an “implied” compliance-stakeholder context and chose the verified benchmark. Because the prompt change did not improve the target failure, it was not adopted.
+
+This negative result sharpens the next milestone: trigger matching cannot be left to a free-text instruction alone. It likely needs structured trigger-match evidence, explicit negative-trigger fields, or an abstain/fallback path when the trigger match is uncertain.
