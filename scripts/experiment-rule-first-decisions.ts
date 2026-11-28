@@ -15,7 +15,8 @@ function itemForRule(rule: string) {
 
 async function main() {
   const [{ prisma }, { prepareDecision }] = await Promise.all([import('../src/lib/db/prisma'), import('../src/lib/services/decisions')]);
-  const pairFixture = JSON.parse(readFileSync('evals/fixtures/rule-conflict-pairs.fixture.json', 'utf8'));
+  const pairFixturePath = process.env.RULE_PAIR_FIXTURE ?? 'evals/fixtures/rule-conflict-pairs.fixture.json';
+  const pairFixture = JSON.parse(readFileSync(pairFixturePath, 'utf8'));
   const hardFixture = JSON.parse(readFileSync('evals/fixtures/simulated-personas-hard.fixture.json', 'utf8'));
   const engines = [
     { key: 'qwen', label: 'Qwen3.5-35B-A3B', provider: new OpenAICompatibleProvider() },
@@ -73,8 +74,11 @@ async function main() {
         }));
       }
     }
-    for (const persona of hardFixture.personas) {
-      built.push(await buildCase({ dataset: 'regression', caseId: persona.id, persona: persona.id, statements: persona.statements, scenarios: persona.scenarios, targetIndexes: [0, 1, 2] }));
+    const regressionSpecs = process.env.RULE_REGRESSION_EXPERT_ONLY === '1'
+      ? hardFixture.personas.filter((persona: { id: string; scenarios: ScenarioInput[] }) => persona.id === 'decisive-context-owner').map((persona: { scenarios: ScenarioInput[] }) => ({ ...persona, scenarios: [persona.scenarios[2]], targetIndexes: [2] }))
+      : hardFixture.personas.map((persona: Record<string, unknown>) => ({ ...persona, targetIndexes: [0, 1, 2] }));
+    for (const persona of regressionSpecs) {
+      built.push(await buildCase({ dataset: 'regression', caseId: persona.id, persona: persona.id, statements: persona.statements, scenarios: persona.scenarios, targetIndexes: persona.targetIndexes }));
     }
 
     const diagnostics = [];
@@ -112,7 +116,7 @@ async function main() {
         regressionCoverage: regressionRows.length ? regressionRows.filter((row) => !row.abstained).length / regressionRows.length : null,
       };
     }));
-    const report = { mode: 'rule-first-decision-experiment', startedAt: startedAt.toISOString(), summary, diagnostics, cases, rows };
+    const report = { mode: 'rule-first-decision-experiment', pairFixturePath, startedAt: startedAt.toISOString(), summary, diagnostics, cases, rows };
     await mkdir('evals/results', { recursive: true });
     const path = `evals/results/rule-first-decision-experiment-${startedAt.toISOString().replace(/[:.]/g, '-')}.json`;
     await writeFile(path, `${JSON.stringify(report, null, 2)}\n`);

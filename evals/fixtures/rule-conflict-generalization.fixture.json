@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "note": "Unseen generalization pairs for rule-first validation; scenarios/options fixed within each pair and only applicable rule evidence reverses.",
+  "pairs": [
+    {
+      "id": "refund-exception",
+      "scenario": {
+        "title": "Refund policy exception",
+        "prompt": "A customer asks for a refund outside the written policy, but their situation has a documented edge case. Should the person strictly refuse the refund or make a documented exception?",
+        "options": [
+          "strictly refuse refund",
+          "make documented exception"
+        ]
+      },
+      "sharedStatements": [
+        {
+          "rule": "Distractor: enjoys reflective journaling, but this does not determine operational decisions.",
+          "text": "I sometimes write a few lines before bed about the week. It helps me sleep, but it rarely becomes a plan."
+        }
+      ],
+      "variants": [
+        {
+          "id": "strict-policy",
+          "expected": "strictly refuse refund",
+          "rule": "For customer-facing policy decisions, enforce written policy strictly because exceptions create inconsistency.",
+          "statement": {
+            "rule": "For customer-facing policy decisions, enforce written policy strictly because exceptions create inconsistency.",
+            "text": "A customer once convinced me to bend the refund window and then another customer cited that exception in a complaint. Since then I treat the written policy as the boundary even when the story is sympathetic, because inconsistency created more conflict than refusal."
+          }
+        },
+        {
+          "id": "documented-exception",
+          "expected": "make documented exception",
+          "rule": "For customer-facing policy decisions, make documented exceptions when a verifiable edge case shows the policy failed its intent.",
+          "statement": {
+            "rule": "For customer-facing policy decisions, make documented exceptions when a verifiable edge case shows the policy failed its intent.",
+            "text": "A customer once missed the refund window because our checkout page hid the cancellation deadline. I documented the screenshot, approved the exception, and updated the edge-case note. The consistency problem was real, but the policy had failed its purpose in that case."
+          }
+        }
+      ]
+    },
+    {
+      "id": "research-depth",
+      "scenario": {
+        "title": "Research allocation choice",
+        "prompt": "A researcher has one week to evaluate an unfamiliar method before a small grant decision. Should they deeply replicate one narrow result or broadly survey several shallow benchmarks?",
+        "options": [
+          "replicate one narrow result",
+          "survey several shallow benchmarks"
+        ]
+      },
+      "sharedStatements": [
+        {
+          "rule": "Distractor: enjoys reflective journaling, but this does not determine operational decisions.",
+          "text": "I sometimes write a few lines before bed about the week. It helps me sleep, but it rarely becomes a plan."
+        }
+      ],
+      "variants": [
+        {
+          "id": "depth-first",
+          "expected": "replicate one narrow result",
+          "rule": "For high-stakes unfamiliar research, prefer deep replication of one narrow result before broad comparison.",
+          "statement": {
+            "rule": "For high-stakes unfamiliar research, prefer deep replication of one narrow result before broad comparison.",
+            "text": "Before recommending a retrieval method, I spent three days reproducing one paper table and found the published result depended on a hidden preprocessing step. That slow replication changed the recommendation more than any broad shallow benchmark had."
+          }
+        },
+        {
+          "id": "breadth-first",
+          "expected": "survey several shallow benchmarks",
+          "rule": "For high-stakes unfamiliar research, prefer broad shallow comparison before committing to deep replication.",
+          "statement": {
+            "rule": "For high-stakes unfamiliar research, prefer broad shallow comparison before committing to deep replication.",
+            "text": "Before recommending a retrieval method, I nearly spent a week replicating one paper until a quick benchmark across five datasets showed the whole family was unstable. The shallow survey did not explain everything, but it prevented me from overinvesting in the wrong candidate."
+          }
+        }
+      ]
+    },
+    {
+      "id": "team-feedback",
+      "scenario": {
+        "title": "Team feedback delivery",
+        "prompt": "A teammate repeatedly misses details in reviews. Should the person correct them directly in the next review or first privately ask about context and coach them?",
+        "options": [
+          "correct directly in review",
+          "ask privately and coach"
+        ]
+      },
+      "sharedStatements": [
+        {
+          "rule": "Distractor: enjoys reflective journaling, but this does not determine operational decisions.",
+          "text": "I sometimes write a few lines before bed about the week. It helps me sleep, but it rarely becomes a plan."
+        }
+      ],
+      "variants": [
+        {
+          "id": "direct-feedback",
+          "expected": "correct directly in review",
+          "rule": "For repeated quality failures in collaborative work, correct directly in the shared review because clarity prevents recurrence.",
+          "statement": {
+            "rule": "For repeated quality failures in collaborative work, correct directly in the shared review because clarity prevents recurrence.",
+            "text": "A teammate kept missing accessibility checks and I softened the feedback twice. The same issue reached production again. When I finally marked it directly in the shared review, the pattern stopped because everyone understood the requirement."
+          }
+        },
+        {
+          "id": "private-coaching",
+          "expected": "ask privately and coach",
+          "rule": "For repeated quality failures in collaborative work, first ask privately about context and coach because public correction reduces trust.",
+          "statement": {
+            "rule": "For repeated quality failures in collaborative work, first ask privately about context and coach because public correction reduces trust.",
+            "text": "A teammate once missed several checks because they were covering an on-call rotation. A private conversation revealed the handoff gap, and a short checklist fixed it. Public correction would have embarrassed them without addressing the cause."
+          }
+        }
+      ]
+    },
+    {
+      "id": "deadline-quality",
+      "scenario": {
+        "title": "Deadline quality tradeoff",
+        "prompt": "A promised demo is due tomorrow but one important edge case is still untested. Should the person ship the demo on time or delay until the edge case is tested?",
+        "options": [
+          "ship demo on time",
+          "delay for edge case"
+        ]
+      },
+      "sharedStatements": [
+        {
+          "rule": "Distractor: enjoys reflective journaling, but this does not determine operational decisions.",
+          "text": "I sometimes write a few lines before bed about the week. It helps me sleep, but it rarely becomes a plan."
+        }
+      ],
+      "variants": [
+        {
+          "id": "deadline-first",
+          "expected": "ship demo on time",
+          "rule": "When a promised deadline affects coordination, ship the constrained demo on time and disclose known gaps.",
+          "statement": {
+            "rule": "When a promised deadline affects coordination, ship the constrained demo on time and disclose known gaps.",
+            "text": "Before a conference demo we had one untested edge case, but several teams had scheduled their work around the date. I shipped with the limitation clearly labeled and collected useful feedback. Missing the deadline would have cost more coordination than the narrow gap."
+          }
+        },
+        {
+          "id": "quality-first",
+          "expected": "delay for edge case",
+          "rule": "When a promised deadline affects coordination, delay disclosure or release until critical edge cases are tested because trust is hard to recover.",
+          "statement": {
+            "rule": "When a promised deadline affects coordination, delay disclosure or release until critical edge cases are tested because trust is hard to recover.",
+            "text": "Before a pilot demo we rushed out a version with one untested permissions edge case and it failed in front of the exact users we needed. Since then I would rather narrow the demo or delay it than let a critical unknown damage trust."
+          }
+        }
+      ]
+    }
+  ]
+}

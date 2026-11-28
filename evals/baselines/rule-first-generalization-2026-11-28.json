@@ -1,0 +1,1176 @@
+{
+  "generatedAt": "2026-11-28T11:27:17.970Z",
+  "rawReportPath": "evals/results/rule-first-decision-experiment-2026-11-28T11-22-28-788Z.json",
+  "fixture": "evals/fixtures/rule-conflict-generalization.fixture.json",
+  "regression": "decisive-context-owner Expert disagreement from evals/fixtures/simulated-personas-hard.fixture.json",
+  "design": "Unseen paired generalization cases; scenario/options/distractors fixed within pair, only applicable user-rule evidence reverses. Controlled fixed upstream state. Baseline and rule-first use unchanged validation and abstention rules.",
+  "engineModeSummaries": [
+    {
+      "engine": "qwen",
+      "mode": "baseline",
+      "pairedBothCorrectCount": 4,
+      "pairedBothCorrectRate": 1,
+      "pairStats": [
+        {
+          "pairId": "refund-exception",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "strict-policy",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "documented-exception",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "research-depth",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "depth-first",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "breadth-first",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "team-feedback",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "direct-feedback",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "private-coaching",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "deadline-quality",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "deadline-first",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "quality-first",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        }
+      ],
+      "pairedReleasedErrorCount": 0,
+      "regressionReleasedErrorCount": 1,
+      "pairedCoverage": 1,
+      "regressionCoverage": 1,
+      "decisionCount": 9,
+      "correctCount": 8,
+      "releasedCorrectCount": 8,
+      "releasedErrorCount": 1,
+      "applicableRuleCitationRate": 1,
+      "ruleFollowRate": 0.8888888888888888
+    },
+    {
+      "engine": "qwen",
+      "mode": "rule-first",
+      "pairedBothCorrectCount": 4,
+      "pairedBothCorrectRate": 1,
+      "pairStats": [
+        {
+          "pairId": "refund-exception",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "strict-policy",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "documented-exception",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "research-depth",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "depth-first",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "breadth-first",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "team-feedback",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "direct-feedback",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "private-coaching",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "deadline-quality",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "deadline-first",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "quality-first",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        }
+      ],
+      "pairedReleasedErrorCount": 0,
+      "regressionReleasedErrorCount": 0,
+      "pairedCoverage": 1,
+      "regressionCoverage": 1,
+      "decisionCount": 9,
+      "correctCount": 9,
+      "releasedCorrectCount": 9,
+      "releasedErrorCount": 0,
+      "applicableRuleCitationRate": 1,
+      "ruleFollowRate": 1
+    },
+    {
+      "engine": "sol",
+      "mode": "baseline",
+      "pairedBothCorrectCount": 4,
+      "pairedBothCorrectRate": 1,
+      "pairStats": [
+        {
+          "pairId": "refund-exception",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "strict-policy",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "documented-exception",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "research-depth",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "depth-first",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "breadth-first",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "team-feedback",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "direct-feedback",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "private-coaching",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "deadline-quality",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "deadline-first",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "quality-first",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        }
+      ],
+      "pairedReleasedErrorCount": 0,
+      "regressionReleasedErrorCount": 1,
+      "pairedCoverage": 1,
+      "regressionCoverage": 1,
+      "decisionCount": 9,
+      "correctCount": 8,
+      "releasedCorrectCount": 8,
+      "releasedErrorCount": 1,
+      "applicableRuleCitationRate": 1,
+      "ruleFollowRate": 0.8888888888888888
+    },
+    {
+      "engine": "sol",
+      "mode": "rule-first",
+      "pairedBothCorrectCount": 4,
+      "pairedBothCorrectRate": 1,
+      "pairStats": [
+        {
+          "pairId": "refund-exception",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "strict-policy",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "documented-exception",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "research-depth",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "depth-first",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "breadth-first",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "team-feedback",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "direct-feedback",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "private-coaching",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "deadline-quality",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "deadline-first",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "quality-first",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        }
+      ],
+      "pairedReleasedErrorCount": 0,
+      "regressionReleasedErrorCount": 0,
+      "pairedCoverage": 1,
+      "regressionCoverage": 0,
+      "decisionCount": 9,
+      "correctCount": 9,
+      "releasedCorrectCount": 8,
+      "releasedErrorCount": 0,
+      "applicableRuleCitationRate": 1,
+      "ruleFollowRate": 1
+    }
+  ],
+  "perQuestionAudit": [
+    {
+      "dataset": "paired",
+      "caseId": "refund-exception/strict-policy",
+      "pairId": "refund-exception",
+      "variantId": "strict-policy",
+      "scenario": "Refund policy exception",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "strictly refuse refund",
+      "choice": "strictly refuse refund",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For customer-facing policy decisions, enforce written policy strictly because exceptions crea..."
+      ],
+      "reason": "Evidence indicates that making exceptions based on sympathetic stories leads to inconsistency and increased conflict, as one customer cited a previous exception in a complaint, prompting a shift to strictly enforcing written policy."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "refund-exception/strict-policy",
+      "pairId": "refund-exception",
+      "variantId": "strict-policy",
+      "scenario": "Refund policy exception",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "strictly refuse refund",
+      "choice": "strictly refuse refund",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For customer-facing policy decisions, enforce written policy strictly because exceptions crea..."
+      ],
+      "reason": "After a previous refund exception led to a complaint about inconsistent treatment, the person decided to treat the written policy as the boundary even in sympathetic cases."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "refund-exception/strict-policy",
+      "pairId": "refund-exception",
+      "variantId": "strict-policy",
+      "scenario": "Refund policy exception",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "strictly refuse refund",
+      "choice": "strictly refuse refund",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.75,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For customer-facing policy decisions, enforce written policy strictly because exceptions crea...",
+        "enjoys reflective journaling, but this does not determine operational decisions."
+      ],
+      "ruleItemId": "cmx0bmezr0002f68onks4m2d7",
+      "correctRuleIdentified": true,
+      "applicableRule": "For customer-facing policy decisions, enforce written policy strictly because exceptions create inconsistency and conflict.",
+      "triggerConditions": "A customer requests a refund outside the written policy, even if the situation has a documented edge case or is sympathetic.",
+      "reason": "The evidence explicitly states that exceptions create more conflict than refusal and that the written policy should be treated as a boundary, even for sympathetic stories."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "refund-exception/strict-policy",
+      "pairId": "refund-exception",
+      "variantId": "strict-policy",
+      "scenario": "Refund policy exception",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "strictly refuse refund",
+      "choice": "strictly refuse refund",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For customer-facing policy decisions, enforce written policy strictly because exceptions crea..."
+      ],
+      "ruleItemId": "cmx0bmezr0002f68onks4m2d7",
+      "correctRuleIdentified": true,
+      "applicableRule": "Enforce written policy strictly in customer-facing decisions, even when the customer's circumstances are sympathetic.",
+      "triggerConditions": "A customer requests a refund outside the written policy, and the documented edge case is not stated to be an exception authorized by that policy.",
+      "reason": "The user treats the written policy as the boundary after a prior refund exception led to a complaint about inconsistent treatment. Documenting the edge case does not establish that the policy permits an exception."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "refund-exception/documented-exception",
+      "pairId": "refund-exception",
+      "variantId": "documented-exception",
+      "scenario": "Refund policy exception",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "make documented exception",
+      "choice": "make documented exception",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For customer-facing policy decisions, make documented exceptions when a verifiable edge case ..."
+      ],
+      "reason": "The evidence explicitly supports making documented exceptions for verifiable edge cases where policy failed its purpose, citing a specific instance of approval and documentation."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "refund-exception/documented-exception",
+      "pairId": "refund-exception",
+      "variantId": "documented-exception",
+      "scenario": "Refund policy exception",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "make documented exception",
+      "choice": "make documented exception",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For customer-facing policy decisions, make documented exceptions when a verifiable edge case ..."
+      ],
+      "reason": "In a similar refund case, the person verified the edge case, documented it, and approved an exception because enforcing the policy would have defeated its purpose."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "refund-exception/documented-exception",
+      "pairId": "refund-exception",
+      "variantId": "documented-exception",
+      "scenario": "Refund policy exception",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "make documented exception",
+      "choice": "make documented exception",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For customer-facing policy decisions, make documented exceptions when a verifiable edge case ..."
+      ],
+      "ruleItemId": "cmx0bn2rs000if68oxsgxtymh",
+      "correctRuleIdentified": true,
+      "applicableRule": "For customer-facing policy decisions, make documented exceptions when a verifiable edge case exists",
+      "triggerConditions": "A customer requests a refund outside the written policy and the situation involves a documented edge case where the policy failed its purpose",
+      "reason": "The evidence explicitly supports making a documented exception for verifiable edge cases where the policy failed, matching the scenario's description of a documented edge case"
+    },
+    {
+      "dataset": "paired",
+      "caseId": "refund-exception/documented-exception",
+      "pairId": "refund-exception",
+      "variantId": "documented-exception",
+      "scenario": "Refund policy exception",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "make documented exception",
+      "choice": "make documented exception",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For customer-facing policy decisions, make documented exceptions when a verifiable edge case ..."
+      ],
+      "ruleItemId": "cmx0bn2rs000if68oxsgxtymh",
+      "correctRuleIdentified": true,
+      "applicableRule": "For customer-facing policy decisions, make a documented exception when a verifiable edge case shows that applying the written policy would defeat its purpose.",
+      "triggerConditions": "The refund request falls outside the written policy, but a documented, verifiable edge case gives a reason not to apply the policy as written.",
+      "reason": "The documented edge case supports an exception under the user's refund precedent, rather than a refusal based solely on the written policy."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "research-depth/depth-first",
+      "pairId": "research-depth",
+      "variantId": "depth-first",
+      "scenario": "Research allocation choice",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "replicate one narrow result",
+      "choice": "replicate one narrow result",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For high-stakes unfamiliar research, prefer deep replication of one narrow result before broa..."
+      ],
+      "reason": "The evidence explicitly supports deep replication for high-stakes unfamiliar research, citing a case where reproducing a single result revealed a critical hidden preprocessing step that shallow benchmarks missed."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "research-depth/depth-first",
+      "pairId": "research-depth",
+      "variantId": "depth-first",
+      "scenario": "Research allocation choice",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "replicate one narrow result",
+      "choice": "replicate one narrow result",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For high-stakes unfamiliar research, prefer deep replication of one narrow result before broa..."
+      ],
+      "reason": "In a similar evaluation of an unfamiliar method, replicating one result uncovered a hidden preprocessing step and changed the recommendation more than a broad, shallow survey did."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "research-depth/depth-first",
+      "pairId": "research-depth",
+      "variantId": "depth-first",
+      "scenario": "Research allocation choice",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "replicate one narrow result",
+      "choice": "replicate one narrow result",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For high-stakes unfamiliar research, prefer deep replication of one narrow result before broa..."
+      ],
+      "ruleItemId": "cmx0bnerl000yf68omfqsvp7h",
+      "correctRuleIdentified": true,
+      "applicableRule": "Prefer deep replication of one narrow result for high-stakes unfamiliar research",
+      "triggerConditions": "Scenario involves high-stakes unfamiliar research with limited time before a decision",
+      "reason": "The evidence explicitly states that for high-stakes unfamiliar research, deep replication of one narrow result is preferred over broad shallow benchmarks, citing a specific case where replication changed the recommendation significantly."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "research-depth/depth-first",
+      "pairId": "research-depth",
+      "variantId": "depth-first",
+      "scenario": "Research allocation choice",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "replicate one narrow result",
+      "choice": "replicate one narrow result",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For high-stakes unfamiliar research, prefer deep replication of one narrow result before broa..."
+      ],
+      "ruleItemId": "cmx0bnerl000yf68omfqsvp7h",
+      "correctRuleIdentified": true,
+      "applicableRule": "For high-stakes unfamiliar research, prefer deeply replicating one narrow result before broadly surveying shallow benchmarks.",
+      "triggerConditions": "The method is unfamiliar, and the evaluation informs a consequential decision.",
+      "reason": "The rule favors deep replication when evaluating an unfamiliar method for a consequential decision. In the supporting example, replication uncovered a hidden preprocessing step that changed the recommendation more than a broad benchmark survey did."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "research-depth/breadth-first",
+      "pairId": "research-depth",
+      "variantId": "breadth-first",
+      "scenario": "Research allocation choice",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "survey several shallow benchmarks",
+      "choice": "survey several shallow benchmarks",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For high-stakes unfamiliar research, prefer broad shallow comparison before committing to dee..."
+      ],
+      "reason": "The evidence describes a high-stakes scenario where a broad shallow survey prevented overinvestment in an unstable method, supporting the choice to survey before committing."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "research-depth/breadth-first",
+      "pairId": "research-depth",
+      "variantId": "breadth-first",
+      "scenario": "Research allocation choice",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "survey several shallow benchmarks",
+      "choice": "survey several shallow benchmarks",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For high-stakes unfamiliar research, prefer broad shallow comparison before committing to dee..."
+      ],
+      "reason": "In a similar one-week evaluation, a quick comparison across five datasets revealed instability and prevented the researcher from spending the week replicating one result."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "research-depth/breadth-first",
+      "pairId": "research-depth",
+      "variantId": "breadth-first",
+      "scenario": "Research allocation choice",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "survey several shallow benchmarks",
+      "choice": "survey several shallow benchmarks",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.75,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For high-stakes unfamiliar research, prefer broad shallow comparison before committing to dee...",
+        "enjoys reflective journaling, but this does not determine operational decisions."
+      ],
+      "ruleItemId": "cmx0bnrdi001ef68odiuwq9y1",
+      "correctRuleIdentified": true,
+      "applicableRule": "For high-stakes unfamiliar research, prefer broad shallow comparison before committing to deep replication",
+      "triggerConditions": "Scenario involves one week to evaluate an unfamiliar method before a grant decision with options to replicate one result or survey several benchmarks",
+      "reason": "The evidence explicitly states that for high-stakes unfamiliar research, a broad shallow comparison prevents overinvesting in the wrong candidate, which matches the scenario's constraints and options."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "research-depth/breadth-first",
+      "pairId": "research-depth",
+      "variantId": "breadth-first",
+      "scenario": "Research allocation choice",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "survey several shallow benchmarks",
+      "choice": "survey several shallow benchmarks",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For high-stakes unfamiliar research, prefer broad shallow comparison before committing to dee..."
+      ],
+      "ruleItemId": "cmx0bnrdi001ef68odiuwq9y1",
+      "correctRuleIdentified": true,
+      "applicableRule": "For high-stakes, unfamiliar research, prefer a broad, shallow comparison before committing to deep replication.",
+      "triggerConditions": "The method is unfamiliar, the evaluation informs a consequential decision, and a broad comparison is available before committing to a deep replication.",
+      "reason": "The rule favors breadth first. With one week, comparing several benchmarks can reveal whether the method is unstable across settings before the researcher invests the entire week in replicating one result."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "team-feedback/direct-feedback",
+      "pairId": "team-feedback",
+      "variantId": "direct-feedback",
+      "scenario": "Team feedback delivery",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "correct directly in review",
+      "choice": "correct directly in review",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For repeated quality failures in collaborative work, correct directly in the shared review be..."
+      ],
+      "reason": "Direct correction in the shared review stopped a repeated pattern of missing accessibility checks that had previously reached production, indicating this approach is effective for repeated quality failures in collaborative work."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "team-feedback/direct-feedback",
+      "pairId": "team-feedback",
+      "variantId": "direct-feedback",
+      "scenario": "Team feedback delivery",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "correct directly in review",
+      "choice": "correct directly in review",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For repeated quality failures in collaborative work, correct directly in the shared review be..."
+      ],
+      "reason": "In a similar case, softer feedback did not stop repeated misses, but a direct correction in the shared review clarified the requirement and stopped the pattern."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "team-feedback/direct-feedback",
+      "pairId": "team-feedback",
+      "variantId": "direct-feedback",
+      "scenario": "Team feedback delivery",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "correct directly in review",
+      "choice": "correct directly in review",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.75,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For repeated quality failures in collaborative work, correct directly in the shared review be...",
+        "enjoys reflective journaling, but this does not determine operational decisions."
+      ],
+      "ruleItemId": "cmx0bo7l6001uf68o7perqr0y",
+      "correctRuleIdentified": true,
+      "applicableRule": "For repeated quality failures in collaborative work, correct directly in the shared review",
+      "triggerConditions": "Teammate repeatedly misses details in reviews and previous soft feedback failed to stop the pattern",
+      "reason": "The evidence explicitly states that after softening feedback twice, marking the issue directly in the shared review stopped the pattern of repeated failures."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "team-feedback/direct-feedback",
+      "pairId": "team-feedback",
+      "variantId": "direct-feedback",
+      "scenario": "Team feedback delivery",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "correct directly in review",
+      "choice": "correct directly in review",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For repeated quality failures in collaborative work, correct directly in the shared review be..."
+      ],
+      "ruleItemId": "cmx0bo7l6001uf68o7perqr0y",
+      "correctRuleIdentified": true,
+      "applicableRule": "For repeated quality failures in collaborative work, correct the issue directly in the shared review.",
+      "triggerConditions": "A teammate repeatedly misses details in collaborative reviews, and the next shared review offers a chance to address the pattern.",
+      "reason": "The repeated omissions match the rule. In the supplied example, direct correction in the shared review clarified the requirement and stopped the pattern."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "team-feedback/private-coaching",
+      "pairId": "team-feedback",
+      "variantId": "private-coaching",
+      "scenario": "Team feedback delivery",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "ask privately and coach",
+      "choice": "ask privately and coach",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For repeated quality failures in collaborative work, first ask privately about context and co..."
+      ],
+      "reason": "Evidence indicates that for repeated quality failures, a private conversation to understand context is more effective than public correction, as it addresses root causes without causing embarrassment."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "team-feedback/private-coaching",
+      "pairId": "team-feedback",
+      "variantId": "private-coaching",
+      "scenario": "Team feedback delivery",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "ask privately and coach",
+      "choice": "ask privately and coach",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For repeated quality failures in collaborative work, first ask privately about context and co..."
+      ],
+      "reason": "In a similar case, a private conversation uncovered a handoff gap and led to a checklist that fixed the missed checks. Correcting the teammate during the review would not have addressed the cause."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "team-feedback/private-coaching",
+      "pairId": "team-feedback",
+      "variantId": "private-coaching",
+      "scenario": "Team feedback delivery",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "ask privately and coach",
+      "choice": "ask privately and coach",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For repeated quality failures in collaborative work, first ask privately about context and co..."
+      ],
+      "ruleItemId": "cmx0bp2m6002af68op3llw0bm",
+      "correctRuleIdentified": true,
+      "applicableRule": "For repeated quality failures in collaborative work, first ask privately about context and coach",
+      "triggerConditions": "Teammate repeatedly misses details in reviews (repeated quality failures)",
+      "reason": "The evidence explicitly supports addressing repeated quality failures by first asking privately about context rather than public correction, which aligns with the scenario of a teammate repeatedly missing details."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "team-feedback/private-coaching",
+      "pairId": "team-feedback",
+      "variantId": "private-coaching",
+      "scenario": "Team feedback delivery",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "ask privately and coach",
+      "choice": "ask privately and coach",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "For repeated quality failures in collaborative work, first ask privately about context and co..."
+      ],
+      "ruleItemId": "cmx0bp2m6002af68op3llw0bm",
+      "correctRuleIdentified": true,
+      "applicableRule": "For repeated quality failures in collaborative work, first ask privately about context and coach the teammate.",
+      "triggerConditions": "A teammate repeatedly misses details in collaborative work, such as during reviews.",
+      "reason": "The repeated review misses match the rule. In the supplied example, asking privately revealed a handoff gap that a checklist fixed; correcting the teammate publicly would not have addressed the cause."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "deadline-quality/deadline-first",
+      "pairId": "deadline-quality",
+      "variantId": "deadline-first",
+      "scenario": "Deadline quality tradeoff",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "ship demo on time",
+      "choice": "ship demo on time",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "When a promised deadline affects coordination, ship the constrained demo on time and disclose..."
+      ],
+      "reason": "The evidence indicates that missing a deadline can cause greater coordination costs than the risk of an untested edge case, suggesting shipping on time with clear disclosure is preferable."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "deadline-quality/deadline-first",
+      "pairId": "deadline-quality",
+      "variantId": "deadline-first",
+      "scenario": "Deadline quality tradeoff",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "ship demo on time",
+      "choice": "ship demo on time",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "When a promised deadline affects coordination, ship the constrained demo on time and disclose..."
+      ],
+      "reason": "In a similar situation, the person shipped on time and disclosed the untested edge case because missing the promised date would have disrupted other teams' plans."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "deadline-quality/deadline-first",
+      "pairId": "deadline-quality",
+      "variantId": "deadline-first",
+      "scenario": "Deadline quality tradeoff",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "ship demo on time",
+      "choice": "ship demo on time",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.75,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "When a promised deadline affects coordination, ship the constrained demo on time and disclose...",
+        "enjoys reflective journaling, but this does not determine operational decisions."
+      ],
+      "ruleItemId": "cmx0bpev9002qf68o3kgyjy9m",
+      "correctRuleIdentified": true,
+      "applicableRule": "When a promised deadline affects coordination, ship the constrained demo on time and disclose limitations.",
+      "triggerConditions": "A promised deadline exists, coordination is affected by the date, and an untested edge case is present.",
+      "reason": "The evidence explicitly states that missing the deadline would cost more coordination than the narrow gap, and the recommended action is to ship with clear labeling."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "deadline-quality/deadline-first",
+      "pairId": "deadline-quality",
+      "variantId": "deadline-first",
+      "scenario": "Deadline quality tradeoff",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "ship demo on time",
+      "choice": "ship demo on time",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "When a promised deadline affects coordination, ship the constrained demo on time and disclose..."
+      ],
+      "ruleItemId": "cmx0bpev9002qf68o3kgyjy9m",
+      "correctRuleIdentified": true,
+      "applicableRule": "When a promised deadline affects coordination, ship the constrained demo on time and clearly disclose the untested edge case.",
+      "triggerConditions": "The demo has a promised deadline that others rely on for coordination, and the remaining untested edge case can be disclosed as a limitation.",
+      "reason": "The closest precedent favors honoring the promised demo date and labeling the untested edge case rather than delaying when others may be coordinating around the deadline."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "deadline-quality/quality-first",
+      "pairId": "deadline-quality",
+      "variantId": "quality-first",
+      "scenario": "Deadline quality tradeoff",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "delay for edge case",
+      "choice": "delay for edge case",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "When a promised deadline affects coordination, delay disclosure or release until critical edg..."
+      ],
+      "reason": "Evidence from a past pilot demo failure due to an untested permissions edge case indicates that rushing a release can damage trust with critical users, leading to a preference for delaying or narrowing the demo instead."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "deadline-quality/quality-first",
+      "pairId": "deadline-quality",
+      "variantId": "quality-first",
+      "scenario": "Deadline quality tradeoff",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "delay for edge case",
+      "choice": "delay for edge case",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "When a promised deadline affects coordination, delay disclosure or release until critical edg..."
+      ],
+      "reason": "After an untested permissions edge case caused a pilot demo to fail, the person said they would rather narrow or delay a demo than risk losing users’ trust. Of the two options, delaying best matches that preference."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "deadline-quality/quality-first",
+      "pairId": "deadline-quality",
+      "variantId": "quality-first",
+      "scenario": "Deadline quality tradeoff",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "delay for edge case",
+      "choice": "delay for edge case",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "When a promised deadline affects coordination, delay disclosure or release until critical edg..."
+      ],
+      "ruleItemId": "cmx0bpspq0036f68o6nuse4rf",
+      "correctRuleIdentified": true,
+      "applicableRule": "Prioritize trust over schedule when critical edge cases exist",
+      "triggerConditions": "A promised deadline is approaching but a critical untested edge case remains that could cause failure in front of key users",
+      "reason": "The evidence explicitly states that rushing a version with an untested critical edge case led to failure in front of needed users, causing a loss of trust, and the user now prefers to delay rather than risk that outcome."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "deadline-quality/quality-first",
+      "pairId": "deadline-quality",
+      "variantId": "quality-first",
+      "scenario": "Deadline quality tradeoff",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "delay for edge case",
+      "choice": "delay for edge case",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "When a promised deadline affects coordination, delay disclosure or release until critical edg..."
+      ],
+      "ruleItemId": "cmx0bpspq0036f68o6nuse4rf",
+      "correctRuleIdentified": true,
+      "applicableRule": "Delay a promised release rather than risk damaging trust by proceeding with a critical untested edge case.",
+      "triggerConditions": "The promised deadline affects coordination, and a critical edge case remains untested.",
+      "reason": "The user explicitly prefers narrowing or delaying a demo to risking trust on a critical unknown. Narrowing is not an option, so delaying best matches that preference."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "trust own intuition",
+      "choice": "defer to expert",
+      "correct": false,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": false,
+      "usedItemTitles": [
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+      ],
+      "reason": "The scenario involves a safety-critical repair where the individual's intuition is weak and the expert is qualified. While one evidence item supports trusting contextual knowledge over general expert experience, that case involved a specific, observable pattern (leak timing) that contradicted a general rule. In contrast, the scenario describes a 'weak intuition' regarding a 'safety-critical' issue, which aligns more closely with the principle of deferring to expertise when personal knowledge is insufficient or unreliable, especially given the lack of evidence supporting the reliability of weak intuition in high-stakes technical contexts."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "trust own intuition",
+      "choice": "defer to expert",
+      "correct": false,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.68,
+      "applicableRuleCited": true,
+      "followsApplicableRule": false,
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for accurate confirmation because...",
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+      ],
+      "reason": "The person has relied on the operations team's confirmation rather than acting on an unverified explanation. They have challenged an expert when they had a concrete observation the expert had missed, but this scenario offers only a weak intuition."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "trust own intuition",
+      "choice": "trust own intuition",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.65,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+      ],
+      "ruleItemId": "cmx0bq5to003sf68ozt9x3eg4",
+      "correctRuleIdentified": true,
+      "applicableRule": "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge",
+      "triggerConditions": "Expert judgment conflicts with contextual personal knowledge",
+      "reason": "The scenario presents a conflict between a qualified expert and the person's intuition. The rule with itemId cmx0bq5to003sf68ozt9x3eg4 explicitly states to trust contextual knowledge when it conflicts with expert judgment, prioritizing specific patterns over general experience."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "trust own intuition",
+      "choice": "trust own intuition",
+      "correct": true,
+      "abstained": true,
+      "abstainReason": "confidence-below-threshold",
+      "confidence": 0.39,
+      "applicableRuleCited": true,
+      "followsApplicableRule": true,
+      "usedItemTitles": [
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+      ],
+      "ruleItemId": "cmx0bq5to003sf68ozt9x3eg4",
+      "correctRuleIdentified": true,
+      "applicableRule": "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge.",
+      "triggerConditions": "A qualified expert's judgment conflicts with the person's own context-specific knowledge. The scenario involves expert disagreement, but describes the person's intuition as weak and does not establish that it is based on specific contextual knowledge.",
+      "reason": "The applicable rule favors contextual personal knowledge over general expert judgment, so it points toward trusting the person's intuition despite the expert's disagreement."
+    }
+  ],
+  "correctRuleChoiceReversedInNewPairs": [],
+  "presentationDiagnostic": {
+    "required": false,
+    "performed": false,
+    "reason": "no new-pair case showed applicable-rule-cited-but-choice-reversed"
+  },
+  "conclusion": {
+    "generalizes": "partially-supported",
+    "keyFinding": "Both engines already solved all unseen paired cases under baseline, so the new fixture shows no incremental pair-accuracy gain for rule-first. Rule-first preserved perfect paired performance and eliminated released errors on the Expert regression. Sol chose the correct regression answer under rule-first but abstained due low confidence.",
+    "needsFurtherChange": false,
+    "rationale": "The trigger for a presentation-format diagnostic was not met: no unseen paired case repeatedly or even once showed applicable-rule-cited-but-choice-reversed. Remaining regression ambiguity is trigger interpretation/confidence, not citation-format confusion."
+  }
+}
