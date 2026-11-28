@@ -23,7 +23,8 @@ export function getProviderRunMeta(provider: ModelProvider): ProviderRunMeta | u
 }
 
 export function getProviderTelemetry(provider: ModelProvider): unknown {
-  const instrumented = provider as ModelProvider & { getTelemetry?: () => unknown };
+  const instrumented = provider as ModelProvider & { getTelemetry?: () => unknown; consumeTelemetry?: () => unknown };
+  if (instrumented.consumeTelemetry) return instrumented.consumeTelemetry();
   return instrumented.getTelemetry ? instrumented.getTelemetry() : getProviderRunMeta(provider);
 }
 

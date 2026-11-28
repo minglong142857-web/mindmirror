@@ -23,7 +23,8 @@
     "verify:technical": "npm run lint && npm run typecheck && npm run test && npm run eval:prediction && npm run build",
     "report:cost": "node --import tsx scripts/report-cost.ts",
     "experiment:simulated-user": "node --import tsx scripts/run-simulated-user-validation.ts",
-    "summarize:simulated-user": "node --import tsx scripts/summarize-simulated-user-runs.ts"
+    "summarize:simulated-user": "node --import tsx scripts/summarize-simulated-user-runs.ts",
+    "report:simulated-user-cost": "node --import tsx scripts/report-simulated-user-cost.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.0.0",

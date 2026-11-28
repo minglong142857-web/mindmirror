@@ -72,6 +72,13 @@ export class OpenAIResponsesProvider implements ModelProvider {
     return { ...this.telemetry, purposes: { ...this.telemetry.purposes }, lastRun: this.lastRunMeta };
   }
 
+  consumeTelemetry() {
+    const snapshot = this.getTelemetry();
+    this.telemetry = { calls: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, latencyMs: 0, purposes: {} };
+    return snapshot;
+  }
+
+
   async run<T>(purpose: ModelPurpose, input: unknown, schema: z.ZodType<T>): Promise<T> {
     return (await this.runWithMeta(purpose, input, schema)).output;
   }
