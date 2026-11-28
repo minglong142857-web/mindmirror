@@ -1,5 +1,8 @@
 # Decision-prediction citation input ablation — 2026-11-28
 
+> Public artifact note: committed inputs and frozen summaries live under `evals/fixtures/` and `evals/baselines/`. Paths under `evals/results/` are local raw-output references and are intentionally gitignored; regenerate them with the commands in `evals/README.md`.
+
+
 ## Objective
 
 Validate whether removing the generic evidence-row `id` from the `decision_prediction` model input fixes the citation-ID confusion found in the hard-persona Qwen experiment.

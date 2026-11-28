@@ -1,5 +1,8 @@
 # Prediction citation diagnosis — hard personas, 2026-11-28
 
+> Public artifact note: committed inputs and frozen summaries live under `evals/fixtures/` and `evals/baselines/`. Paths under `evals/results/` are local raw-output references and are intentionally gitignored; regenerate them with the commands in `evals/README.md`.
+
+
 ## Question
 
 Why did school `Qwen3.5-35B-A3B` abstain on all six hard-persona decisions even though its raw candidate choices were often correct?

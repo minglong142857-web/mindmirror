@@ -1,5 +1,8 @@
 # MindMirror simulated-user provider comparison — 2026-11-28
 
+> Public artifact note: committed inputs and frozen summaries live under `evals/fixtures/` and `evals/baselines/`. Paths under `evals/results/` are local raw-output references and are intentionally gitignored; regenerate them with the commands in `evals/README.md`.
+
+
 ## Scope
 
 Controlled comparison of two MindMirror engines on frozen simulated-user inputs:

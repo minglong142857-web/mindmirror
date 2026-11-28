@@ -92,37 +92,42 @@ MindMirror 不能用“看起来像懂我”作为验收。最低技术标准应
 
 ## 当前状态与缺口
 
-已完成 MVP 基础：
+`v0.1.0-rc.1` 已完成的研究版基础：
 
 - 七个本地工作台视图；
 - SQLite/Prisma 证据、认知、预测、纠错模型；
 - 预测先落库再揭晓；
 - 种子、lint/typecheck/test/build/E2E；
-- OpenAI-compatible Responses provider 初版；
+- deterministic Mock、OpenAI-compatible Chat Completions、OpenAI-compatible Responses API；
 - `core/prediction-quality.ts` 纯函数评测核心：accuracy、mean confidence、Brier score、ECE、correction rate、evidence coverage，并按 provenance 分组；
 - `npm run eval:prediction` fixture 评测入口；
-- `npm run verify:responses` provider 合约检查；2026-11-28 sol/gpt-6.2-sol 七类 purpose 一轮 one-shot 验证为 6/7 成功，`shadow_generation` 初次偶发非 JSON，单独重试成功，说明结构化输出可靠性必须持续测量；总 input 987、output 1607、latency 52.9s、估算 ¥0.0325。随后 `--repeat=3` 固定合成 benchmark 21/21 成功，总 input 3372、output 4313、latency 131.1s、估算 ¥0.0898。
-- `Prediction.usedItemIds` 与 `provenance` 已落库；决策上下文现在同时给 evidence id 与 cognitive item id，live synthetic loop 验证预测先落库、不泄露、usedItemIds 命中、answer/evaluation 完成。
-- `npm run export:predictions` 可把已答预测导出为 evaluation observations，并展开到 linked evidence。
+- `npm run verify:responses` provider 合约检查；sol/gpt-6.2-sol 在 2026-11-28 的 synthetic contract benchmark 中做过 7 类 purpose × 3 次复测，21/21 schema valid，但这只是结构化输出可靠性检查；
+- `Prediction.usedItemIds` 与 `provenance` 已落库；决策上下文默认 `item-only`，不再向模型暴露证据行通用 `id`；
+- 默认 `rule-first` decision prompt：模型先声明适用用户规则、触发条件和 `ruleItemId`，再做选择；
+- `core/selective-abstention.ts`：无有效 cognitive item 引用、无链接证据基础或最终置信度低于 0.55 时弃答；弃答原因进入预测与评估审计；
+- `core/context-budget.ts`：按 polarity、uncertainty、sensitivity、recency 和显式字符/条数预算裁剪模型上下文；interview 与 decision 都已接入；
+- `core/confidence-calibration.ts` + evidence-count cap：预测置信度先受证据数量约束，再在最近评估显示过自信时向 0.5 收缩；
+- `core/hypothesis-dedupe.ts`：保守 lexical 近重复 guard，避免模型重复创建同一候选假设；
+- `core/risk-coverage.ts`：预测评测输出 selective risk-coverage curve，为 coverage/accuracy 权衡提供测量基础；
+- provider telemetry 聚合一次业务工作流内所有模型调用，并可用 `npm run report:cost` 做本地 token/成本汇总；
+- probe provider call 会在没有开放/候选假设时跳过；probe target 会写入 metadata，用于后续 repetition penalty。
 
+已有合成验证证据（全部不是真实用户结论）：
 
-2026-11-28 additional implemented core pieces:
-
-- `core/context-budget.ts`：按 polarity、uncertainty、sensitivity、recency 和显式字符/条数预算裁剪模型上下文；interview 与 decision 都已接入。
-- `core/confidence-calibration.ts` + evidence-count cap：预测置信度先受证据数量约束，再在最近评估显示过自信时向 0.5 收缩。
-- `core/hypothesis-dedupe.ts`：保守 lexical 近重复 guard，避免模型重复创建同一候选假设。
-- `core/risk-coverage.ts`：预测评测输出 selective risk-coverage curve，为后续 abstention 提供测量基础。
-- provider telemetry 现在聚合一次业务工作流内所有模型调用，并可用 `npm run report:cost` 做本地 token/成本汇总。
-- probe provider call 现在会在没有开放/候选假设时跳过；probe target 会写入 metadata，用于后续 repetition penalty。
+- 固定 simulated-user 输入三次复测：Qwen-compatible engine 表面准确率略高但证据引用不稳定；sol grounded accuracy 与证据引用率更高。该结果早于 rule-first 默认化，只是历史基线。
+- hard implicit personas 曾暴露 Qwen 把 evidence id 错当 cognitive item id。`item-only` 输入后，三轮配对复测中 Qwen 有效引用从 3/18 提升到 18/18，sol 无回归。
+- rule-first 初始受控题改善 Qwen 成对全对率；未用于调试的 4 组新成对题上 baseline 和 rule-first 均达到上限，因此不能证明额外收益，只能说明没有观察到伤害。
+- `Expert disagreement` 回归说明仍可能存在 trigger-boundary interpretation 问题：模型知道规则，但可能判断弱直觉不构成 contextual personal knowledge。
 
 仍未完成：
 
-- 真实用户数据上的 provider 端到端质量评估；
+- 真实用户数据上的端到端质量评估；当前没有真实用户准确率、校准度或纠错效果结论；
 - 语义级假设合并/拆分；当前仅有保守 lexical dedupe guard；
 - 更大规模真实数据评测，以及 real/seed/mock provenance 的完整录入路径；
 - 登录、鉴权、数据库加密；
-- 用户可见的完整 selective abstention workflow；当前已有 risk-coverage 评测核心；
-- GitHub 发布前维护者确认。
+- proactive 的预作答 selective abstention UX；当前弃答会落库并在揭晓后显示，但不会在做题前主动提示；
+- 论文引用的系统复核；`docs/research/` 是实施导向笔记，不是完整 systematic review；
+- GitHub 公开发布与 Release 创建仍需维护者确认。
 
 ## 开源形态
 

@@ -1,5 +1,8 @@
 # Rule-first generalization validation — 2026-11-28
 
+> Public artifact note: committed inputs and frozen summaries live under `evals/fixtures/` and `evals/baselines/`. Paths under `evals/results/` are local raw-output references and are intentionally gitignored; regenerate them with the commands in `evals/README.md`.
+
+
 ## Objective
 
 Validate whether the adopted rule-first decision strategy generalizes beyond the cases used to debug it, and decide whether further prompt/rule-presentation changes are needed.

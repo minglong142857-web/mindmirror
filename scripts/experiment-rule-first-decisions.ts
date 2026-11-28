@@ -18,10 +18,13 @@ async function main() {
   const pairFixturePath = process.env.RULE_PAIR_FIXTURE ?? 'evals/fixtures/rule-conflict-pairs.fixture.json';
   const pairFixture = JSON.parse(readFileSync(pairFixturePath, 'utf8'));
   const hardFixture = JSON.parse(readFileSync('evals/fixtures/simulated-personas-hard.fixture.json', 'utf8'));
-  const engines = [
+  const availableEngines = [
     { key: 'qwen', label: 'Qwen3.5-35B-A3B', provider: new OpenAICompatibleProvider() },
     { key: 'sol', label: 'gpt-6.2-sol', provider: new OpenAIResponsesProvider() },
   ];
+  const selectedEngineKeys = (process.env.RULE_ENGINES ?? 'qwen,sol').split(',').map((key) => key.trim()).filter(Boolean);
+  const engines = availableEngines.filter((engine) => selectedEngineKeys.includes(engine.key));
+  if (!engines.length) throw new Error(`RULE_ENGINES selected no known engine. Available: ${availableEngines.map((engine) => engine.key).join(',')}`);
   const modes = ['baseline', 'rule-first'] as const;
   const startedAt = new Date();
   const rows: Row[] = [];

@@ -1,13 +1,13 @@
 {
   "name": "mindmirror",
-  "version": "0.1.0",
+  "version": "0.1.0-rc.1",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "npm run typegen && tsc --noEmit",
     "test": "vitest run",
     "db:migrate": "node --import tsx src/lib/db/prepare.ts && prisma migrate deploy && prisma generate",
     "db:seed": "node --import tsx src/lib/db/seed.ts",
@@ -26,7 +26,8 @@
     "summarize:simulated-user": "node --import tsx scripts/summarize-simulated-user-runs.ts",
     "report:simulated-user-cost": "node --import tsx scripts/report-simulated-user-cost.ts",
     "diagnose:prediction-citation": "node --import tsx scripts/diagnose-prediction-citation.ts",
-    "experiment:rule-first": "node --import tsx scripts/experiment-rule-first-decisions.ts"
+    "experiment:rule-first": "node --import tsx scripts/experiment-rule-first-decisions.ts",
+    "typegen": "next typegen --webpack"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.0.0",
@@ -55,5 +56,18 @@
   },
   "prisma": {
     "seed": "node --import tsx src/lib/db/seed.ts"
+  },
+  "description": "Local-first research framework for auditable personal cognitive modeling",
+  "license": "MIT",
+  "keywords": [
+    "cognitive-modeling",
+    "llm-evaluation",
+    "local-first",
+    "research",
+    "privacy"
+  ],
+  "engines": {
+    "node": ">=22.12.0",
+    "npm": ">=10.0.0"
   }
 }

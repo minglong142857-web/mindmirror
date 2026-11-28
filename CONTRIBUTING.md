@@ -5,15 +5,11 @@ MindMirror is a local-first research framework for auditable personal cognitive 
 ## Required checks
 
 ```sh
-npm run lint
-npm run typecheck
-npm run test
-npm run build
-npm run eval:prediction
+npm run verify:technical
 npm run verify:responses
 ```
 
-`verify:responses` must stay safe by default: dry-run only unless `--live` is explicitly passed. Do not commit API keys, local `.env` files, SQLite databases, or files under `evals/results/`.
+Run `npm run test:e2e` for browser workflow changes. `verify:responses` must stay safe by default: dry-run only unless `--live` is explicitly passed. Do not commit API keys, local `.env` files, SQLite databases, or files under `evals/results/`.
 
 ## Technical rules
 

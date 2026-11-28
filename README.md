@@ -1,10 +1,35 @@
 # 思镜 MindMirror
 
-思镜是单用户、本地运行的个人认知建模研究框架。目标不是“聊天 + 标签”的界面，而是验证一套可开源的技术：证据链、候选假设、主动追问、预测先于答案落库、用户纠错更新。当前 Next.js 界面只是本地研究台和验收壳；技术路线见 `docs/OPEN_SOURCE_TECHNOLOGY.md`。置信度与理由相似度都是启发式分值，不能作为心理测评或个性判断。
+MindMirror 是一个单用户、本地运行的个人认知建模研究框架。它验证的不是“聊天 + 标签”界面，而是一套可审计技术：证据链、候选假设、主动追问、先落库的决策预测、引用校验、选择性弃答和用户纠错更新。当前 Next.js 界面只是本地研究台和验收壳；核心技术边界见 `docs/TECHNICAL_SPEC.md`，开源路线见 `docs/OPEN_SOURCE_TECHNOLOGY.md`。
+
+> 状态：`v0.1.0-rc.1` 研究发布候选。它不是心理测评、人格诊断或产品级个性化系统。置信度和理由相似度都是启发式分值。
+
+## 当前实现要点
+
+- **Evidence Graph**：认知条目必须链接原始证据；证据保留来源、敏感度、支持/反对方向和过期状态。
+- **Hypothesis Engine**：模型只生成候选假设；`supported` 至少需要 2 条证据，`confirmed` 至少需要 4 条证据。
+- **Active Probe**：按不确定性、信息价值、成本、敏感度和重复惩罚决定是否追问；没有候选或开放假设时跳过 probe 模型调用。
+- **Rule-first decision prediction（当前默认）**：模型在选择前先输出本题适用的用户规则、触发条件和对应 `ruleItemId`，再输出选择、理由、置信度和 `usedItemIds`。旧 baseline prompt 仍可通过实验脚本显式对比。
+- **引用校验**：服务端只接受真实存在的 cognitive item id；无效引用会丢弃并记录在 `ModelRun.resultMeta.invalidUsedItemIds`。决策模型输入默认使用 `item-only` 模式：保留证据内容和 `itemId`，但不暴露证据行通用 `id`，避免模型把 evidence id 错当 item id。
+- **选择性弃答**：满足任一条件即弃答：无有效 cognitive item 引用、无链接证据基础、最终置信度低于 0.55。弃答仍然保留模型原始候选和原因，便于审计，但指标中不计入有效回答。
+- **置信度约束**：预测置信度先按已链接证据数量封顶（无证据最高 0.5，1 条最高 0.65），再在近期评估显示过自信时向 0.5 收缩。
+- **Correction Loop**：用户答案与已放行预测不一致时创建反例证据，降低相关条目的置信度，并影响后续上下文和预测。
+
+## 合成评测结论与真实用户验证状态
+
+当前所有质量结论都来自**合成 fixture、受控上游状态或 synthetic live-provider 输入**，不是来自真实用户长期数据。截至本发布候选：
+
+- 真实用户端到端验证：**尚未完成**；没有真实用户准确率、校准度或纠错效果结论。
+- 固定 simulated-user 输入的三次复测曾显示：Qwen-compatible engine 的表面选择准确率略高但证据引用不稳定；sol 的 grounded accuracy 和证据引用率更高。该结果发生在 rule-first 成为默认之前，只应作为历史基线。
+- hard implicit personas 暴露了 Qwen 将 evidence id 复制到 `usedItemIds` 的接口混淆。改为 `item-only` 输入后，三轮配对复测中 Qwen 有效引用从 3/18 提升到 18/18，sol 无回归。
+- rule-first 在初始受控冲突题上改善 Qwen（成对全对 1/3 → 3/3），在未用于调试的 4 组泛化成对题上没有伤害表现；但这些新题 baseline 也已经达到上限，因此不能证明 rule-first 在它们上面有额外收益。
+- 旧的 `Expert disagreement` 回归题仍暴露边界解释问题：模型可能判断“weak intuition”不满足“contextual personal knowledge”的触发条件。rule-first 后原始选择改善，但 sol 有一次因低置信度按规则弃答。
+
+公开冻结结果在 `evals/baselines/`；对应解读在 `docs/reports/`。`evals/results/` 是本机原始输出目录，已被 Git 忽略，不作为公开结果来源。
 
 ## 本地启动
 
-使用 Node.js 22.12+（22 或 24 LTS）、npm。在仓库根目录执行：
+使用 Node.js 22.12+（22 或 24 LTS）和 npm。在仓库根目录执行：
 
 ```sh
 npm ci
@@ -19,14 +44,14 @@ npm run dev -- --webpack --hostname 127.0.0.1
 
 1. 在「访谈」保存一段事实或经历。可用模型给出的候选假设会关联原证据；下一条追问用于收集支持或反例。
 2. 在「认知档案」核对证据链，按需要修改表述、否认、过期或删除条目。否认会记录纠错和关联证据。
-3. 在「盲测实验」开始情境。应用先把预测写入 SQLite，作答前页面、准备响应和 JSON 导出均不揭晓预测。提交答案后展示预测与评估，选择不一致时保留纠错证据。
+3. 在「盲测实验」开始情境。应用先把预测写入 SQLite，作答前页面、准备响应和 JSON 导出均不揭晓预测。提交答案后展示预测与评估；若预测被弃答，评估详情会保留弃答原因。
 4. 在「影子任务」保存一份草稿、自己的终稿、修改反馈和自评；在「记忆审计」按来源、敏感级别等筛选或下载 JSON。「研究指标」使用已持久化结果，包含虚构种子和 mock 实验。
 
 ## 模型与隐私
 
-默认使用显式标记的本机 Mock。它保存访谈证据、给出固定追问，不从访谈推断新认知；盲测用第一个有效选项演示流程。影子任务当前接受手动填写的草稿。Mock 与虚构种子指标仅用于验证流程。
+默认使用显式标记的本机 Mock。它保存访谈证据、给出固定追问，不从访谈推断新认知；盲测用第一个有效选项演示流程。Mock 与虚构种子指标仅用于验证流程。
 
-配置真实提供方时，在本地 `.env` 中填写服务器端变量并重启应用。OpenAI-compatible Responses API 优先于 Chat Completions；可用 `RESPONSES_*` 配置 sol 等端点。模型 ID 和 JSON 输出支持以提供方当前账号和区域为准。已完成一次 sol Responses 合成输入合约验证；尚未完成真实用户数据端到端质量评估。
+配置真实提供方时，在本地 `.env` 中填写服务器端变量并重启应用。OpenAI-compatible Responses API 优先于 Chat Completions；可用 `RESPONSES_*` 配置 sol 等端点，用 `OPENAI_*` 配置 Qwen/DashScope、DeepSeek 或其他 OpenAI-compatible Chat Completions 端点。模型 ID 和 JSON 输出支持以提供方当前账号和区域为准。
 
 ```dotenv
 # OpenAI-compatible Responses API（例如 sol）
@@ -34,42 +59,38 @@ RESPONSES_BASE_URL=https://api.independent-review-api.cc/v1
 RESPONSES_MODEL=gpt-6.2-sol
 RESPONSES_EFFORT=high
 RESPONSES_API_KEY=
-```
 
-```dotenv
-# Qwen / DashScope（中国内地）
+# OpenAI-compatible Chat Completions（例如 Qwen/DashScope）
 OPENAI_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
 OPENAI_MODEL=qwen-plus
 OPENAI_API_KEY=
 ```
 
-```dotenv
-# DeepSeek
-OPENAI_BASE_URL=https://api.deepseek.com
-OPENAI_MODEL=deepseek-chat
-OPENAI_API_KEY=
-```
+只有提供 `RESPONSES_API_KEY`，或同时提供 `OPENAI_API_KEY` 和 `OPENAI_MODEL` 时，才启用外部模型。访谈选择「高」时，界面默认仅保存到本机，不调用模型；后续模型上下文默认排除高敏与过期证据。启用外部模型后，低敏与中敏输入可能发送至配置的服务。导出包含已揭晓的实验和本地高敏原文，应保存在受控位置。`.env` 与默认数据库均被 Git 忽略。当前版本没有登录、传输鉴权或数据库加密，预览应绑定到回环地址。
 
-只有提供 `RESPONSES_API_KEY`，或同时提供 `OPENAI_API_KEY` 和 `OPENAI_MODEL` 时，才启用外部模型。访谈选择「高」时，界面默认仅保存到本机，不调用模型；后续模型上下文默认排除高敏与过期证据。启用外部模型后，低敏与中敏输入可能发送至配置的服务。导出包含已揭晓的实验和本地高敏原文，应保存在受控位置。`.env` 与默认数据库均被 Git 忽略。MVP 没有登录、传输鉴权或数据库加密，预览应绑定到回环地址。
+## 验证与复现
 
-## 数据与验证
-
-Prisma 定义所有者关系、会话和证据（`Conversation`、`Message`、`Evidence`）、带证据方向的认知条目（`CognitiveItemEvidence`）、决策情境／预测／答案／评估、影子任务、模型运行与用户纠错。Zod 校验输入与结构化模型结果；模型运行记录仅保留操作元数据。完整定义见 [Prisma schema](prisma/schema.prisma)。
+快速本地验证：
 
 ```sh
-npm run lint
-npm run typecheck
-npm run test
-npm run build
+npm run verify:technical   # lint + typecheck + tests + deterministic eval + production build
 npx playwright install chromium
-npm run test:e2e
-npm run eval:prediction
-npm run verify:responses
-npm run export:predictions
-npm run verify:decision-loop
-npm run report:cost
-npm run eval:provider-diff
-npm run verify:technical
+npm run test:e2e           # 独立临时 SQLite + Mock + 回环 Playwright
 ```
 
-Playwright 启动临时回环服务，使用独立的临时 SQLite 文件和 Mock。也可用 `MINDMIRROR_CHROME=1 npm run test:e2e` 验证已安装的 Chrome。后续优先把数据库中的预测导出为评测 observation、区分真实样本与演示样本、扩大真实提供方回归评测，并在引入远程访问前补齐鉴权与数据保护。评测 harness 说明见 `evals/README.md`；核心技术边界见 `docs/TECHNICAL_SPEC.md`。
+冻结用例和 live-provider 复现入口见 [`evals/README.md`](evals/README.md)。简要命令：
+
+```sh
+npm run eval:prediction
+npm run verify:responses                  # dry-run，不调用外部模型
+npm run verify:responses -- --live --all --repeat=3
+SIM_ENGINE_PROVIDER=chat npm run experiment:simulated-user
+SIM_ENGINE_PROVIDER=responses SIM_PERSONA_FIXTURE=evals/fixtures/simulated-personas-hard.fixture.json npm run experiment:simulated-user
+RULE_ENGINES=qwen,sol RULE_PAIR_FIXTURE=evals/fixtures/rule-conflict-generalization.fixture.json RULE_REGRESSION_EXPERT_ONLY=1 npm run experiment:rule-first
+```
+
+live-provider 命令需要用户自己的 `.env` 凭据，可能产生费用，并会把原始报告写入本机 gitignored `evals/results/`。不要把该目录或真实个人证据提交到公开仓库。
+
+## 数据与审计
+
+Prisma 定义所有者关系、会话和证据（`Conversation`、`Message`、`Evidence`）、带证据方向的认知条目（`CognitiveItemEvidence`）、决策情境／预测／答案／评估、影子任务、模型运行与用户纠错。Zod 校验输入与结构化模型结果；模型运行记录仅保留操作元数据、引用校验结果、置信度调整和 provider telemetry，不保存 API key 或完整 prompt。完整定义见 [Prisma schema](prisma/schema.prisma)。
