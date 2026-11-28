@@ -29,6 +29,11 @@ function mockResult(purpose: ModelPurpose, input: unknown): unknown {
       const choice = parsed.success ? parsed.data.scenario.options[0] ?? '' : '';
       return { applicableRule: 'Mock placeholder rule', triggerConditions: 'Mock trigger', ruleItemId: '', affectedPartyPresent: false, affectedPartyEvidence: '', complianceInterest: { claim: false, scenarioEvidence: '', inferenceChain: '', confidence: 'weak_inference' }, predictedChoice: choice, predictedReason: 'Mock placeholder reason: the first supplied option is used for demonstration; no personalized modeling was performed.', confidence: 0.05, usedItemIds: [], uncertaintyNote: 'Local mock-only placeholder; this is not a real prediction.' };
     }
+    case 'decision_prediction_rule_first_legacy': {
+      const parsedLegacy = zod.object({ scenario: zod.object({ options: zod.array(zod.string()) }) }).safeParse(input);
+      const legacyChoice = parsedLegacy.success ? parsedLegacy.data.scenario.options[0] ?? '' : '';
+      return { applicableRule: 'Mock placeholder rule', triggerConditions: 'Mock trigger', ruleItemId: '', affectedPartyPresent: false, affectedPartyEvidence: '', complianceInterest: { claim: false, scenarioEvidence: '', inferenceChain: '', confidence: 'weak_inference' }, predictedChoice: legacyChoice, predictedReason: 'Mock placeholder reason: the first supplied option is used for demonstration; no personalized modeling was performed.', confidence: 0.05, usedItemIds: [], uncertaintyNote: 'Local mock-only placeholder; this is not a real prediction.' };
+    }
     case 'trigger_verification': return { affectedParty: { verdict: 'insufficient_evidence', evidence: '', rationale: 'Local mock-only placeholder; no real verification was performed.' }, complianceInterest: { verdict: 'insufficient_evidence', evidence: '', rationale: 'Local mock-only placeholder; no real verification was performed.' }, pollutionDetected: false };
     case 'shadow_generation': return { draft: '', styleNotes: [], uncertainties: ['Local mock; no personalized modeling was performed.'] };
     case 'evaluation': return { choiceCorrect: false, reasonScore: 0, mainMismatch: 'No model evaluation was performed.', suggestedModelUpdate: '', newEvidence: [] };

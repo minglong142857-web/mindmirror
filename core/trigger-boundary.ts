@@ -8,7 +8,8 @@ export function isStakeholderExceptionRule(text: string): boolean {
 }
 
 export function stakeholderExceptionBlocked(rule: string, triggerConditions: string, checklist: TriggerChecklist): boolean {
-  return isStakeholderExceptionRule(`${rule} ${triggerConditions}`) && !(checklist.affectedPartyPresent && checklist.affectedPartyComplianceInterest);
+  void triggerConditions;
+  return isStakeholderExceptionRule(rule) && !(checklist.affectedPartyPresent && checklist.affectedPartyComplianceInterest);
 }
 
 export function scenarioEvidenceVerbatim(evidence: string, scenarioPrompt: string): boolean {

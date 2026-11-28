@@ -38,6 +38,7 @@ export const purposeSchemas = {
   probe_design: probeDesignSchema,
   decision_prediction: decisionPredictionSchema,
   decision_prediction_rule_first: decisionRuleFirstSchema,
+  decision_prediction_rule_first_legacy: decisionRuleFirstSchema,
   trigger_verification: triggerVerificationSchema,
   shadow_generation: shadowGenerationSchema,
   evaluation: evaluationSchema,
