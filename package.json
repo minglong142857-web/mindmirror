@@ -20,7 +20,8 @@
     "eval:provider-diff": "node --import tsx scripts/compare-provider-baseline.ts",
     "experiment:correction": "node --import tsx scripts/run-correction-experiment.ts",
     "verify:interview-loop": "node --import tsx scripts/run-live-interview-loop.ts",
-    "verify:technical": "npm run lint && npm run typecheck && npm run test && npm run eval:prediction && npm run build"
+    "verify:technical": "npm run lint && npm run typecheck && npm run test && npm run eval:prediction && npm run build",
+    "report:cost": "node --import tsx scripts/report-cost.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.0.0",
