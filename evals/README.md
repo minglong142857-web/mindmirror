@@ -126,6 +126,29 @@ Metric semantics:
 - `coverage`: released predictions / all decisions;
 - `abstentionRate`: abstained predictions / all decisions.
 
+## Learning-curve real-API benchmark
+
+`learning-curve-v1` is the larger synthetic “does it learn as dialogue accumulates?” benchmark. It freezes 8 fictional personas, 96 dialogue turns, and 48 persona-question instances. Public model inputs and scorer answers are split across:
+
+- `evals/fixtures/learning-curve-public.fixture.json`;
+- `evals/fixtures/learning-curve-scoring.fixture.json`.
+
+Protocol details are frozen in `evals/protocols/learning-curve-v1.md`. A full real-API run requires the user's own OpenAI-compatible credentials and may consume provider quota:
+
+```sh
+npm run benchmark:learning-curve -- --personas=8 --questions=6 --workers=2
+```
+
+Recomputing an already committed score report does not call any API:
+
+```sh
+npm run score:learning-curve -- evals/baselines/learning-curve-qwen-2026-11-28.json /tmp/learning-curve-rescore.json
+npm run render:learning-curve -- /tmp/learning-curve-rescore.json docs/reports/learning-curve-qwen-2026-11-28.md
+npm run audit:learning-curve -- evals/baselines/learning-curve-qwen-rows-2026-11-28.jsonl
+```
+
+The committed report, when present, is real API measurements on synthetic data. It is distinct from offline Mock/CLI demonstrations and from real-user validation.
+
 ## Rule-first paired comparison
 
 Initial debug fixture:

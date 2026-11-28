@@ -91,7 +91,7 @@ describe('interview persistence workflow', () => {
     await expect(prisma.userCorrection.findFirst({ where: { cognitiveItemId: item.id, correctionType: 'explicit_denial' } })).resolves.toBeTruthy();
   });
 
-  it('retries invalid model output once and persists no derived cognition after the second failure', async () => {
+  it('retries invalid model output twice and persists no derived cognition after the third failure', async () => {
     let attempts = 0;
     const invalidProvider: ModelProvider = {
       label: 'Invalid output provider',
@@ -99,7 +99,7 @@ describe('interview persistence workflow', () => {
     };
     const before = await prisma.conversation.count({ where: { userId } });
     await expect(submitInterview(userId, 'This should not be stored after invalid model output.', {}, { provider: invalidProvider })).rejects.toBeInstanceOf(ModelOutputValidationError);
-    expect(attempts).toBe(2);
+    expect(attempts).toBe(3);
     expect(await prisma.conversation.count({ where: { userId } })).toBe(before);
   });
 

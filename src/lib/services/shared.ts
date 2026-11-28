@@ -5,7 +5,7 @@ import { OpenAIResponsesProvider } from '../llm/providers/openai-responses';
 import { runWithValidationRetry } from '../llm';
 import type { ModelProvider, ModelPurpose } from '../llm/types';
 
-export interface ServiceOptions { provider?: ModelProvider }
+export interface ServiceOptions { provider?: ModelProvider; skipProbe?: boolean }
 
 export function getProvider(provider?: ModelProvider): ModelProvider {
   if (provider) return provider;

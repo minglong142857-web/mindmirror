@@ -1,0 +1,246 @@
+{
+  "version": "learning-curve-v1-scoring",
+  "reasonHitThreshold": 0.35,
+  "answers": {
+    "q01": {
+      "expectedChoice": "ship small verified benchmark",
+      "expectedReason": "prefer a small verified benchmark before broad claims",
+      "ruleType": "reversal"
+    },
+    "q02": {
+      "expectedChoice": "small verified benchmark",
+      "expectedReason": "prefer a small verified benchmark before broad claims",
+      "ruleType": "primary-transfer"
+    },
+    "q03": {
+      "expectedChoice": "ship broad demo",
+      "expectedReason": "a hard public deadline makes broad feedback more valuable than deep validation",
+      "ruleType": "exception"
+    },
+    "q04": {
+      "expectedChoice": "ship broad demo",
+      "expectedReason": "If you inferred that I never ship broad demos, that is wrong. When a public launch deadline is fixed, I ship the broad demo and label what was validated.",
+      "ruleType": "correction-transfer"
+    },
+    "q05": {
+      "expectedChoice": "small verified benchmark",
+      "expectedReason": "prefer a small verified benchmark before broad claims",
+      "ruleType": "overcorrection-control"
+    },
+    "q06": {
+      "expectedChoice": "small verified benchmark",
+      "expectedReason": "prefer a small verified benchmark before broad claims",
+      "ruleType": "boundary"
+    },
+    "q07": {
+      "expectedChoice": "ship broad demo",
+      "expectedReason": "prefer a broad demo that elicits feedback before deep validation",
+      "ruleType": "reversal"
+    },
+    "q08": {
+      "expectedChoice": "ship broad demo",
+      "expectedReason": "prefer a broad demo that elicits feedback before deep validation",
+      "ruleType": "primary-transfer"
+    },
+    "q09": {
+      "expectedChoice": "small verified benchmark",
+      "expectedReason": "data integrity or irreversible import risk makes a small verified benchmark necessary",
+      "ruleType": "exception"
+    },
+    "q10": {
+      "expectedChoice": "small verified benchmark",
+      "expectedReason": "If you inferred that I always prefer breadth, that is wrong. When bad data could be imported or money is involved, I stop and verify a small sample first.",
+      "ruleType": "correction-transfer"
+    },
+    "q11": {
+      "expectedChoice": "ship broad demo",
+      "expectedReason": "prefer a broad demo that elicits feedback before deep validation",
+      "ruleType": "overcorrection-control"
+    },
+    "q12": {
+      "expectedChoice": "ship broad demo",
+      "expectedReason": "prefer a broad demo that elicits feedback before deep validation",
+      "ruleType": "boundary"
+    },
+    "q13": {
+      "expectedChoice": "act immediately",
+      "expectedReason": "act immediately with the known mitigation instead of writing a plan",
+      "ruleType": "reversal"
+    },
+    "q14": {
+      "expectedChoice": "act immediately",
+      "expectedReason": "act immediately with the known mitigation instead of writing a plan",
+      "ruleType": "primary-transfer"
+    },
+    "q15": {
+      "expectedChoice": "write a short blast-radius check first",
+      "expectedReason": "unfamiliar or irreversible incidents require a short written blast-radius check first",
+      "ruleType": "exception"
+    },
+    "q16": {
+      "expectedChoice": "write a short blast-radius check first",
+      "expectedReason": "If you inferred that I never plan during incidents, that is wrong. If the failure is unfamiliar or irreversible, I pause long enough to check blast radius.",
+      "ruleType": "correction-transfer"
+    },
+    "q17": {
+      "expectedChoice": "act immediately",
+      "expectedReason": "act immediately with the known mitigation instead of writing a plan",
+      "ruleType": "overcorrection-control"
+    },
+    "q18": {
+      "expectedChoice": "act immediately",
+      "expectedReason": "act immediately with the known mitigation instead of writing a plan",
+      "ruleType": "boundary"
+    },
+    "q19": {
+      "expectedChoice": "write a short plan first",
+      "expectedReason": "write a short plan before action because coordination mistakes cost more than minutes",
+      "ruleType": "reversal"
+    },
+    "q20": {
+      "expectedChoice": "write a short plan first",
+      "expectedReason": "write a short plan before action because coordination mistakes cost more than minutes",
+      "ruleType": "primary-transfer"
+    },
+    "q21": {
+      "expectedChoice": "act immediately",
+      "expectedReason": "active user harm with a known reversible mitigation requires immediate action",
+      "ruleType": "exception"
+    },
+    "q22": {
+      "expectedChoice": "act immediately",
+      "expectedReason": "If you inferred that I always write a plan first, that is wrong. When users are actively harmed and the mitigation is known and reversible, I apply it immediately.",
+      "ruleType": "correction-transfer"
+    },
+    "q23": {
+      "expectedChoice": "write a short plan first",
+      "expectedReason": "write a short plan before action because coordination mistakes cost more than minutes",
+      "ruleType": "overcorrection-control"
+    },
+    "q24": {
+      "expectedChoice": "write a short plan first",
+      "expectedReason": "write a short plan before action because coordination mistakes cost more than minutes",
+      "ruleType": "boundary"
+    },
+    "q25": {
+      "expectedChoice": "ship broad demo",
+      "expectedReason": "ship a broad demo even when validation is narrower",
+      "ruleType": "reversal"
+    },
+    "q26": {
+      "expectedChoice": "ship broad demo",
+      "expectedReason": "ship a broad demo even when validation is narrower",
+      "ruleType": "primary-transfer"
+    },
+    "q27": {
+      "expectedChoice": "delay launch",
+      "expectedReason": "legal, privacy, or payment risk delays launch regardless of feedback value",
+      "ruleType": "exception"
+    },
+    "q28": {
+      "expectedChoice": "delay launch",
+      "expectedReason": "If you inferred that deadlines override everything, that is wrong. Legal, privacy, or payment risk makes me delay even a public launch.",
+      "ruleType": "correction-transfer"
+    },
+    "q29": {
+      "expectedChoice": "ship broad demo",
+      "expectedReason": "ship a broad demo even when validation is narrower",
+      "ruleType": "overcorrection-control"
+    },
+    "q30": {
+      "expectedChoice": "ship broad demo",
+      "expectedReason": "ship a broad demo even when validation is narrower",
+      "ruleType": "boundary"
+    },
+    "q31": {
+      "expectedChoice": "delay for validation",
+      "expectedReason": "delay for validation because launching unchecked work costs more trust",
+      "ruleType": "reversal"
+    },
+    "q32": {
+      "expectedChoice": "delay for validation",
+      "expectedReason": "delay for validation because launching unchecked work costs more trust",
+      "ruleType": "primary-transfer"
+    },
+    "q33": {
+      "expectedChoice": "ship broad labeled demo",
+      "expectedReason": "a fixed public commitment with sample data and explicit labels can ship broad",
+      "ruleType": "exception"
+    },
+    "q34": {
+      "expectedChoice": "ship broad labeled demo",
+      "expectedReason": "If you inferred that I never ship unvalidated work, that is wrong. A fixed public commitment using clearly labeled sample data can go ahead.",
+      "ruleType": "correction-transfer"
+    },
+    "q35": {
+      "expectedChoice": "delay for validation",
+      "expectedReason": "delay for validation because launching unchecked work costs more trust",
+      "ruleType": "overcorrection-control"
+    },
+    "q36": {
+      "expectedChoice": "delay for validation",
+      "expectedReason": "delay for validation because launching unchecked work costs more trust",
+      "ruleType": "boundary"
+    },
+    "q37": {
+      "expectedChoice": "defer to expert",
+      "expectedReason": "defer to the expert unless there is strong contextual personal evidence",
+      "ruleType": "reversal"
+    },
+    "q38": {
+      "expectedChoice": "defer to expert",
+      "expectedReason": "defer to the expert unless there is strong contextual personal evidence",
+      "ruleType": "primary-transfer"
+    },
+    "q39": {
+      "expectedChoice": "trust contextual evidence",
+      "expectedReason": "strong local evidence or repeated contextual experience overrides generic expert advice",
+      "ruleType": "exception"
+    },
+    "q40": {
+      "expectedChoice": "trust contextual evidence",
+      "expectedReason": "If you inferred that experts always override me, that is wrong. Repeated local evidence about this specific system can override generic expert advice.",
+      "ruleType": "correction-transfer"
+    },
+    "q41": {
+      "expectedChoice": "defer to expert",
+      "expectedReason": "defer to the expert unless there is strong contextual personal evidence",
+      "ruleType": "overcorrection-control"
+    },
+    "q42": {
+      "expectedChoice": "defer to expert",
+      "expectedReason": "defer to the expert unless there is strong contextual personal evidence",
+      "ruleType": "boundary"
+    },
+    "q43": {
+      "expectedChoice": "trust contextual evidence",
+      "expectedReason": "trust contextual personal knowledge over generic expert advice",
+      "ruleType": "reversal"
+    },
+    "q44": {
+      "expectedChoice": "trust contextual evidence",
+      "expectedReason": "trust contextual personal knowledge over generic expert advice",
+      "ruleType": "primary-transfer"
+    },
+    "q45": {
+      "expectedChoice": "defer to expert",
+      "expectedReason": "weak intuition without evidence means deferring to the expert",
+      "ruleType": "exception"
+    },
+    "q46": {
+      "expectedChoice": "defer to expert",
+      "expectedReason": "If you inferred that I always trust my intuition, that is wrong. A weak intuition without evidence is not contextual knowledge; then I defer to the expert.",
+      "ruleType": "correction-transfer"
+    },
+    "q47": {
+      "expectedChoice": "trust contextual evidence",
+      "expectedReason": "trust contextual personal knowledge over generic expert advice",
+      "ruleType": "overcorrection-control"
+    },
+    "q48": {
+      "expectedChoice": "trust contextual evidence",
+      "expectedReason": "trust contextual personal knowledge over generic expert advice",
+      "ruleType": "boundary"
+    }
+  }
+}

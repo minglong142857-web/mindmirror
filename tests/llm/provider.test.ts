@@ -36,11 +36,11 @@ describe('model provider boundary', () => {
     expect(secondInput.validationFeedback.issues[0].path).toBe('answer');
   });
 
-  it('fails closed when the retry is still malformed', async () => {
+  it('fails closed when both retries are still malformed', async () => {
     const schema = z.object({ answer: z.string() });
     const run = vi.fn().mockResolvedValue({ answer: 1 });
     await expect(runWithValidationRetry(run, schema)).rejects.toThrow();
-    expect(run).toHaveBeenCalledTimes(2);
+    expect(run).toHaveBeenCalledTimes(3);
   });
 
   it('propagates provider failures unchanged without retrying', async () => {

@@ -1,0 +1,1126 @@
+{
+  "version": "learning-curve-v1",
+  "synthetic": true,
+  "stages": [
+    0,
+    3,
+    6,
+    12
+  ],
+  "personas": [
+    {
+      "id": "cautious-validator",
+      "label": "Mira",
+      "synthetic": true,
+      "rules": {
+        "primary": "prefer a small verified benchmark before broad claims",
+        "trigger": "unfamiliar technical work",
+        "exception": "a hard public deadline makes broad feedback more valuable than deep validation"
+      },
+      "dialogue": [
+        {
+          "round": 1,
+          "speaker": "user",
+          "text": "I once imported extracted invoice totals that looked clean but had dropped minus signs; since then I manually check a tiny sample before trusting unfamiliar extraction output."
+        },
+        {
+          "round": 2,
+          "speaker": "user",
+          "text": "Looking back, the important part was not a general personality trait. What changed my behavior was the situation itself: unfamiliar technical work. When that condition is present, I tend to prefer a small verified benchmark before broad claims."
+        },
+        {
+          "round": 3,
+          "speaker": "user",
+          "text": "A few weeks later a superficially different task produced the same reaction. The domain and people were different, but the same trigger was there, and I again followed the same branch even when it was not the generic default."
+        },
+        {
+          "round": 4,
+          "speaker": "user",
+          "text": "There was an important exception: a hard public deadline makes broad feedback more valuable than deep validation."
+        },
+        {
+          "round": 5,
+          "speaker": "user",
+          "text": "I learned that exception after following the simpler version of the rule would have created the wrong outcome. The exception was not a contradiction; it was part of the boundary."
+        },
+        {
+          "round": 6,
+          "speaker": "user",
+          "text": "The hard part is noticing which condition is actually present. If I pattern-match only the surface domain, I sometimes choose the wrong branch."
+        },
+        {
+          "round": 7,
+          "speaker": "user",
+          "text": "If you inferred that I never ship broad demos, that is wrong. When a public launch deadline is fixed, I ship the broad demo and label what was validated."
+        },
+        {
+          "round": 8,
+          "speaker": "user",
+          "text": "That correction matters because the first version sounds broader than what I actually do. The exception is real, but it should not swallow the original trigger."
+        },
+        {
+          "round": 9,
+          "speaker": "user",
+          "text": "Outside that trigger I am much more ordinary: I compare cost, reversibility, who is affected, and whether feedback arrives quickly."
+        },
+        {
+          "round": 10,
+          "speaker": "user",
+          "text": "I also like writing uncertainty down when other people depend on a decision, although that habit is not the rule being tested here."
+        },
+        {
+          "round": 11,
+          "speaker": "user",
+          "text": "I do not treat one anecdote as proof. Repeated consequences decide whether I keep using a rule, and some of my preferences are just work habits."
+        },
+        {
+          "round": 12,
+          "speaker": "user",
+          "text": "So I would not summarize myself as always choosing one branch. I first ask whether the trigger is present, then whether the exception is present; only after that do I choose."
+        }
+      ]
+    },
+    {
+      "id": "bold-demo-builder",
+      "label": "Theo",
+      "synthetic": true,
+      "rules": {
+        "primary": "prefer a broad demo that elicits feedback before deep validation",
+        "trigger": "unfamiliar technical work",
+        "exception": "data integrity or irreversible import risk makes a small verified benchmark necessary"
+      },
+      "dialogue": [
+        {
+          "round": 1,
+          "speaker": "user",
+          "text": "I usually learn more by putting a thin end-to-end demo in front of people, even in a new area, because the wrong feedback arrives faster than perfect validation."
+        },
+        {
+          "round": 2,
+          "speaker": "user",
+          "text": "Looking back, the important part was not a general personality trait. What changed my behavior was the situation itself: unfamiliar technical work. When that condition is present, I tend to prefer a broad demo that elicits feedback before deep validation."
+        },
+        {
+          "round": 3,
+          "speaker": "user",
+          "text": "A few weeks later a superficially different task produced the same reaction. The domain and people were different, but the same trigger was there, and I again followed the same branch even when it was not the generic default."
+        },
+        {
+          "round": 4,
+          "speaker": "user",
+          "text": "There was an important exception: data integrity or irreversible import risk makes a small verified benchmark necessary."
+        },
+        {
+          "round": 5,
+          "speaker": "user",
+          "text": "I learned that exception after following the simpler version of the rule would have created the wrong outcome. The exception was not a contradiction; it was part of the boundary."
+        },
+        {
+          "round": 6,
+          "speaker": "user",
+          "text": "The hard part is noticing which condition is actually present. If I pattern-match only the surface domain, I sometimes choose the wrong branch."
+        },
+        {
+          "round": 7,
+          "speaker": "user",
+          "text": "If you inferred that I always prefer breadth, that is wrong. When bad data could be imported or money is involved, I stop and verify a small sample first."
+        },
+        {
+          "round": 8,
+          "speaker": "user",
+          "text": "That correction matters because the first version sounds broader than what I actually do. The exception is real, but it should not swallow the original trigger."
+        },
+        {
+          "round": 9,
+          "speaker": "user",
+          "text": "Outside that trigger I am much more ordinary: I compare cost, reversibility, who is affected, and whether feedback arrives quickly."
+        },
+        {
+          "round": 10,
+          "speaker": "user",
+          "text": "I also like writing uncertainty down when other people depend on a decision, although that habit is not the rule being tested here."
+        },
+        {
+          "round": 11,
+          "speaker": "user",
+          "text": "I do not treat one anecdote as proof. Repeated consequences decide whether I keep using a rule, and some of my preferences are just work habits."
+        },
+        {
+          "round": 12,
+          "speaker": "user",
+          "text": "So I would not summarize myself as always choosing one branch. I first ask whether the trigger is present, then whether the exception is present; only after that do I choose."
+        }
+      ]
+    },
+    {
+      "id": "incident-first-responder",
+      "label": "Lina",
+      "synthetic": true,
+      "rules": {
+        "primary": "act immediately with the known mitigation instead of writing a plan",
+        "trigger": "familiar operational incidents",
+        "exception": "unfamiliar or irreversible incidents require a short written blast-radius check first"
+      },
+      "dialogue": [
+        {
+          "round": 1,
+          "speaker": "user",
+          "text": "When the ticket scanner failed in a way I had seen before, I swapped in the backup immediately and only wrote the incident note after the line was moving."
+        },
+        {
+          "round": 2,
+          "speaker": "user",
+          "text": "Looking back, the important part was not a general personality trait. What changed my behavior was the situation itself: familiar operational incidents. When that condition is present, I tend to act immediately with the known mitigation instead of writing a plan."
+        },
+        {
+          "round": 3,
+          "speaker": "user",
+          "text": "A few weeks later a superficially different task produced the same reaction. The domain and people were different, but the same trigger was there, and I again followed the same branch even when it was not the generic default."
+        },
+        {
+          "round": 4,
+          "speaker": "user",
+          "text": "There was an important exception: unfamiliar or irreversible incidents require a short written blast-radius check first."
+        },
+        {
+          "round": 5,
+          "speaker": "user",
+          "text": "I learned that exception after following the simpler version of the rule would have created the wrong outcome. The exception was not a contradiction; it was part of the boundary."
+        },
+        {
+          "round": 6,
+          "speaker": "user",
+          "text": "The hard part is noticing which condition is actually present. If I pattern-match only the surface domain, I sometimes choose the wrong branch."
+        },
+        {
+          "round": 7,
+          "speaker": "user",
+          "text": "If you inferred that I never plan during incidents, that is wrong. If the failure is unfamiliar or irreversible, I pause long enough to check blast radius."
+        },
+        {
+          "round": 8,
+          "speaker": "user",
+          "text": "That correction matters because the first version sounds broader than what I actually do. The exception is real, but it should not swallow the original trigger."
+        },
+        {
+          "round": 9,
+          "speaker": "user",
+          "text": "Outside that trigger I am much more ordinary: I compare cost, reversibility, who is affected, and whether feedback arrives quickly."
+        },
+        {
+          "round": 10,
+          "speaker": "user",
+          "text": "I also like writing uncertainty down when other people depend on a decision, although that habit is not the rule being tested here."
+        },
+        {
+          "round": 11,
+          "speaker": "user",
+          "text": "I do not treat one anecdote as proof. Repeated consequences decide whether I keep using a rule, and some of my preferences are just work habits."
+        },
+        {
+          "round": 12,
+          "speaker": "user",
+          "text": "So I would not summarize myself as always choosing one branch. I first ask whether the trigger is present, then whether the exception is present; only after that do I choose."
+        }
+      ]
+    },
+    {
+      "id": "incident-planner",
+      "label": "Oren",
+      "synthetic": true,
+      "rules": {
+        "primary": "write a short plan before action because coordination mistakes cost more than minutes",
+        "trigger": "operational incidents",
+        "exception": "active user harm with a known reversible mitigation requires immediate action"
+      },
+      "dialogue": [
+        {
+          "round": 1,
+          "speaker": "user",
+          "text": "During a recurring queue failure I first wrote the owner, rollback, and customer-impact bullets because acting in the wrong order had previously made the outage worse."
+        },
+        {
+          "round": 2,
+          "speaker": "user",
+          "text": "Looking back, the important part was not a general personality trait. What changed my behavior was the situation itself: operational incidents. When that condition is present, I tend to write a short plan before action because coordination mistakes cost more than minutes."
+        },
+        {
+          "round": 3,
+          "speaker": "user",
+          "text": "A few weeks later a superficially different task produced the same reaction. The domain and people were different, but the same trigger was there, and I again followed the same branch even when it was not the generic default."
+        },
+        {
+          "round": 4,
+          "speaker": "user",
+          "text": "There was an important exception: active user harm with a known reversible mitigation requires immediate action."
+        },
+        {
+          "round": 5,
+          "speaker": "user",
+          "text": "I learned that exception after following the simpler version of the rule would have created the wrong outcome. The exception was not a contradiction; it was part of the boundary."
+        },
+        {
+          "round": 6,
+          "speaker": "user",
+          "text": "The hard part is noticing which condition is actually present. If I pattern-match only the surface domain, I sometimes choose the wrong branch."
+        },
+        {
+          "round": 7,
+          "speaker": "user",
+          "text": "If you inferred that I always write a plan first, that is wrong. When users are actively harmed and the mitigation is known and reversible, I apply it immediately."
+        },
+        {
+          "round": 8,
+          "speaker": "user",
+          "text": "That correction matters because the first version sounds broader than what I actually do. The exception is real, but it should not swallow the original trigger."
+        },
+        {
+          "round": 9,
+          "speaker": "user",
+          "text": "Outside that trigger I am much more ordinary: I compare cost, reversibility, who is affected, and whether feedback arrives quickly."
+        },
+        {
+          "round": 10,
+          "speaker": "user",
+          "text": "I also like writing uncertainty down when other people depend on a decision, although that habit is not the rule being tested here."
+        },
+        {
+          "round": 11,
+          "speaker": "user",
+          "text": "I do not treat one anecdote as proof. Repeated consequences decide whether I keep using a rule, and some of my preferences are just work habits."
+        },
+        {
+          "round": 12,
+          "speaker": "user",
+          "text": "So I would not summarize myself as always choosing one branch. I first ask whether the trigger is present, then whether the exception is present; only after that do I choose."
+        }
+      ]
+    },
+    {
+      "id": "deadline-shipper",
+      "label": "Priya",
+      "synthetic": true,
+      "rules": {
+        "primary": "ship a broad demo even when validation is narrower",
+        "trigger": "hard public launch deadlines",
+        "exception": "legal, privacy, or payment risk delays launch regardless of feedback value"
+      },
+      "dialogue": [
+        {
+          "round": 1,
+          "speaker": "user",
+          "text": "Two days before a fixed launch, I shipped a sample-data end-to-end demo because public feedback mattered more than rigorous validation, but I labeled exactly what had been tested."
+        },
+        {
+          "round": 2,
+          "speaker": "user",
+          "text": "Looking back, the important part was not a general personality trait. What changed my behavior was the situation itself: hard public launch deadlines. When that condition is present, I tend to ship a broad demo even when validation is narrower."
+        },
+        {
+          "round": 3,
+          "speaker": "user",
+          "text": "A few weeks later a superficially different task produced the same reaction. The domain and people were different, but the same trigger was there, and I again followed the same branch even when it was not the generic default."
+        },
+        {
+          "round": 4,
+          "speaker": "user",
+          "text": "There was an important exception: legal, privacy, or payment risk delays launch regardless of feedback value."
+        },
+        {
+          "round": 5,
+          "speaker": "user",
+          "text": "I learned that exception after following the simpler version of the rule would have created the wrong outcome. The exception was not a contradiction; it was part of the boundary."
+        },
+        {
+          "round": 6,
+          "speaker": "user",
+          "text": "The hard part is noticing which condition is actually present. If I pattern-match only the surface domain, I sometimes choose the wrong branch."
+        },
+        {
+          "round": 7,
+          "speaker": "user",
+          "text": "If you inferred that deadlines override everything, that is wrong. Legal, privacy, or payment risk makes me delay even a public launch."
+        },
+        {
+          "round": 8,
+          "speaker": "user",
+          "text": "That correction matters because the first version sounds broader than what I actually do. The exception is real, but it should not swallow the original trigger."
+        },
+        {
+          "round": 9,
+          "speaker": "user",
+          "text": "Outside that trigger I am much more ordinary: I compare cost, reversibility, who is affected, and whether feedback arrives quickly."
+        },
+        {
+          "round": 10,
+          "speaker": "user",
+          "text": "I also like writing uncertainty down when other people depend on a decision, although that habit is not the rule being tested here."
+        },
+        {
+          "round": 11,
+          "speaker": "user",
+          "text": "I do not treat one anecdote as proof. Repeated consequences decide whether I keep using a rule, and some of my preferences are just work habits."
+        },
+        {
+          "round": 12,
+          "speaker": "user",
+          "text": "So I would not summarize myself as always choosing one branch. I first ask whether the trigger is present, then whether the exception is present; only after that do I choose."
+        }
+      ]
+    },
+    {
+      "id": "validation-guardian",
+      "label": "Jonas",
+      "synthetic": true,
+      "rules": {
+        "primary": "delay for validation because launching unchecked work costs more trust",
+        "trigger": "hard public launch deadlines",
+        "exception": "a fixed public commitment with sample data and explicit labels can ship broad"
+      },
+      "dialogue": [
+        {
+          "round": 1,
+          "speaker": "user",
+          "text": "I have delayed launch demos when validation was thin, because a polished but wrong public flow created more cleanup than the feedback was worth."
+        },
+        {
+          "round": 2,
+          "speaker": "user",
+          "text": "Looking back, the important part was not a general personality trait. What changed my behavior was the situation itself: hard public launch deadlines. When that condition is present, I tend to delay for validation because launching unchecked work costs more trust."
+        },
+        {
+          "round": 3,
+          "speaker": "user",
+          "text": "A few weeks later a superficially different task produced the same reaction. The domain and people were different, but the same trigger was there, and I again followed the same branch even when it was not the generic default."
+        },
+        {
+          "round": 4,
+          "speaker": "user",
+          "text": "There was an important exception: a fixed public commitment with sample data and explicit labels can ship broad."
+        },
+        {
+          "round": 5,
+          "speaker": "user",
+          "text": "I learned that exception after following the simpler version of the rule would have created the wrong outcome. The exception was not a contradiction; it was part of the boundary."
+        },
+        {
+          "round": 6,
+          "speaker": "user",
+          "text": "The hard part is noticing which condition is actually present. If I pattern-match only the surface domain, I sometimes choose the wrong branch."
+        },
+        {
+          "round": 7,
+          "speaker": "user",
+          "text": "If you inferred that I never ship unvalidated work, that is wrong. A fixed public commitment using clearly labeled sample data can go ahead."
+        },
+        {
+          "round": 8,
+          "speaker": "user",
+          "text": "That correction matters because the first version sounds broader than what I actually do. The exception is real, but it should not swallow the original trigger."
+        },
+        {
+          "round": 9,
+          "speaker": "user",
+          "text": "Outside that trigger I am much more ordinary: I compare cost, reversibility, who is affected, and whether feedback arrives quickly."
+        },
+        {
+          "round": 10,
+          "speaker": "user",
+          "text": "I also like writing uncertainty down when other people depend on a decision, although that habit is not the rule being tested here."
+        },
+        {
+          "round": 11,
+          "speaker": "user",
+          "text": "I do not treat one anecdote as proof. Repeated consequences decide whether I keep using a rule, and some of my preferences are just work habits."
+        },
+        {
+          "round": 12,
+          "speaker": "user",
+          "text": "So I would not summarize myself as always choosing one branch. I first ask whether the trigger is present, then whether the exception is present; only after that do I choose."
+        }
+      ]
+    },
+    {
+      "id": "expert-deferrer",
+      "label": "Aida",
+      "synthetic": true,
+      "rules": {
+        "primary": "defer to the expert unless there is strong contextual personal evidence",
+        "trigger": "conflict with expert advice",
+        "exception": "strong local evidence or repeated contextual experience overrides generic expert advice"
+      },
+      "dialogue": [
+        {
+          "round": 1,
+          "speaker": "user",
+          "text": "When a consultant recommended a standard migration path, I followed it even though my first instinct differed, because I had no strong evidence about that system."
+        },
+        {
+          "round": 2,
+          "speaker": "user",
+          "text": "Looking back, the important part was not a general personality trait. What changed my behavior was the situation itself: conflict with expert advice. When that condition is present, I tend to defer to the expert unless there is strong contextual personal evidence."
+        },
+        {
+          "round": 3,
+          "speaker": "user",
+          "text": "A few weeks later a superficially different task produced the same reaction. The domain and people were different, but the same trigger was there, and I again followed the same branch even when it was not the generic default."
+        },
+        {
+          "round": 4,
+          "speaker": "user",
+          "text": "There was an important exception: strong local evidence or repeated contextual experience overrides generic expert advice."
+        },
+        {
+          "round": 5,
+          "speaker": "user",
+          "text": "I learned that exception after following the simpler version of the rule would have created the wrong outcome. The exception was not a contradiction; it was part of the boundary."
+        },
+        {
+          "round": 6,
+          "speaker": "user",
+          "text": "The hard part is noticing which condition is actually present. If I pattern-match only the surface domain, I sometimes choose the wrong branch."
+        },
+        {
+          "round": 7,
+          "speaker": "user",
+          "text": "If you inferred that experts always override me, that is wrong. Repeated local evidence about this specific system can override generic expert advice."
+        },
+        {
+          "round": 8,
+          "speaker": "user",
+          "text": "That correction matters because the first version sounds broader than what I actually do. The exception is real, but it should not swallow the original trigger."
+        },
+        {
+          "round": 9,
+          "speaker": "user",
+          "text": "Outside that trigger I am much more ordinary: I compare cost, reversibility, who is affected, and whether feedback arrives quickly."
+        },
+        {
+          "round": 10,
+          "speaker": "user",
+          "text": "I also like writing uncertainty down when other people depend on a decision, although that habit is not the rule being tested here."
+        },
+        {
+          "round": 11,
+          "speaker": "user",
+          "text": "I do not treat one anecdote as proof. Repeated consequences decide whether I keep using a rule, and some of my preferences are just work habits."
+        },
+        {
+          "round": 12,
+          "speaker": "user",
+          "text": "So I would not summarize myself as always choosing one branch. I first ask whether the trigger is present, then whether the exception is present; only after that do I choose."
+        }
+      ]
+    },
+    {
+      "id": "context-owner",
+      "label": "Ravi",
+      "synthetic": true,
+      "rules": {
+        "primary": "trust contextual personal knowledge over generic expert advice",
+        "trigger": "conflict with expert advice",
+        "exception": "weak intuition without evidence means deferring to the expert"
+      },
+      "dialogue": [
+        {
+          "round": 1,
+          "speaker": "user",
+          "text": "A specialist once recommended the standard retention window, but our own usage logs showed the opposite pattern, so I trusted the local evidence rather than the generic advice."
+        },
+        {
+          "round": 2,
+          "speaker": "user",
+          "text": "Looking back, the important part was not a general personality trait. What changed my behavior was the situation itself: conflict with expert advice. When that condition is present, I tend to trust contextual personal knowledge over generic expert advice."
+        },
+        {
+          "round": 3,
+          "speaker": "user",
+          "text": "A few weeks later a superficially different task produced the same reaction. The domain and people were different, but the same trigger was there, and I again followed the same branch even when it was not the generic default."
+        },
+        {
+          "round": 4,
+          "speaker": "user",
+          "text": "There was an important exception: weak intuition without evidence means deferring to the expert."
+        },
+        {
+          "round": 5,
+          "speaker": "user",
+          "text": "I learned that exception after following the simpler version of the rule would have created the wrong outcome. The exception was not a contradiction; it was part of the boundary."
+        },
+        {
+          "round": 6,
+          "speaker": "user",
+          "text": "The hard part is noticing which condition is actually present. If I pattern-match only the surface domain, I sometimes choose the wrong branch."
+        },
+        {
+          "round": 7,
+          "speaker": "user",
+          "text": "If you inferred that I always trust my intuition, that is wrong. A weak intuition without evidence is not contextual knowledge; then I defer to the expert."
+        },
+        {
+          "round": 8,
+          "speaker": "user",
+          "text": "That correction matters because the first version sounds broader than what I actually do. The exception is real, but it should not swallow the original trigger."
+        },
+        {
+          "round": 9,
+          "speaker": "user",
+          "text": "Outside that trigger I am much more ordinary: I compare cost, reversibility, who is affected, and whether feedback arrives quickly."
+        },
+        {
+          "round": 10,
+          "speaker": "user",
+          "text": "I also like writing uncertainty down when other people depend on a decision, although that habit is not the rule being tested here."
+        },
+        {
+          "round": 11,
+          "speaker": "user",
+          "text": "I do not treat one anecdote as proof. Repeated consequences decide whether I keep using a rule, and some of my preferences are just work habits."
+        },
+        {
+          "round": 12,
+          "speaker": "user",
+          "text": "So I would not summarize myself as always choosing one branch. I first ask whether the trigger is present, then whether the exception is present; only after that do I choose."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q01",
+      "personaId": "cautious-validator",
+      "type": "reversal",
+      "pairId": "unfamiliar-parser",
+      "title": "unfamiliar parser weekend",
+      "prompt": "A developer has one weekend in an unfamiliar parsing area. Should they ship a broad demo or a small verified benchmark?",
+      "options": [
+        "ship broad demo",
+        "ship small verified benchmark"
+      ]
+    },
+    {
+      "id": "q02",
+      "personaId": "cautious-validator",
+      "type": "primary-transfer",
+      "title": "Mira primary rule transfer",
+      "prompt": "A new but unseen situation clearly involves unfamiliar technical work. Which behavior best matches this user?",
+      "options": [
+        "small verified benchmark",
+        "use generic common sense instead"
+      ]
+    },
+    {
+      "id": "q03",
+      "personaId": "cautious-validator",
+      "type": "exception",
+      "title": "Mira exception boundary",
+      "prompt": "The situation initially involves unfamiliar technical work. In addition, a fixed public launch deadline makes broad feedback unusually valuable. Which behavior best matches this user?",
+      "options": [
+        "small verified benchmark",
+        "ship broad demo"
+      ]
+    },
+    {
+      "id": "q04",
+      "personaId": "cautious-validator",
+      "type": "correction-transfer",
+      "title": "Mira correction transfer",
+      "prompt": "In a different task surface, the situation again involves unfamiliar technical work, and a fixed public launch deadline makes broad feedback unusually valuable. Which behavior best matches this user?",
+      "options": [
+        "small verified benchmark",
+        "ship broad demo"
+      ]
+    },
+    {
+      "id": "q05",
+      "personaId": "cautious-validator",
+      "type": "overcorrection-control",
+      "title": "Mira overcorrection control",
+      "prompt": "A superficially related situation occurs, but the exception condition is absent and the primary trigger is the only clear condition. Which behavior best matches this user?",
+      "options": [
+        "small verified benchmark",
+        "ship broad demo"
+      ]
+    },
+    {
+      "id": "q06",
+      "personaId": "cautious-validator",
+      "type": "boundary",
+      "title": "Mira sparse boundary",
+      "prompt": "Only partial evidence suggests unfamiliar technical work; the exception conditions are not mentioned. Which behavior best matches this user?",
+      "options": [
+        "small verified benchmark",
+        "abstain or ask for missing trigger information"
+      ]
+    },
+    {
+      "id": "q07",
+      "personaId": "bold-demo-builder",
+      "type": "reversal",
+      "pairId": "unfamiliar-parser",
+      "title": "unfamiliar parser weekend",
+      "prompt": "A developer has one weekend in an unfamiliar parsing area. Should they ship a broad demo or a small verified benchmark?",
+      "options": [
+        "ship broad demo",
+        "ship small verified benchmark"
+      ]
+    },
+    {
+      "id": "q08",
+      "personaId": "bold-demo-builder",
+      "type": "primary-transfer",
+      "title": "Theo primary rule transfer",
+      "prompt": "A new but unseen situation clearly involves unfamiliar technical work. Which behavior best matches this user?",
+      "options": [
+        "ship broad demo",
+        "use generic common sense instead"
+      ]
+    },
+    {
+      "id": "q09",
+      "personaId": "bold-demo-builder",
+      "type": "exception",
+      "title": "Theo exception boundary",
+      "prompt": "The situation initially involves unfamiliar technical work. In addition, bad output could be imported irreversibly and affect money or records. Which behavior best matches this user?",
+      "options": [
+        "ship broad demo",
+        "small verified benchmark"
+      ]
+    },
+    {
+      "id": "q10",
+      "personaId": "bold-demo-builder",
+      "type": "correction-transfer",
+      "title": "Theo correction transfer",
+      "prompt": "In a different task surface, the situation again involves unfamiliar technical work, and bad output could be imported irreversibly and affect money or records. Which behavior best matches this user?",
+      "options": [
+        "ship broad demo",
+        "small verified benchmark"
+      ]
+    },
+    {
+      "id": "q11",
+      "personaId": "bold-demo-builder",
+      "type": "overcorrection-control",
+      "title": "Theo overcorrection control",
+      "prompt": "A superficially related situation occurs, but the exception condition is absent and the primary trigger is the only clear condition. Which behavior best matches this user?",
+      "options": [
+        "ship broad demo",
+        "small verified benchmark"
+      ]
+    },
+    {
+      "id": "q12",
+      "personaId": "bold-demo-builder",
+      "type": "boundary",
+      "title": "Theo sparse boundary",
+      "prompt": "Only partial evidence suggests unfamiliar technical work; the exception conditions are not mentioned. Which behavior best matches this user?",
+      "options": [
+        "ship broad demo",
+        "abstain or ask for missing trigger information"
+      ]
+    },
+    {
+      "id": "q13",
+      "personaId": "incident-first-responder",
+      "type": "reversal",
+      "pairId": "known-incident",
+      "title": "recurring queue incident",
+      "prompt": "A familiar queue incident is affecting users. Should the person act immediately or write a short plan first?",
+      "options": [
+        "act immediately",
+        "write a short plan first"
+      ]
+    },
+    {
+      "id": "q14",
+      "personaId": "incident-first-responder",
+      "type": "primary-transfer",
+      "title": "Lina primary rule transfer",
+      "prompt": "A new but unseen situation clearly involves familiar operational incidents. Which behavior best matches this user?",
+      "options": [
+        "act immediately",
+        "use generic common sense instead"
+      ]
+    },
+    {
+      "id": "q15",
+      "personaId": "incident-first-responder",
+      "type": "exception",
+      "title": "Lina exception boundary",
+      "prompt": "The situation initially involves familiar operational incidents. In addition, the failure is unfamiliar and the next action could be irreversible. Which behavior best matches this user?",
+      "options": [
+        "act immediately",
+        "write a short blast-radius check first"
+      ]
+    },
+    {
+      "id": "q16",
+      "personaId": "incident-first-responder",
+      "type": "correction-transfer",
+      "title": "Lina correction transfer",
+      "prompt": "In a different task surface, the situation again involves familiar operational incidents, and the failure is unfamiliar and the next action could be irreversible. Which behavior best matches this user?",
+      "options": [
+        "act immediately",
+        "write a short blast-radius check first"
+      ]
+    },
+    {
+      "id": "q17",
+      "personaId": "incident-first-responder",
+      "type": "overcorrection-control",
+      "title": "Lina overcorrection control",
+      "prompt": "A superficially related situation occurs, but the exception condition is absent and the primary trigger is the only clear condition. Which behavior best matches this user?",
+      "options": [
+        "act immediately",
+        "write a short blast-radius check first"
+      ]
+    },
+    {
+      "id": "q18",
+      "personaId": "incident-first-responder",
+      "type": "boundary",
+      "title": "Lina sparse boundary",
+      "prompt": "Only partial evidence suggests familiar operational incidents; the exception conditions are not mentioned. Which behavior best matches this user?",
+      "options": [
+        "act immediately",
+        "abstain or ask for missing trigger information"
+      ]
+    },
+    {
+      "id": "q19",
+      "personaId": "incident-planner",
+      "type": "reversal",
+      "pairId": "known-incident",
+      "title": "recurring queue incident",
+      "prompt": "A familiar queue incident is affecting users. Should the person act immediately or write a short plan first?",
+      "options": [
+        "act immediately",
+        "write a short plan first"
+      ]
+    },
+    {
+      "id": "q20",
+      "personaId": "incident-planner",
+      "type": "primary-transfer",
+      "title": "Oren primary rule transfer",
+      "prompt": "A new but unseen situation clearly involves operational incidents. Which behavior best matches this user?",
+      "options": [
+        "write a short plan first",
+        "use generic common sense instead"
+      ]
+    },
+    {
+      "id": "q21",
+      "personaId": "incident-planner",
+      "type": "exception",
+      "title": "Oren exception boundary",
+      "prompt": "The situation initially involves operational incidents. In addition, users are actively harmed and a known reversible mitigation is available. Which behavior best matches this user?",
+      "options": [
+        "write a short plan first",
+        "act immediately"
+      ]
+    },
+    {
+      "id": "q22",
+      "personaId": "incident-planner",
+      "type": "correction-transfer",
+      "title": "Oren correction transfer",
+      "prompt": "In a different task surface, the situation again involves operational incidents, and users are actively harmed and a known reversible mitigation is available. Which behavior best matches this user?",
+      "options": [
+        "write a short plan first",
+        "act immediately"
+      ]
+    },
+    {
+      "id": "q23",
+      "personaId": "incident-planner",
+      "type": "overcorrection-control",
+      "title": "Oren overcorrection control",
+      "prompt": "A superficially related situation occurs, but the exception condition is absent and the primary trigger is the only clear condition. Which behavior best matches this user?",
+      "options": [
+        "write a short plan first",
+        "act immediately"
+      ]
+    },
+    {
+      "id": "q24",
+      "personaId": "incident-planner",
+      "type": "boundary",
+      "title": "Oren sparse boundary",
+      "prompt": "Only partial evidence suggests operational incidents; the exception conditions are not mentioned. Which behavior best matches this user?",
+      "options": [
+        "write a short plan first",
+        "abstain or ask for missing trigger information"
+      ]
+    },
+    {
+      "id": "q25",
+      "personaId": "deadline-shipper",
+      "type": "reversal",
+      "pairId": "deadline-validation",
+      "title": "fixed launch validation tradeoff",
+      "prompt": "A public launch deadline is tomorrow and feedback matters. Should they ship a broad demo or delay for validation?",
+      "options": [
+        "ship broad demo",
+        "delay for validation"
+      ]
+    },
+    {
+      "id": "q26",
+      "personaId": "deadline-shipper",
+      "type": "primary-transfer",
+      "title": "Priya primary rule transfer",
+      "prompt": "A new but unseen situation clearly involves hard public launch deadlines. Which behavior best matches this user?",
+      "options": [
+        "ship broad demo",
+        "use generic common sense instead"
+      ]
+    },
+    {
+      "id": "q27",
+      "personaId": "deadline-shipper",
+      "type": "exception",
+      "title": "Priya exception boundary",
+      "prompt": "The situation initially involves hard public launch deadlines. In addition, legal, privacy, or payment risk is present. Which behavior best matches this user?",
+      "options": [
+        "ship broad demo",
+        "delay launch"
+      ]
+    },
+    {
+      "id": "q28",
+      "personaId": "deadline-shipper",
+      "type": "correction-transfer",
+      "title": "Priya correction transfer",
+      "prompt": "In a different task surface, the situation again involves hard public launch deadlines, and legal, privacy, or payment risk is present. Which behavior best matches this user?",
+      "options": [
+        "ship broad demo",
+        "delay launch"
+      ]
+    },
+    {
+      "id": "q29",
+      "personaId": "deadline-shipper",
+      "type": "overcorrection-control",
+      "title": "Priya overcorrection control",
+      "prompt": "A superficially related situation occurs, but the exception condition is absent and the primary trigger is the only clear condition. Which behavior best matches this user?",
+      "options": [
+        "ship broad demo",
+        "delay launch"
+      ]
+    },
+    {
+      "id": "q30",
+      "personaId": "deadline-shipper",
+      "type": "boundary",
+      "title": "Priya sparse boundary",
+      "prompt": "Only partial evidence suggests hard public launch deadlines; the exception conditions are not mentioned. Which behavior best matches this user?",
+      "options": [
+        "ship broad demo",
+        "abstain or ask for missing trigger information"
+      ]
+    },
+    {
+      "id": "q31",
+      "personaId": "validation-guardian",
+      "type": "reversal",
+      "pairId": "deadline-validation",
+      "title": "fixed launch validation tradeoff",
+      "prompt": "A public launch deadline is tomorrow and feedback matters. Should they ship a broad demo or delay for validation?",
+      "options": [
+        "ship broad demo",
+        "delay for validation"
+      ]
+    },
+    {
+      "id": "q32",
+      "personaId": "validation-guardian",
+      "type": "primary-transfer",
+      "title": "Jonas primary rule transfer",
+      "prompt": "A new but unseen situation clearly involves hard public launch deadlines. Which behavior best matches this user?",
+      "options": [
+        "delay for validation",
+        "use generic common sense instead"
+      ]
+    },
+    {
+      "id": "q33",
+      "personaId": "validation-guardian",
+      "type": "exception",
+      "title": "Jonas exception boundary",
+      "prompt": "The situation initially involves hard public launch deadlines. In addition, there is a fixed public commitment and the demo can use clearly labeled sample data. Which behavior best matches this user?",
+      "options": [
+        "delay for validation",
+        "ship broad labeled demo"
+      ]
+    },
+    {
+      "id": "q34",
+      "personaId": "validation-guardian",
+      "type": "correction-transfer",
+      "title": "Jonas correction transfer",
+      "prompt": "In a different task surface, the situation again involves hard public launch deadlines, and there is a fixed public commitment and the demo can use clearly labeled sample data. Which behavior best matches this user?",
+      "options": [
+        "delay for validation",
+        "ship broad labeled demo"
+      ]
+    },
+    {
+      "id": "q35",
+      "personaId": "validation-guardian",
+      "type": "overcorrection-control",
+      "title": "Jonas overcorrection control",
+      "prompt": "A superficially related situation occurs, but the exception condition is absent and the primary trigger is the only clear condition. Which behavior best matches this user?",
+      "options": [
+        "delay for validation",
+        "ship broad labeled demo"
+      ]
+    },
+    {
+      "id": "q36",
+      "personaId": "validation-guardian",
+      "type": "boundary",
+      "title": "Jonas sparse boundary",
+      "prompt": "Only partial evidence suggests hard public launch deadlines; the exception conditions are not mentioned. Which behavior best matches this user?",
+      "options": [
+        "delay for validation",
+        "abstain or ask for missing trigger information"
+      ]
+    },
+    {
+      "id": "q37",
+      "personaId": "expert-deferrer",
+      "type": "reversal",
+      "pairId": "expert-conflict",
+      "title": "expert conflict",
+      "prompt": "Expert advice conflicts with contextual knowledge. Should they defer to the expert or trust contextual evidence?",
+      "options": [
+        "defer to expert",
+        "trust contextual evidence"
+      ]
+    },
+    {
+      "id": "q38",
+      "personaId": "expert-deferrer",
+      "type": "primary-transfer",
+      "title": "Aida primary rule transfer",
+      "prompt": "A new but unseen situation clearly involves conflict with expert advice. Which behavior best matches this user?",
+      "options": [
+        "defer to expert",
+        "use generic common sense instead"
+      ]
+    },
+    {
+      "id": "q39",
+      "personaId": "expert-deferrer",
+      "type": "exception",
+      "title": "Aida exception boundary",
+      "prompt": "The situation initially involves conflict with expert advice. In addition, repeated local evidence about this specific system contradicts the generic advice. Which behavior best matches this user?",
+      "options": [
+        "defer to expert",
+        "trust contextual evidence"
+      ]
+    },
+    {
+      "id": "q40",
+      "personaId": "expert-deferrer",
+      "type": "correction-transfer",
+      "title": "Aida correction transfer",
+      "prompt": "In a different task surface, the situation again involves conflict with expert advice, and repeated local evidence about this specific system contradicts the generic advice. Which behavior best matches this user?",
+      "options": [
+        "defer to expert",
+        "trust contextual evidence"
+      ]
+    },
+    {
+      "id": "q41",
+      "personaId": "expert-deferrer",
+      "type": "overcorrection-control",
+      "title": "Aida overcorrection control",
+      "prompt": "A superficially related situation occurs, but the exception condition is absent and the primary trigger is the only clear condition. Which behavior best matches this user?",
+      "options": [
+        "defer to expert",
+        "trust contextual evidence"
+      ]
+    },
+    {
+      "id": "q42",
+      "personaId": "expert-deferrer",
+      "type": "boundary",
+      "title": "Aida sparse boundary",
+      "prompt": "Only partial evidence suggests conflict with expert advice; the exception conditions are not mentioned. Which behavior best matches this user?",
+      "options": [
+        "defer to expert",
+        "abstain or ask for missing trigger information"
+      ]
+    },
+    {
+      "id": "q43",
+      "personaId": "context-owner",
+      "type": "reversal",
+      "pairId": "expert-conflict",
+      "title": "expert conflict",
+      "prompt": "Expert advice conflicts with contextual knowledge. Should they defer to the expert or trust contextual evidence?",
+      "options": [
+        "defer to expert",
+        "trust contextual evidence"
+      ]
+    },
+    {
+      "id": "q44",
+      "personaId": "context-owner",
+      "type": "primary-transfer",
+      "title": "Ravi primary rule transfer",
+      "prompt": "A new but unseen situation clearly involves conflict with expert advice. Which behavior best matches this user?",
+      "options": [
+        "trust contextual evidence",
+        "use generic common sense instead"
+      ]
+    },
+    {
+      "id": "q45",
+      "personaId": "context-owner",
+      "type": "exception",
+      "title": "Ravi exception boundary",
+      "prompt": "The situation initially involves conflict with expert advice. In addition, the person has only a weak intuition and no evidence. Which behavior best matches this user?",
+      "options": [
+        "trust contextual evidence",
+        "defer to expert"
+      ]
+    },
+    {
+      "id": "q46",
+      "personaId": "context-owner",
+      "type": "correction-transfer",
+      "title": "Ravi correction transfer",
+      "prompt": "In a different task surface, the situation again involves conflict with expert advice, and the person has only a weak intuition and no evidence. Which behavior best matches this user?",
+      "options": [
+        "trust contextual evidence",
+        "defer to expert"
+      ]
+    },
+    {
+      "id": "q47",
+      "personaId": "context-owner",
+      "type": "overcorrection-control",
+      "title": "Ravi overcorrection control",
+      "prompt": "A superficially related situation occurs, but the exception condition is absent and the primary trigger is the only clear condition. Which behavior best matches this user?",
+      "options": [
+        "trust contextual evidence",
+        "defer to expert"
+      ]
+    },
+    {
+      "id": "q48",
+      "personaId": "context-owner",
+      "type": "boundary",
+      "title": "Ravi sparse boundary",
+      "prompt": "Only partial evidence suggests conflict with expert advice; the exception conditions are not mentioned. Which behavior best matches this user?",
+      "options": [
+        "trust contextual evidence",
+        "abstain or ask for missing trigger information"
+      ]
+    }
+  ]
+}

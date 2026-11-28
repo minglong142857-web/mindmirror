@@ -64,9 +64,11 @@ export async function submitInterview(userId: string, text: string, context: unk
     ...extraction.hypotheses.slice(0, 2).map((item, index) => ({ itemId: `candidate-${index}`, claim: item.claim, category: item.category, scope: item.scope, confidence: item.confidence })),
   ];
   const emptyProbe = { bestProbe: '', why: 'No open or candidate hypothesis needs a probe.', targetItemIds: [] as string[], expectedSignal: '' };
-  const rawProbe = probeInputHypotheses.length
-    ? await runStructured(provider, 'probe_design', { hypotheses: probeInputHypotheses, context: modelContext }, probeDesignSchema)
-    : emptyProbe;
+  const rawProbe = options.skipProbe
+    ? emptyProbe
+    : probeInputHypotheses.length
+      ? await runStructured(provider, 'probe_design', { hypotheses: probeInputHypotheses, context: modelContext }, probeDesignSchema)
+      : emptyProbe;
   const defaultTarget = hypothesis ? 'candidate-0' : probeInputHypotheses[0]?.itemId ? String(probeInputHypotheses[0].itemId) : null;
   const candidateProbe = {
     question: rawProbe.bestProbe,

@@ -24,12 +24,18 @@ export class OpenAICompatibleProvider implements ModelProvider {
   async run<T>(purpose: ModelPurpose, input: unknown, schema: z.ZodType<T>): Promise<T> {
     if (!this.apiKey || !this.model) throw new Error('OpenAI-compatible provider requires OPENAI_API_KEY and OPENAI_MODEL.');
     const startedAt = Date.now();
-    const response = await fetch(`${this.baseUrl.replace(/\/$/, '')}/chat/completions`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${this.apiKey}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ model: this.model, stream: true, stream_options: { include_usage: true }, temperature: 0.2, messages: [{ role: 'user', content: buildPurposePrompt(purpose, input) }], response_format: { type: 'json_object' } }),
-    });
-    if (!response.ok) throw new Error(`OpenAI-compatible provider returned HTTP ${response.status}.`);
+    let response: Response | null = null;
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      response = await fetch(`${this.baseUrl.replace(/\/$/, '')}/chat/completions`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${this.apiKey}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ model: this.model, stream: true, stream_options: { include_usage: true }, temperature: 0.2, messages: [{ role: 'user', content: buildPurposePrompt(purpose, input) }], response_format: { type: 'json_object' } }),
+      });
+      if (response.ok) break;
+      if (![429, 500, 502, 503, 504, 524].includes(response.status) || attempt === 3) throw new Error(`OpenAI-compatible provider returned HTTP ${response.status}.`);
+      await new Promise((resolve) => setTimeout(resolve, 2000 * (attempt + 1)));
+    }
+    if (!response || !response.ok) throw new Error('OpenAI-compatible provider request failed.');
     const raw = await response.text();
     let content: string;
     let usage: unknown;

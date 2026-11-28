@@ -1,6 +1,6 @@
 {
   "name": "mindmirror",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0-rc.2",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -30,7 +30,11 @@
     "typegen": "next typegen --webpack",
     "example:core-loop": "node --import tsx scripts/example-core-loop.ts",
     "test:example": "node --import tsx scripts/example-core-loop.ts --quiet",
-    "pilot:human-blindtest": "node --import tsx scripts/pilot-human-blindtest.ts"
+    "pilot:human-blindtest": "node --import tsx scripts/pilot-human-blindtest.ts",
+    "benchmark:learning-curve": "node --import tsx scripts/run-learning-curve-benchmark.ts",
+    "score:learning-curve": "node --import tsx scripts/score-learning-curve.ts",
+    "render:learning-curve": "node --import tsx scripts/render-learning-curve-report.ts",
+    "audit:learning-curve": "node --import tsx scripts/audit-learning-curve-data.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.0.0",

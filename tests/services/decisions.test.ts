@@ -121,7 +121,7 @@ describe('decision persistence workflow', () => {
       async run<T>() { attempts += 1; return { applicableRule: 'Test rule', triggerConditions: 'Test trigger', ruleItemId: '', predictedChoice: 'outside', predictedReason: 'invalid', confidence: 0.5, usedItemIds: [], uncertaintyNote: '' } as T; },
     };
     await expect(prepareDecision(userId, scenarioId, { provider: invalidProvider })).rejects.toBeInstanceOf(ModelOutputValidationError);
-    expect(attempts).toBe(2);
+    expect(attempts).toBe(3);
     await expect(prisma.prediction.count({ where: { userId, scenarioId } })).resolves.toBe(0);
   });
 });
