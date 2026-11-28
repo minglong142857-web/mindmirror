@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { prisma } from '../db/prisma';
+import { calibrateConfidence } from '../../../core/confidence-calibration';
+import { maxPredictionConfidenceForEvidenceCount } from '../../../core/confidence-policy';
 import { selectContextEvidence } from '../../../core/context-budget';
 import { evaluatePrediction } from '../domain/decisions';
 import { buildModelContext } from '../llm/context';
@@ -27,11 +29,21 @@ export async function prepareDecision(userId: string, scenarioId: string, option
   const validItemIds = new Set(items.map((item) => item.id));
   const usedItemIds = result.usedItemIds.filter((itemId) => validItemIds.has(itemId));
   const invalidUsedItemCount = result.usedItemIds.length - usedItemIds.length;
+  const usedEvidenceIds = new Set(items.filter((item) => usedItemIds.includes(item.id)).flatMap((item) => item.evidence
+    .filter((link) => link.evidence.expiresAt === null || link.evidence.expiresAt > now)
+    .map((link) => link.evidence.id)));
+  const evidenceCap = maxPredictionConfidenceForEvidenceCount(usedEvidenceIds.size);
+  const history = await prisma.predictionEvaluation.findMany({
+    where: { userId }, orderBy: { createdAt: 'desc' }, take: 20, include: { prediction: true },
+  });
+  const confidenceAfterEvidenceCap = Math.min(Math.max(0, Math.min(1, result.confidence)), evidenceCap);
+  const calibration = calibrateConfidence(confidenceAfterEvidenceCap, history.map((row) => ({ confidence: row.prediction.confidence, correct: row.choiceCorrect })));
+  const finalConfidence = calibration.confidence;
   const providerRun = getProviderTelemetry(provider);
   const providerRunJson = providerRun ? JSON.parse(JSON.stringify(providerRun)) : undefined;
   const prediction = await prisma.$transaction(async (tx) => {
-    const created = await tx.prediction.create({ data: { userId, scenarioId: id, choice: result.predictedChoice, reason: result.predictedReason, confidence: Math.max(0, Math.min(1, result.confidence)), usedItemIds, provenance: scenario.provenance } });
-    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: usedItemIds.length, invalidUsedItemCount, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
+    const created = await tx.prediction.create({ data: { userId, scenarioId: id, choice: result.predictedChoice, reason: result.predictedReason, confidence: finalConfidence, usedItemIds, provenance: scenario.provenance } });
+    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: usedItemIds.length, invalidUsedItemCount, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, rawConfidence: result.confidence, confidenceAfterEvidenceCap, finalConfidence, evidenceBasisCount: usedEvidenceIds.size, calibration, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
     return created;
   });
   void prediction;
