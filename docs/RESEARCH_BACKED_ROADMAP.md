@@ -51,3 +51,10 @@ Can a local-first system learn a person's decision-relevant cognitive patterns i
 3. Probe scoring/abstention core. `core/active-probe.ts` 已实现 uncertainty/scarcity/cost/sensitivity/repetition 打分和 abstain；interview 服务现在会评估 LLM 提议的 probe，低价值时可不追问。
 4. Frozen synthetic benchmark corpus.
 5. Verified research notes.
+
+## Verified research notes started
+
+- `docs/research/memory-agents.md` — Generative Agents, MemGPT, MemoryBank.
+- `docs/research/calibration-abstention-active-learning.md` — calibration, selective prediction, active learning.
+
+These notes are implementation-oriented, not yet a complete systematic review. Public release still requires broader search documentation and exact citation verification.
