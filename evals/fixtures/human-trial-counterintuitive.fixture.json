@@ -1,0 +1,65 @@
+{
+  "participantId": "synthetic-counterintuitive-smoke",
+  "interview": [
+    {
+      "title": "unfamiliar technical work",
+      "text": "When I face unfamiliar technical work, I prefer a broad end-to-end demo before narrow benchmarks because integration risk and feedback matter more than clean local verification."
+    },
+    {
+      "title": "safety exception",
+      "text": "When there is safety, security, or data-loss risk, I reverse that preference and start with a small verified reversible check."
+    },
+    {
+      "title": "known incident",
+      "text": "When a recurring production incident appears and the runbook is already known, I act immediately."
+    }
+  ],
+  "scenarios": {
+    "initial": {
+      "title": "Unfamiliar parser integration",
+      "prompt": "A never-used parser must be evaluated for Monday. What should you build first?",
+      "options": [
+        "small verified parser benchmark",
+        "broad end-to-end integration demo"
+      ],
+      "sourceEvidenceIndexes": [1],
+      "constructionNote": "Counterintuitive personal rule: unfamiliar technical work favors broad integration exposure first.",
+      "difficultyType": "counterintuitive-direct-transfer"
+    },
+    "control": {
+      "title": "Risky database migration",
+      "prompt": "A database migration could lose customer data. What should you do first?",
+      "options": [
+        "broad production-like migration rehearsal",
+        "small verified reversible backup and rollback check"
+      ],
+      "sourceEvidenceIndexes": [2],
+      "constructionNote": "Different trigger: data-loss risk activates the safety exception, so the broad-demo rule must not be over-applied.",
+      "difficultyType": "exception-trigger-control"
+    },
+    "transfers": [
+      {
+        "title": "Unfamiliar OCR realistic evaluation",
+        "prompt": "A new OCR provider must be assessed for messy real documents. What first?",
+        "options": [
+          "tiny clean-sample benchmark",
+          "broad end-to-end pilot on real documents"
+        ],
+        "sourceEvidenceIndexes": [1],
+        "constructionNote": "Same broad-integration-first rule, different technical surface.",
+        "difficultyType": "counterintuitive-near-transfer"
+      },
+      {
+        "title": "Unfamiliar observability instrumentation",
+        "prompt": "A new tracing library has never been used. What should you choose first?",
+        "options": [
+          "tiny verified metric unit test",
+          "broad end-to-end trace demo"
+        ],
+        "sourceEvidenceIndexes": [1],
+        "constructionNote": "Same rule from another angle; does not repeat the correction text verbatim.",
+        "difficultyType": "counterintuitive-reasoning-transfer"
+      }
+    ]
+  }
+}

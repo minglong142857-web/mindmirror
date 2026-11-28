@@ -17,8 +17,9 @@
 - **A / scenario-only**：只看题目和选项，不看访谈。
 - **B / raw-interview**：看题目、选项和原始访谈全文。
 - **C / mindmirror-evidence**：通过现有 `prepareDecision` 使用证据链、`item-only` 上下文、rule-first、引用校验和选择性弃答。
+- **D / plain-evidence-chain**：直接拼接提取出的证据链，但不使用 MindMirror 的引用校验、置信度封顶和选择性弃答机制。D 用于分离“证据抽取/压缩”的价值与完整机制的价值。
 
-B 与 C 必须使用同一份原始访谈材料；B 不得接触 C 的预测，C 不得把答案放入预测上下文。三组预测都必须在本人作答前写入本地 SQLite 或审计 JSON，作答后统一揭晓。
+B、C、D 必须使用同一份原始访谈材料；任何一组不得接触其他组预测，任何预测上下文不得包含未来答案。四组预测都必须在本人作答前写入本地 SQLite 或审计 JSON，作答后统一揭晓。
 
 ## 小样本设计
 
@@ -85,11 +86,23 @@ npm ci
 npm run --silent pilot:human-blindtest
 ```
 
-真人试用（确认参与后）：
+交互式 runner 合成干跑（Mock，不消耗 API）：
 
 ```sh
-cp -n .env.example .env   # 配置同一底座模型；三组保持一致
-npm run pilot:human-blindtest -- --participant=local-user --live
+env OPENAI_API_KEY= OPENAI_MODEL= RESPONSES_API_KEY= npm run human-trial -- \
+  --input=evals/fixtures/human-trial-smoke.fixture.json \
+  --responses=evals/fixtures/human-trial-smoke.responses.json
 ```
+
+真人试用（确认参与后，省略 `--responses` 进入交互模式）：
+
+```sh
+cp -n .env.example .env   # 配置同一底座模型；A/B/D/C 保持一致
+npm run human-trial -- --input=path/to/your-trial.json
+npm run score:human-trials -- evals/results/human-trial-report-*.json \
+  --out=evals/results/human-trial-score.json
+```
+
+输入 JSON 必须包含 `initial`、至少两个 `transfers` 和一个 `control`；每题必须带 `sourceEvidenceIndexes`、`constructionNote`、`difficultyType`。
 
 真人数据只保存在本机 SQLite/审计 JSON，不提交仓库。高敏访谈使用 local-only，不发送给外部 provider。

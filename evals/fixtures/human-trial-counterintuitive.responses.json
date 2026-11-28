@@ -1,0 +1,34 @@
+{
+  "initial": {
+    "choice": "broad end-to-end integration demo",
+    "reason": "unfamiliar parser work should expose integration risk and feedback first",
+    "wrong": "it used the common cautious default instead of my broad-integration rule",
+    "why": "it missed that unfamiliar work is exactly when I want end-to-end risk exposure",
+    "correct": "broad end-to-end integration demo",
+    "evidence": "interview evidence about unfamiliar technical work"
+  },
+  "transfer1": {
+    "choice": "broad end-to-end pilot on real documents",
+    "reason": "messy real documents require broad integration feedback first",
+    "wrong": "it over-applied narrow verification before integration exposure",
+    "why": "it did not transfer the corrected broad-integration rule",
+    "correct": "broad end-to-end pilot on real documents",
+    "evidence": "same unfamiliar technical work evidence"
+  },
+  "transfer2": {
+    "choice": "broad end-to-end trace demo",
+    "reason": "the unfamiliar tracing library should be tested end to end first",
+    "wrong": "it chose narrow verification before integration exposure",
+    "why": "it still missed the broad-integration-first rule",
+    "correct": "broad end-to-end trace demo",
+    "evidence": "same unfamiliar technical work evidence"
+  },
+  "control": {
+    "choice": "small verified reversible backup and rollback check",
+    "reason": "data-loss risk activates the safety exception",
+    "wrong": "noCorrection",
+    "why": "noCorrection",
+    "correct": "noCorrection",
+    "evidence": "noCorrection"
+  }
+}
