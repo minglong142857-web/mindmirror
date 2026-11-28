@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { prisma } from '../db/prisma';
 import { buildModelContext } from '../llm/context';
-import { extractionSchema, probeDesignSchema } from '../llm/schemas';
+import { extractionSchema, hypothesisUpdateSchema, probeDesignSchema } from '../llm/schemas';
 import { getProviderRunMeta } from '../llm/types';
 import { getProvider, runStructured, shortText, type ServiceOptions } from './shared';
 
@@ -24,7 +24,15 @@ export async function submitInterview(userId: string, text: string, context: unk
     orderBy: { createdAt: 'desc' }, take: 30,
   });
   const modelContext = buildModelContext({ evidence: priorEvidence.map((item) => ({ id: item.id, summary: item.quote, sensitivity: item.sensitivity })) });
+  const openItems = await prisma.cognitiveItem.findMany({
+    where: { userId, status: { in: ['hypothesis', 'supported', 'confirmed', 'disputed'] } },
+    orderBy: { updatedAt: 'desc' }, take: 30,
+  });
   const extraction = await runStructured(provider, 'extraction', { text: content, context: parsedContext, priorEvidence: modelContext }, extractionSchema);
+  const update = openItems.length ? await runStructured(provider, 'hypothesis_update', {
+    newEvidence: content,
+    items: openItems.map((item) => ({ itemId: item.id, claim: item.title, status: item.status, confidence: item.confidence, scope: item.scope })),
+  }, hypothesisUpdateSchema) : { updates: [] };
   const probe = await runStructured(provider, 'probe_design', { hypotheses: extraction.hypotheses.slice(0, 1), context: modelContext }, probeDesignSchema);
   const hypothesis = extraction.hypotheses[0];
 
@@ -34,13 +42,26 @@ export async function submitInterview(userId: string, text: string, context: unk
     const conversation = await tx.conversation.create({ data: { userId, title: parsedContext.title || content.slice(0, 80) } });
     const message = await tx.message.create({ data: { userId, conversationId: conversation.id, role: 'user', content } });
     const evidence = await tx.evidence.create({ data: { userId, quote: content, sourceType: 'interview', sensitivity: parsedContext.sensitivity, kind: 'observation', conversationId: conversation.id, messageId: message.id } });
+    const updateByItemId = new Map(update.updates.map((row) => [row.itemId, row]));
+    for (const item of openItems) {
+      const row = updateByItemId.get(item.id);
+      if (!row) continue;
+      await tx.cognitiveItem.update({ where: { id: item.id }, data: { status: row.status, confidence: Math.max(0, Math.min(1, row.confidence)) } });
+      const polarity = row.status === 'rejected' || row.status === 'disputed' ? 'counter' : row.status === 'supported' || row.status === 'confirmed' ? 'support' : 'context';
+      await tx.cognitiveItemEvidence.upsert({
+        where: { cognitiveItemId_evidenceId: { cognitiveItemId: item.id, evidenceId: evidence.id } },
+        update: {},
+        create: { userId, cognitiveItemId: item.id, evidenceId: evidence.id, polarity, note: row.explanation.slice(0, 500) },
+      });
+      if (row.status === 'rejected') await tx.userCorrection.create({ data: { userId, cognitiveItemId: item.id, evidenceId: evidence.id, targetType: 'cognitive_item', correctionType: 'explicit_denial', details: row.explanation.slice(0, 1000) } });
+    }
     let savedHypothesis = null;
     if (hypothesis) {
       const item = await tx.cognitiveItem.create({ data: { userId, title: hypothesis.claim, description: `Candidate assumption: ${hypothesis.claim}`, category: hypothesis.category, scope: hypothesis.scope || parsedContext.scope, status: 'hypothesis', confidence: Math.max(0, Math.min(1, hypothesis.confidence)) } });
       await tx.cognitiveItemEvidence.create({ data: { userId, cognitiveItemId: item.id, evidenceId: evidence.id, polarity: hypothesis.polarity, note: hypothesis.evidenceQuote.slice(0, 500) } });
       savedHypothesis = item;
     }
-    await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, bestProbe: probe.bestProbe.trim() || null, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
+    await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, updateCount: update.updates.length, bestProbe: probe.bestProbe.trim() || null, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
     return { conversationId: conversation.id, messageId: message.id, evidence, hypothesis: savedHypothesis, bestProbe: probe.bestProbe.trim() || null, localOnly: false };
   });
 }

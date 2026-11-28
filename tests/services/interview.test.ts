@@ -10,6 +10,7 @@ describe('interview persistence workflow', () => {
     label: 'Integration test provider',
     async run<T>(purpose: ModelPurpose, input: unknown): Promise<T> {
       if (purpose === 'extraction') return { hypotheses: [{ claim: 'Prefers a written plan', category: 'decision_style', scope: 'work', confidence: 0.4, evidenceQuote: 'I prefer a written plan.', polarity: 'support' }] } as T;
+      if (purpose === 'hypothesis_update') return { updates: [] } as T;
       if (purpose === 'probe_design') { receivedContext = JSON.stringify(input); return { bestProbe: 'What recent choice illustrates this?', why: 'A concrete example distinguishes context.', targetItemIds: [], expectedSignal: 'Repeatability' } as T; }
       throw new Error('Unexpected provider purpose');
     },
@@ -65,12 +66,29 @@ describe('interview persistence workflow', () => {
       label: 'Context spy',
       async run<T>(_purpose: ModelPurpose, input: unknown) {
         contexts.push(input);
-        if (contexts.length === 1) return { hypotheses: [] } as T;
+        if (_purpose === 'extraction') return { hypotheses: [] } as T;
+        if (_purpose === 'hypothesis_update') return { updates: [] } as T;
         return { bestProbe: 'What example?', why: 'Check a pattern.', targetItemIds: [], expectedSignal: 'Repeatability' } as T;
       },
     };
     await submitInterview(userId, 'A current low sensitivity observation.', {}, { provider: spy });
     expect(JSON.stringify(contexts)).not.toContain('EXPIRED_INTERVIEW_CONTEXT');
+  });
+
+  it('applies hypothesis updates with evidence links and explicit denial corrections', async () => {
+    const item = await prisma.cognitiveItem.create({ data: { userId, title: 'Always avoids direct execution', description: 'Existing hypothesis', category: 'test', status: 'supported', confidence: 0.7 } });
+    const updatingProvider: ModelProvider = {
+      label: 'Updating provider',
+      async run<T>(purpose: ModelPurpose): Promise<T> {
+        if (purpose === 'extraction') return { hypotheses: [] } as T;
+        if (purpose === 'hypothesis_update') return { updates: [{ itemId: item.id, status: 'rejected', confidence: 0.1, explanation: 'The user explicitly denied this scope.' }] } as T;
+        return { bestProbe: 'What boundary applies?', why: 'Clarify scope.', targetItemIds: [item.id], expectedSignal: 'Scope boundary' } as T;
+      },
+    };
+    await submitInterview(userId, 'No, that is not generally true.', {}, { provider: updatingProvider });
+    await expect(prisma.cognitiveItem.findUniqueOrThrow({ where: { id: item.id } })).resolves.toMatchObject({ status: 'rejected', confidence: 0.1 });
+    await expect(prisma.cognitiveItemEvidence.findFirst({ where: { cognitiveItemId: item.id, polarity: 'counter' } })).resolves.toBeTruthy();
+    await expect(prisma.userCorrection.findFirst({ where: { cognitiveItemId: item.id, correctionType: 'explicit_denial' } })).resolves.toBeTruthy();
   });
 
   it('retries invalid model output once and persists no derived cognition after the second failure', async () => {
