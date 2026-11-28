@@ -11,8 +11,20 @@ export const probeDesignSchema = z.object({ bestProbe: z.string(), why: z.string
 export const decisionPredictionSchema = z.object({
   predictedChoice: z.string(), predictedReason: z.string(), confidence: z.number().min(0).max(1), usedItemIds: z.array(z.string()), uncertaintyNote: z.string(),
 });
+export const complianceInterestSchema = z.object({
+  claim: z.boolean().catch(false), scenarioEvidence: z.string().catch(''), inferenceChain: z.string().catch(''), confidence: z.enum(['explicit', 'strong_inference', 'weak_inference']).catch('weak_inference'),
+});
 export const decisionRuleFirstSchema = decisionPredictionSchema.extend({
-  applicableRule: z.string().catch(''), triggerConditions: z.string().catch(''), ruleItemId: z.string().catch(''), affectedPartyPresent: z.boolean().catch(false), affectedPartyComplianceInterest: z.boolean().catch(false), affectedPartyEvidence: z.string().catch(''), affectedPartyComplianceEvidence: z.string().catch(''),
+  applicableRule: z.string().catch(''), triggerConditions: z.string().catch(''), ruleItemId: z.string().catch(''), affectedPartyPresent: z.boolean().catch(false), affectedPartyEvidence: z.string().catch(''),
+  complianceInterest: complianceInterestSchema.catch({ claim: false, scenarioEvidence: '', inferenceChain: '', confidence: 'weak_inference' }),
+});
+export const triggerFieldVerificationSchema = z.object({
+  verdict: z.enum(['supported', 'contradicted', 'insufficient_evidence']).catch('insufficient_evidence'), evidence: z.string().catch(''), rationale: z.string().catch(''),
+});
+export const triggerVerificationSchema = z.object({
+  affectedParty: triggerFieldVerificationSchema,
+  complianceInterest: triggerFieldVerificationSchema,
+  pollutionDetected: z.boolean().catch(false),
 });
 export const shadowGenerationSchema = z.object({ draft: z.string(), styleNotes: z.array(z.string()), uncertainties: z.array(z.string()) });
 export const evaluationSchema = z.object({
@@ -26,6 +38,7 @@ export const purposeSchemas = {
   probe_design: probeDesignSchema,
   decision_prediction: decisionPredictionSchema,
   decision_prediction_rule_first: decisionRuleFirstSchema,
+  trigger_verification: triggerVerificationSchema,
   shadow_generation: shadowGenerationSchema,
   evaluation: evaluationSchema,
 } as const;

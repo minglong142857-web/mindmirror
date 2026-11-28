@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { stakeholderExceptionBlocked } from '../core/trigger-boundary';
+import { fuseTriggerVerification, scenarioEvidenceVerbatim, stakeholderExceptionBlocked, type TriggerVerification } from '../core/trigger-boundary';
 
 const rule='Compliance-minded institutional stakeholders require verified evidence first';
 describe('trigger boundary checklist',()=>{
@@ -8,4 +8,25 @@ describe('trigger boundary checklist',()=>{
  it('blocks pure technical scenario',()=>expect(stakeholderExceptionBlocked(rule,'parser benchmark',{affectedPartyPresent:false,affectedPartyComplianceInterest:false})).toBe(true));
  it('allows enterprise procurement buyer',()=>expect(stakeholderExceptionBlocked(rule,'enterprise procurement buyer',{affectedPartyPresent:true,affectedPartyComplianceInterest:true})).toBe(false));
  it('blocks ambiguous affected party without compliance interest',()=>expect(stakeholderExceptionBlocked(rule,'curious beta users',{affectedPartyPresent:true,affectedPartyComplianceInterest:false})).toBe(true));
+});
+
+describe('scenario evidence verbatim validation',()=>{
+ const prompt='A new tracing library must be shown to hackathon builders who want to explore ideas quickly.';
+ it('accepts a verbatim single quote',()=>expect(scenarioEvidenceVerbatim('hackathon builders',prompt)).toBe(true));
+ it('accepts multiple pipe-separated verbatim quotes',()=>expect(scenarioEvidenceVerbatim('hackathon builders | explore ideas quickly',prompt)).toBe(true));
+ it('rejects rule text copied as evidence',()=>expect(scenarioEvidenceVerbatim('compliance-minded institutional stakeholders require verified evidence first',prompt)).toBe(false));
+ it('rejects empty evidence',()=>expect(scenarioEvidenceVerbatim('',prompt)).toBe(false));
+ it('rejects when any pipe segment is not verbatim',()=>expect(scenarioEvidenceVerbatim('hackathon builders | compliance team',prompt)).toBe(false));
+});
+
+function verification(party:TriggerVerification['affectedParty']['verdict'],compliance:TriggerVerification['complianceInterest']['verdict'],pollutionDetected=false):TriggerVerification{
+ return{affectedParty:{verdict:party,evidence:'',rationale:''},complianceInterest:{verdict:compliance,evidence:'',rationale:''},pollutionDetected};
+}
+describe('trigger verification fusion',()=>{
+ it('allows exception when both fields supported',()=>expect(fuseTriggerVerification(verification('supported','supported'))).toBe('exception-allowed'));
+ it('blocks exception when compliance contradicted',()=>expect(fuseTriggerVerification(verification('supported','contradicted'))).toBe('exception-blocked'));
+ it('blocks exception when affected party contradicted',()=>expect(fuseTriggerVerification(verification('contradicted','supported'))).toBe('exception-blocked'));
+ it('blocks exception when pollution detected even if supported',()=>expect(fuseTriggerVerification(verification('supported','supported',true))).toBe('exception-blocked'));
+ it('returns insufficient-evidence when one field insufficient',()=>expect(fuseTriggerVerification(verification('supported','insufficient_evidence'))).toBe('insufficient-evidence'));
+ it('returns insufficient-evidence when both insufficient',()=>expect(fuseTriggerVerification(verification('insufficient_evidence','insufficient_evidence'))).toBe('insufficient-evidence'));
 });
