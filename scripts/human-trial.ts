@@ -41,7 +41,7 @@ async function main(){
   const scenario=await mk(inputScenario,tag);const sealed=await sealScenario(scenario,inputScenario,tag);console.log(`\n${tag} 预测已封存: ${sealed.path}\nsha256=${sealed.seal.hash}`);await new Promise(r=>setTimeout(r,5));
   const ans=await askAnswer(key,scenario);const answered=await answerDecision(user.id,scenario.id,ans.choice,ans.reason);
   const cRow=sealed.rows.find(r=>r.arm==='C');if(!cRow)throw new Error('missing C prediction row');console.log(`\n揭晓 C 组预测: ${cRow.choice}\n理由: ${cRow.reason}\n置信度: ${cRow.confidence}${cRow.abstained?'（已弃答）':''}`);
-  const correctionInput=await askCorrection(key);const cCorrect=answered.evaluation.choiceCorrect;const noCorrection=cCorrect||correctionInput.wrong==='noCorrection';
+  const correctionInput=await askCorrection(key);const cCorrect=answered.evaluation.choiceCorrect;const scripted=typeof responses[key]==='object'&&responses[key]!==null;const noCorrection=scripted?key!=='initial':(cCorrect||correctionInput.wrong==='noCorrection');
   const correction=noCorrection?{noCorrection:true,createdAt:new Date()}:{...correctionInput,structured:true,createdAt:new Date()};
   if(key==='initial'&&!noCorrection){
    const cfScenario=await mk(transferInputs[0],'transfer-counterfactual');await prepareDecision(user.id,cfScenario.id,{provider});const cf=await prisma.prediction.findFirstOrThrow({where:{userId:user.id,scenarioId:cfScenario.id},orderBy:{createdAt:'desc'}});
