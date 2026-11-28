@@ -72,6 +72,19 @@ describe('decision persistence workflow', () => {
     expect(sentInput).not.toContain('EVIDENCE_FOR_EXPIRED_ITEM');
   });
 
+  it('omits generic evidence ids from decision model input by default but can reproduce legacy input', async () => {
+    const evidence = await prisma.evidence.create({ data: { userId, quote: 'I prefer reversible evidence.', sourceType: 'test', sensitivity: 'low' } });
+    const item = await prisma.cognitiveItem.create({ data: { userId, title: 'Prefers reversible tests', description: 'Citation input test', category: 'test', status: 'supported', confidence: 0.7 } });
+    await prisma.cognitiveItemEvidence.create({ data: { userId, cognitiveItemId: item.id, evidenceId: evidence.id, polarity: 'support' } });
+    const inputs: string[] = [];
+    const spyProvider: ModelProvider = { label: 'Citation context spy', async run<T>(_purpose: ModelPurpose, input: unknown) { inputs.push(JSON.stringify(input)); return { predictedChoice: 'a', predictedReason: 'test', confidence: 0.2, usedItemIds: [], uncertaintyNote: '' } as T; } };
+    await prepareDecision(userId, scenarioId, { provider: spyProvider });
+    expect(inputs.at(-1)).toContain(item.id);
+    expect(inputs.at(-1)).not.toContain(evidence.id);
+    await prepareDecision(userId, scenarioId, { provider: spyProvider, decisionContextInputMode: 'legacy-evidence-id' });
+    expect(inputs.at(-1)).toContain(evidence.id);
+  });
+
   it('uses a valid mock-only choice and completes an answer evaluation', async () => {
     const scenario = await prisma.decisionScenario.create({ data: { userId, title: 'Mock choice', prompt: 'Pick one.', options: ['first', 'second'], contextTags: [] } });
     await prepareDecision(userId, scenario.id, { provider: new MockProvider() });

@@ -18,4 +18,14 @@ describe('model context privacy', () => {
     expect(context).not.toContain('Private medical detail');
     expect(context).not.toContain('FULL RAW PERSONAL CONVERSATION');
   });
+
+  it('can omit generic evidence ids while retaining cognitive item ids', () => {
+    const context = buildModelContext({
+      omitEvidenceIds: true,
+      evidence: [{ id: 'evidence-secret-id', itemId: 'item-public-id', polarity: 'support', summary: 'Uses reversible tests', sensitivity: 'low' }],
+    });
+    expect(context).toContain('item-public-id');
+    expect(context).toContain('Uses reversible tests');
+    expect(context).not.toContain('evidence-secret-id');
+  });
 });

@@ -10,7 +10,7 @@ import { decisionPredictionSchema } from '../llm/schemas';
 import { getProviderTelemetry } from '../llm/types';
 import { getProvider, runStructured, reasonText, type ServiceOptions, shortText } from './shared';
 
-export async function prepareDecision(userId: string, scenarioId: string, options: ServiceOptions = {}) {
+export async function prepareDecision(userId: string, scenarioId: string, options: ServiceOptions & { decisionContextInputMode?: 'legacy-evidence-id' | 'item-only' } = {}) {
   const id = shortText.parse(scenarioId);
   const scenario = await prisma.decisionScenario.findFirst({ where: { id, userId, status: { not: 'archived' } } });
   if (!scenario) throw new Error('Scenario not found.');
@@ -21,7 +21,8 @@ export async function prepareDecision(userId: string, scenarioId: string, option
     .filter((link) => link.evidence.expiresAt === null || link.evidence.expiresAt > now)
     .map((link) => ({ id: link.evidence.id, itemId: item.id, summary: `${item.title}: ${link.evidence.quote}`, sensitivity: link.evidence.sensitivity, polarity: link.polarity, itemConfidence: item.confidence, updatedAt: link.evidence.createdAt })));
   const contextBudget = selectContextEvidence(contextEvidence, { maxEntries: Number(process.env.MINDMIRROR_CONTEXT_MAX_ENTRIES ?? 20), maxChars: Number(process.env.MINDMIRROR_CONTEXT_MAX_CHARS ?? 6000), now });
-  const context = buildModelContext({ evidence: contextBudget.selected });
+  const decisionContextInputMode = options.decisionContextInputMode ?? 'item-only';
+  const context = buildModelContext({ evidence: contextBudget.selected, omitEvidenceIds: decisionContextInputMode === 'item-only' });
   const provider = getProvider(options.provider);
   const predictionSchema = decisionPredictionSchema.extend({
     predictedChoice: z.string().refine((choice) => scenarioOptions.includes(choice)),
@@ -46,7 +47,7 @@ export async function prepareDecision(userId: string, scenarioId: string, option
   const providerRunJson = providerRun ? JSON.parse(JSON.stringify(providerRun)) : undefined;
   const prediction = await prisma.$transaction(async (tx) => {
     const created = await tx.prediction.create({ data: { userId, scenarioId: id, choice: result.predictedChoice, reason: result.predictedReason, confidence: finalConfidence, usedItemIds, abstained: abstention.abstain, abstainReason: abstention.reasons.join(',') || null, provenance: scenario.provenance } });
-    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: usedItemIds.length, invalidUsedItemCount, invalidUsedItemIds, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, rawConfidence: result.confidence, confidenceAfterEvidenceCap, finalConfidence, evidenceBasisCount: usedEvidenceIds.size, calibration, abstention, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
+    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: usedItemIds.length, invalidUsedItemCount, invalidUsedItemIds, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, rawConfidence: result.confidence, confidenceAfterEvidenceCap, finalConfidence, evidenceBasisCount: usedEvidenceIds.size, decisionContextInputMode, calibration, abstention, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
     return created;
   });
   void prediction;

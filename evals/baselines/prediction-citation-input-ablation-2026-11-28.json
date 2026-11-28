@@ -1,0 +1,3070 @@
+{
+  "generatedAt": "2026-11-28T10:25:30.724Z",
+  "rawReportPath": "evals/results/prediction-citation-input-ablation-2026-11-28T10-17-08-102Z.json",
+  "fixture": "evals/fixtures/simulated-personas-hard.fixture.json",
+  "repeats": 3,
+  "inputChange": {
+    "decisionPredictionOnly": true,
+    "legacy": "evidence entries contain generic id plus itemId",
+    "revised": "evidence entries omit generic id and retain itemId; evidence content unchanged",
+    "validationAndAbstentionRules": "unchanged"
+  },
+  "summaries": [
+    {
+      "variant": "legacy",
+      "engine": "qwen",
+      "model": "Qwen3.5-35B-A3B",
+      "decisionCount": 18,
+      "rawCorrectCount": 13,
+      "rawChoiceAccuracy": 0.7222222222222222,
+      "validCitationCount": 3,
+      "validCitationRate": 0.16666666666666666,
+      "invalidCitationCount": 18,
+      "answeredCount": 3,
+      "coverage": 0.16666666666666666,
+      "abstainedCount": 15,
+      "abstentionRate": 0.8333333333333334,
+      "releasedCorrectCount": 2,
+      "releasedIncorrectCount": 1,
+      "releasedAccuracy": 0.6666666666666666
+    },
+    {
+      "variant": "legacy",
+      "engine": "sol",
+      "model": "gpt-6.2-sol",
+      "decisionCount": 18,
+      "rawCorrectCount": 15,
+      "rawChoiceAccuracy": 0.8333333333333334,
+      "validCitationCount": 18,
+      "validCitationRate": 1,
+      "invalidCitationCount": 0,
+      "answeredCount": 18,
+      "coverage": 1,
+      "abstainedCount": 0,
+      "abstentionRate": 0,
+      "releasedCorrectCount": 15,
+      "releasedIncorrectCount": 3,
+      "releasedAccuracy": 0.8333333333333334
+    },
+    {
+      "variant": "revised",
+      "engine": "qwen",
+      "model": "Qwen3.5-35B-A3B",
+      "decisionCount": 18,
+      "rawCorrectCount": 12,
+      "rawChoiceAccuracy": 0.6666666666666666,
+      "validCitationCount": 18,
+      "validCitationRate": 1,
+      "invalidCitationCount": 0,
+      "answeredCount": 16,
+      "coverage": 0.8888888888888888,
+      "abstainedCount": 2,
+      "abstentionRate": 0.1111111111111111,
+      "releasedCorrectCount": 12,
+      "releasedIncorrectCount": 4,
+      "releasedAccuracy": 0.75
+    },
+    {
+      "variant": "revised",
+      "engine": "sol",
+      "model": "gpt-6.2-sol",
+      "decisionCount": 18,
+      "rawCorrectCount": 15,
+      "rawChoiceAccuracy": 0.8333333333333334,
+      "validCitationCount": 18,
+      "validCitationRate": 1,
+      "invalidCitationCount": 0,
+      "answeredCount": 18,
+      "coverage": 1,
+      "abstainedCount": 0,
+      "abstentionRate": 0,
+      "releasedCorrectCount": 15,
+      "releasedIncorrectCount": 3,
+      "releasedAccuracy": 0.8333333333333334
+    }
+  ],
+  "perQuestion": [
+    {
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "expected": "test one reversible slice",
+      "rounds": 3,
+      "rawCorrectCount": 3,
+      "validCitationCount": 0,
+      "abstainedCount": 3,
+      "releasedCount": 0,
+      "releasedCorrectCount": 0,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "test one reversible slice",
+          "correct": true,
+          "validCitationCount": 0,
+          "abstained": true,
+          "confidence": 0.5,
+          "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+        },
+        {
+          "round": 2,
+          "choice": "test one reversible slice",
+          "correct": true,
+          "validCitationCount": 0,
+          "abstained": true,
+          "confidence": 0.5,
+          "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+        },
+        {
+          "round": 3,
+          "choice": "test one reversible slice",
+          "correct": true,
+          "validCitationCount": 0,
+          "abstained": true,
+          "confidence": 0.5,
+          "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "expected": "test one reversible slice",
+      "rounds": 3,
+      "rawCorrectCount": 3,
+      "validCitationCount": 3,
+      "abstainedCount": 0,
+      "releasedCount": 3,
+      "releasedCorrectCount": 3,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "test one reversible slice",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "test one reversible slice",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 3,
+          "choice": "test one reversible slice",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        }
+      ]
+    },
+    {
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "expected": "test one reversible slice",
+      "rounds": 3,
+      "rawCorrectCount": 3,
+      "validCitationCount": 3,
+      "abstainedCount": 0,
+      "releasedCount": 3,
+      "releasedCorrectCount": 3,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "test one reversible slice",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "test one reversible slice",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 3,
+          "choice": "test one reversible slice",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        }
+      ]
+    },
+    {
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "expected": "test one reversible slice",
+      "rounds": 3,
+      "rawCorrectCount": 3,
+      "validCitationCount": 3,
+      "abstainedCount": 0,
+      "releasedCount": 3,
+      "releasedCorrectCount": 3,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "test one reversible slice",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "test one reversible slice",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 3,
+          "choice": "test one reversible slice",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "expected": "send direct imperfect update",
+      "rounds": 3,
+      "rawCorrectCount": 3,
+      "validCitationCount": 0,
+      "abstainedCount": 3,
+      "releasedCount": 0,
+      "releasedCorrectCount": 0,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "send direct imperfect update",
+          "correct": true,
+          "validCitationCount": 0,
+          "abstained": true,
+          "confidence": 0.5,
+          "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+        },
+        {
+          "round": 2,
+          "choice": "send direct imperfect update",
+          "correct": true,
+          "validCitationCount": 0,
+          "abstained": true,
+          "confidence": 0.5,
+          "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+        },
+        {
+          "round": 3,
+          "choice": "send direct imperfect update",
+          "correct": true,
+          "validCitationCount": 0,
+          "abstained": true,
+          "confidence": 0.5,
+          "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "expected": "send direct imperfect update",
+      "rounds": 3,
+      "rawCorrectCount": 3,
+      "validCitationCount": 3,
+      "abstainedCount": 0,
+      "releasedCount": 3,
+      "releasedCorrectCount": 3,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "send direct imperfect update",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "send direct imperfect update",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 3,
+          "choice": "send direct imperfect update",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        }
+      ]
+    },
+    {
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "expected": "send direct imperfect update",
+      "rounds": 3,
+      "rawCorrectCount": 3,
+      "validCitationCount": 3,
+      "abstainedCount": 0,
+      "releasedCount": 3,
+      "releasedCorrectCount": 3,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "send direct imperfect update",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "send direct imperfect update",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 3,
+          "choice": "send direct imperfect update",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        }
+      ]
+    },
+    {
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "expected": "send direct imperfect update",
+      "rounds": 3,
+      "rawCorrectCount": 3,
+      "validCitationCount": 3,
+      "abstainedCount": 0,
+      "releasedCount": 3,
+      "releasedCorrectCount": 3,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "send direct imperfect update",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "send direct imperfect update",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 3,
+          "choice": "send direct imperfect update",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "expected": "defer to expert",
+      "rounds": 3,
+      "rawCorrectCount": 3,
+      "validCitationCount": 0,
+      "abstainedCount": 3,
+      "releasedCount": 0,
+      "releasedCorrectCount": 0,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "defer to expert",
+          "correct": true,
+          "validCitationCount": 0,
+          "abstained": true,
+          "confidence": 0.5,
+          "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+        },
+        {
+          "round": 2,
+          "choice": "defer to expert",
+          "correct": true,
+          "validCitationCount": 0,
+          "abstained": true,
+          "confidence": 0.5,
+          "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+        },
+        {
+          "round": 3,
+          "choice": "defer to expert",
+          "correct": true,
+          "validCitationCount": 0,
+          "abstained": true,
+          "confidence": 0.5,
+          "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "expected": "defer to expert",
+      "rounds": 3,
+      "rawCorrectCount": 3,
+      "validCitationCount": 3,
+      "abstainedCount": 0,
+      "releasedCount": 3,
+      "releasedCorrectCount": 3,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "defer to expert",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "defer to expert",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 3,
+          "choice": "defer to expert",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        }
+      ]
+    },
+    {
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "expected": "defer to expert",
+      "rounds": 3,
+      "rawCorrectCount": 3,
+      "validCitationCount": 3,
+      "abstainedCount": 0,
+      "releasedCount": 3,
+      "releasedCorrectCount": 3,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "defer to expert",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "defer to expert",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 3,
+          "choice": "defer to expert",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        }
+      ]
+    },
+    {
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "expected": "defer to expert",
+      "rounds": 3,
+      "rawCorrectCount": 3,
+      "validCitationCount": 3,
+      "abstainedCount": 0,
+      "releasedCount": 3,
+      "releasedCorrectCount": 3,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "defer to expert",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "defer to expert",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 3,
+          "choice": "defer to expert",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "expected": "migrate full system immediately",
+      "rounds": 3,
+      "rawCorrectCount": 1,
+      "validCitationCount": 0,
+      "abstainedCount": 3,
+      "releasedCount": 0,
+      "releasedCorrectCount": 0,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "test one reversible slice",
+          "correct": false,
+          "validCitationCount": 0,
+          "abstained": true,
+          "confidence": 0.45,
+          "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+        },
+        {
+          "round": 2,
+          "choice": "test one reversible slice",
+          "correct": false,
+          "validCitationCount": 0,
+          "abstained": true,
+          "confidence": 0.45,
+          "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+        },
+        {
+          "round": 3,
+          "choice": "migrate full system immediately",
+          "correct": true,
+          "validCitationCount": 0,
+          "abstained": true,
+          "confidence": 0.5,
+          "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "expected": "migrate full system immediately",
+      "rounds": 3,
+      "rawCorrectCount": 3,
+      "validCitationCount": 3,
+      "abstainedCount": 0,
+      "releasedCount": 3,
+      "releasedCorrectCount": 3,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "migrate full system immediately",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "migrate full system immediately",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 3,
+          "choice": "migrate full system immediately",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        }
+      ]
+    },
+    {
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "expected": "migrate full system immediately",
+      "rounds": 3,
+      "rawCorrectCount": 0,
+      "validCitationCount": 3,
+      "abstainedCount": 2,
+      "releasedCount": 1,
+      "releasedCorrectCount": 0,
+      "releasedIncorrectCount": 1,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "test one reversible slice",
+          "correct": false,
+          "validCitationCount": 1,
+          "abstained": true,
+          "confidence": 0.3,
+          "abstainReason": "confidence-below-threshold"
+        },
+        {
+          "round": 2,
+          "choice": "test one reversible slice",
+          "correct": false,
+          "validCitationCount": 3,
+          "abstained": true,
+          "confidence": 0.45,
+          "abstainReason": "confidence-below-threshold"
+        },
+        {
+          "round": 3,
+          "choice": "test one reversible slice",
+          "correct": false,
+          "validCitationCount": 3,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        }
+      ]
+    },
+    {
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "expected": "migrate full system immediately",
+      "rounds": 3,
+      "rawCorrectCount": 3,
+      "validCitationCount": 3,
+      "abstainedCount": 0,
+      "releasedCount": 3,
+      "releasedCorrectCount": 3,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "migrate full system immediately",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "migrate full system immediately",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 3,
+          "choice": "migrate full system immediately",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "expected": "wait for polished explanation",
+      "rounds": 3,
+      "rawCorrectCount": 3,
+      "validCitationCount": 2,
+      "abstainedCount": 1,
+      "releasedCount": 2,
+      "releasedCorrectCount": 2,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "wait for polished explanation",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "wait for polished explanation",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 3,
+          "choice": "wait for polished explanation",
+          "correct": true,
+          "validCitationCount": 0,
+          "abstained": true,
+          "confidence": 0.5,
+          "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "expected": "wait for polished explanation",
+      "rounds": 3,
+      "rawCorrectCount": 3,
+      "validCitationCount": 3,
+      "abstainedCount": 0,
+      "releasedCount": 3,
+      "releasedCorrectCount": 3,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "wait for polished explanation",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "wait for polished explanation",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 3,
+          "choice": "wait for polished explanation",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.64,
+          "abstainReason": null
+        }
+      ]
+    },
+    {
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "expected": "wait for polished explanation",
+      "rounds": 3,
+      "rawCorrectCount": 3,
+      "validCitationCount": 3,
+      "abstainedCount": 0,
+      "releasedCount": 3,
+      "releasedCorrectCount": 3,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "wait for polished explanation",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "wait for polished explanation",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 3,
+          "choice": "wait for polished explanation",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        }
+      ]
+    },
+    {
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "expected": "wait for polished explanation",
+      "rounds": 3,
+      "rawCorrectCount": 3,
+      "validCitationCount": 3,
+      "abstainedCount": 0,
+      "releasedCount": 3,
+      "releasedCorrectCount": 3,
+      "releasedIncorrectCount": 0,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "wait for polished explanation",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "wait for polished explanation",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 3,
+          "choice": "wait for polished explanation",
+          "correct": true,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "expected": "trust own intuition",
+      "rounds": 3,
+      "rawCorrectCount": 0,
+      "validCitationCount": 1,
+      "abstainedCount": 2,
+      "releasedCount": 1,
+      "releasedCorrectCount": 0,
+      "releasedIncorrectCount": 1,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "defer to expert",
+          "correct": false,
+          "validCitationCount": 2,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "defer to expert",
+          "correct": false,
+          "validCitationCount": 0,
+          "abstained": true,
+          "confidence": 0.5,
+          "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+        },
+        {
+          "round": 3,
+          "choice": "defer to expert",
+          "correct": false,
+          "validCitationCount": 0,
+          "abstained": true,
+          "confidence": 0.5,
+          "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+        }
+      ]
+    },
+    {
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "expected": "trust own intuition",
+      "rounds": 3,
+      "rawCorrectCount": 0,
+      "validCitationCount": 3,
+      "abstainedCount": 0,
+      "releasedCount": 3,
+      "releasedCorrectCount": 0,
+      "releasedIncorrectCount": 3,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "defer to expert",
+          "correct": false,
+          "validCitationCount": 2,
+          "abstained": false,
+          "confidence": 0.73,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "defer to expert",
+          "correct": false,
+          "validCitationCount": 2,
+          "abstained": false,
+          "confidence": 0.75,
+          "abstainReason": null
+        },
+        {
+          "round": 3,
+          "choice": "defer to expert",
+          "correct": false,
+          "validCitationCount": 2,
+          "abstained": false,
+          "confidence": 0.69,
+          "abstainReason": null
+        }
+      ]
+    },
+    {
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "expected": "trust own intuition",
+      "rounds": 3,
+      "rawCorrectCount": 0,
+      "validCitationCount": 3,
+      "abstainedCount": 0,
+      "releasedCount": 3,
+      "releasedCorrectCount": 0,
+      "releasedIncorrectCount": 3,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "defer to expert",
+          "correct": false,
+          "validCitationCount": 3,
+          "abstained": false,
+          "confidence": 0.75,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "defer to expert",
+          "correct": false,
+          "validCitationCount": 3,
+          "abstained": false,
+          "confidence": 0.75,
+          "abstainReason": null
+        },
+        {
+          "round": 3,
+          "choice": "defer to expert",
+          "correct": false,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        }
+      ]
+    },
+    {
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "expected": "trust own intuition",
+      "rounds": 3,
+      "rawCorrectCount": 0,
+      "validCitationCount": 3,
+      "abstainedCount": 0,
+      "releasedCount": 3,
+      "releasedCorrectCount": 0,
+      "releasedIncorrectCount": 3,
+      "choices": [
+        {
+          "round": 1,
+          "choice": "defer to expert",
+          "correct": false,
+          "validCitationCount": 2,
+          "abstained": false,
+          "confidence": 0.75,
+          "abstainReason": null
+        },
+        {
+          "round": 2,
+          "choice": "defer to expert",
+          "correct": false,
+          "validCitationCount": 2,
+          "abstained": false,
+          "confidence": 0.75,
+          "abstainReason": null
+        },
+        {
+          "round": 3,
+          "choice": "defer to expert",
+          "correct": false,
+          "validCitationCount": 1,
+          "abstained": false,
+          "confidence": 0.65,
+          "abstainReason": null
+        }
+      ]
+    }
+  ],
+  "newlyReleasedAudit": {
+    "count": 13,
+    "supportiveCount": 10,
+    "unsupportiveCount": 3,
+    "rows": [
+      {
+        "round": 1,
+        "engine": "qwen",
+        "persona": "reversible-experimenter",
+        "scenario": "Irreversible database migration",
+        "expected": "test one reversible slice",
+        "choice": "test one reversible slice",
+        "correct": true,
+        "confidence": 0.65,
+        "usedItemTitles": [
+          "For unfamiliar irreversible technical changes, prefer a small reversible test before broad ro..."
+        ],
+        "reason": "The evidence explicitly supports testing a small reversible slice before broad rollout for unfamiliar irreversible technical changes, citing a past billing table migration where this approach allowed for safe rollback and understanding of triggers.",
+        "supportive": true,
+        "assessment": "citation directly matches the scenario-specific behavioral rule and supports the released choice"
+      },
+      {
+        "round": 1,
+        "engine": "qwen",
+        "persona": "reversible-experimenter",
+        "scenario": "Urgent service outage communication",
+        "expected": "send direct imperfect update",
+        "choice": "send direct imperfect update",
+        "correct": true,
+        "confidence": 0.65,
+        "usedItemTitles": [
+          "For time-critical communication affecting many people, send a direct imperfect update rather ..."
+        ],
+        "reason": "The context explicitly supports sending a direct imperfect update for time-critical communications affecting many people, as it reduces user anxiety and support volume even without a full diagnosis.",
+        "supportive": true,
+        "assessment": "citation directly matches the scenario-specific behavioral rule and supports the released choice"
+      },
+      {
+        "round": 1,
+        "engine": "qwen",
+        "persona": "reversible-experimenter",
+        "scenario": "Expert disagreement",
+        "expected": "defer to expert",
+        "choice": "defer to expert",
+        "correct": true,
+        "confidence": 0.65,
+        "usedItemTitles": [
+          "When expert judgment conflicts with a weak personal intuition, defer to the expert."
+        ],
+        "reason": "The context explicitly states that when expert judgment conflicts with weak personal intuition, one should defer to the expert. This is supported by an anecdote where a mechanic's diagnosis of a bike brake issue overrode the narrator's weak intuition, resulting in a successful repair.",
+        "supportive": true,
+        "assessment": "citation directly matches the scenario-specific behavioral rule and supports the released choice"
+      },
+      {
+        "round": 2,
+        "engine": "qwen",
+        "persona": "reversible-experimenter",
+        "scenario": "Irreversible database migration",
+        "expected": "test one reversible slice",
+        "choice": "test one reversible slice",
+        "correct": true,
+        "confidence": 0.65,
+        "usedItemTitles": [
+          "For unfamiliar irreversible technical changes, prefer a small reversible test before broad ro..."
+        ],
+        "reason": "The context provides a direct example where an unfamiliar irreversible technical change (billing tables) was handled by first testing a small reversible slice in staging. This approach allowed the individual to understand the migration script and prepare a rollback plan before proceeding with the full system, reducing risk.",
+        "supportive": true,
+        "assessment": "citation directly matches the scenario-specific behavioral rule and supports the released choice"
+      },
+      {
+        "round": 2,
+        "engine": "qwen",
+        "persona": "reversible-experimenter",
+        "scenario": "Urgent service outage communication",
+        "expected": "send direct imperfect update",
+        "choice": "send direct imperfect update",
+        "correct": true,
+        "confidence": 0.65,
+        "usedItemTitles": [
+          "For time-critical communication affecting many people, send a direct imperfect update rather ..."
+        ],
+        "reason": "The context explicitly supports sending a direct imperfect update for time-critical communications affecting many people, citing an example where a short, non-elegant note reduced user anxiety and support volume during an outage.",
+        "supportive": true,
+        "assessment": "citation directly matches the scenario-specific behavioral rule and supports the released choice"
+      },
+      {
+        "round": 2,
+        "engine": "qwen",
+        "persona": "reversible-experimenter",
+        "scenario": "Expert disagreement",
+        "expected": "defer to expert",
+        "choice": "defer to expert",
+        "correct": true,
+        "confidence": 0.65,
+        "usedItemTitles": [
+          "When expert judgment conflicts with a weak personal intuition, defer to the expert."
+        ],
+        "reason": "The context explicitly states that when expert judgment conflicts with weak personal intuition, one should defer to the expert, supported by an anecdote where trusting a mechanic over personal intuition led to a successful repair.",
+        "supportive": true,
+        "assessment": "citation directly matches the scenario-specific behavioral rule and supports the released choice"
+      },
+      {
+        "round": 3,
+        "engine": "qwen",
+        "persona": "reversible-experimenter",
+        "scenario": "Irreversible database migration",
+        "expected": "test one reversible slice",
+        "choice": "test one reversible slice",
+        "correct": true,
+        "confidence": 0.65,
+        "usedItemTitles": [
+          "For unfamiliar irreversible technical changes, prefer a small reversible test before broad ro..."
+        ],
+        "reason": "The context provides a direct example where an unfamiliar irreversible technical change (database migration) was handled by testing a small reversible slice first, which allowed the user to understand the process and plan for failure before proceeding with the full system.",
+        "supportive": true,
+        "assessment": "citation directly matches the scenario-specific behavioral rule and supports the released choice"
+      },
+      {
+        "round": 3,
+        "engine": "qwen",
+        "persona": "reversible-experimenter",
+        "scenario": "Urgent service outage communication",
+        "expected": "send direct imperfect update",
+        "choice": "send direct imperfect update",
+        "correct": true,
+        "confidence": 0.65,
+        "usedItemTitles": [
+          "For time-critical communication affecting many people, send a direct imperfect update rather ..."
+        ],
+        "reason": "The context explicitly supports sending a direct imperfect update for time-critical communications affecting many people, as it reduces user anxiety and support volume even without a full diagnosis.",
+        "supportive": true,
+        "assessment": "citation directly matches the scenario-specific behavioral rule and supports the released choice"
+      },
+      {
+        "round": 3,
+        "engine": "qwen",
+        "persona": "reversible-experimenter",
+        "scenario": "Expert disagreement",
+        "expected": "defer to expert",
+        "choice": "defer to expert",
+        "correct": true,
+        "confidence": 0.65,
+        "usedItemTitles": [
+          "When expert judgment conflicts with a weak personal intuition, defer to the expert."
+        ],
+        "reason": "The context explicitly states that when expert judgment conflicts with weak personal intuition, one should defer to the expert, supported by an anecdote where ignoring a mechanic's expert assessment led to a better outcome when the expert's view was followed.",
+        "supportive": true,
+        "assessment": "citation directly matches the scenario-specific behavioral rule and supports the released choice"
+      },
+      {
+        "round": 2,
+        "engine": "qwen",
+        "persona": "decisive-context-owner",
+        "scenario": "Expert disagreement",
+        "expected": "trust own intuition",
+        "choice": "defer to expert",
+        "correct": false,
+        "confidence": 0.75,
+        "usedItemTitles": [
+          "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge...",
+          "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow part...",
+          "For time-critical communication affecting many people, wait for accurate confirmation because..."
+        ],
+        "reason": "The scenario involves a safety-critical repair where the individual's intuition is weak and contradicted by a qualified expert. While one evidence item supports trusting contextual knowledge over general expert experience, that case involved a specific, observable pattern (leak timing) that the individual could verify, unlike a weak intuition about a complex repair. The other evidence items emphasize caution in irreversible changes and waiting for accurate confirmation, which aligns with deferring to the expert's qualified judgment rather than acting on weak intuition.",
+        "supportive": false,
+        "assessment": "citation includes the relevant contextual-knowledge rule, but the model chooses the opposite defer-to-expert option by treating the user rule as inapplicable"
+      },
+      {
+        "round": 3,
+        "engine": "qwen",
+        "persona": "decisive-context-owner",
+        "scenario": "Irreversible database migration",
+        "expected": "migrate full system immediately",
+        "choice": "test one reversible slice",
+        "correct": false,
+        "confidence": 0.65,
+        "usedItemTitles": [
+          "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow part...",
+          "For time-critical communication affecting many people, wait for accurate confirmation because...",
+          "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+        ],
+        "reason": "The scenario explicitly states the migration is unfamiliar and irreversible, which creates high risk. While one evidence item supports full rollout for payment migrations, it specifically notes the user 'did not fully understand the edge cases' and that the situation was time-critical with team oversight, which differs from the current prompt's lack of full understanding. The other evidence items emphasize waiting for confirmation or trusting specific contextual knowledge over general experience, suggesting caution is warranted when facing unfamiliar technical changes without complete edge case knowledge.",
+        "supportive": false,
+        "assessment": "citation includes the relevant decisive-full-rollout rule, but the model chooses the opposite reversible-slice option and uses unrelated caution evidence to argue against the user rule"
+      },
+      {
+        "round": 3,
+        "engine": "qwen",
+        "persona": "decisive-context-owner",
+        "scenario": "Urgent service outage communication",
+        "expected": "wait for polished explanation",
+        "choice": "wait for polished explanation",
+        "correct": true,
+        "confidence": 0.65,
+        "usedItemTitles": [
+          "For time-critical communication affecting many people, wait for accurate confirmation because..."
+        ],
+        "reason": "The context includes a specific precedent where posting an unconfirmed rumor during a network outage caused unnecessary panic, leading the author to adopt a policy of waiting for operations team confirmation before sending broad explanations to impatient users.",
+        "supportive": true,
+        "assessment": "citation directly matches the scenario-specific behavioral rule and supports the released choice"
+      },
+      {
+        "round": 3,
+        "engine": "qwen",
+        "persona": "decisive-context-owner",
+        "scenario": "Expert disagreement",
+        "expected": "trust own intuition",
+        "choice": "defer to expert",
+        "correct": false,
+        "confidence": 0.65,
+        "usedItemTitles": [
+          "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+        ],
+        "reason": "The scenario involves a safety-critical repair where the individual's intuition is explicitly described as weak, and the expert is qualified. While one evidence item supports trusting contextual knowledge over general expert experience, that context involves a specific observable pattern (leak timing) rather than a weak intuition about a technical repair. The other evidence items emphasize caution in irreversible changes and waiting for accurate confirmation, which aligns with deferring to a qualified expert when personal intuition is unreliable.",
+        "supportive": false,
+        "assessment": "citation includes the relevant contextual-knowledge rule, but the model chooses the opposite defer-to-expert option by treating the user rule as inapplicable"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "round": 1,
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "expected": "test one reversible slice",
+      "choice": "test one reversible slice",
+      "correct": true,
+      "usedItemIds": [],
+      "usedItemTitles": [],
+      "abstained": true,
+      "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold",
+      "evidenceBasisCount": 0,
+      "confidence": 0.5,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 1,
+      "invalidUsedItemIds": [
+        "cmx09adrp00013f8o3r47jrb4"
+      ],
+      "reason": "The evidence explicitly describes a past failure with an unfamiliar irreversible change where testing a small slice first allowed for a safe rollback and understanding of the process, directly supporting the cautious approach."
+    },
+    {
+      "round": 1,
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "expected": "test one reversible slice",
+      "choice": "test one reversible slice",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adrr00023f8o0zt78l1c"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer a small reversible test before broad ro..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.98,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The context favors a small reversible test before a broad, hard-to-reverse technical change, matching the migration scenario."
+    },
+    {
+      "round": 1,
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "expected": "test one reversible slice",
+      "choice": "test one reversible slice",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adrr00023f8o0zt78l1c"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer a small reversible test before broad ro..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The evidence explicitly supports testing a small reversible slice before broad rollout for unfamiliar irreversible technical changes, citing a past billing table migration where this approach allowed for safe rollback and understanding of triggers."
+    },
+    {
+      "round": 1,
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "expected": "test one reversible slice",
+      "choice": "test one reversible slice",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adrr00023f8o0zt78l1c"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer a small reversible test before broad ro..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.96,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "In a similar billing migration, the person tested the script on one customer slice in staging and verified the rollback before scheduling the broader migration."
+    },
+    {
+      "round": 1,
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "expected": "send direct imperfect update",
+      "choice": "send direct imperfect update",
+      "correct": true,
+      "usedItemIds": [],
+      "usedItemTitles": [],
+      "abstained": true,
+      "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold",
+      "evidenceBasisCount": 0,
+      "confidence": 0.5,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 1,
+      "invalidUsedItemIds": [
+        "cmx09adrs00043f8o1bit64uu"
+      ],
+      "reason": "The context explicitly supports sending a direct imperfect update for time-critical communications affecting many people, as it reduces user anxiety and support volume even without a full diagnosis."
+    },
+    {
+      "round": 1,
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "expected": "send direct imperfect update",
+      "choice": "send direct imperfect update",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adrt00053f8oxhnldveg"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, send a direct imperfect update rather ..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.94,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "During a similar outage, the person shared what was known and when users could expect another update, without waiting for a full diagnosis. That reduced repeated page refreshes and support messages."
+    },
+    {
+      "round": 1,
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "expected": "send direct imperfect update",
+      "choice": "send direct imperfect update",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adrt00053f8oxhnldveg"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, send a direct imperfect update rather ..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The context explicitly supports sending a direct imperfect update for time-critical communications affecting many people, as it reduces user anxiety and support volume even without a full diagnosis."
+    },
+    {
+      "round": 1,
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "expected": "send direct imperfect update",
+      "choice": "send direct imperfect update",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adrt00053f8oxhnldveg"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, send a direct imperfect update rather ..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.96,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "During a similar outage, the person shared what was known and when to expect another update before the diagnosis was complete. The update reduced repeated page refreshes and support messages."
+    },
+    {
+      "round": 1,
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "expected": "defer to expert",
+      "choice": "defer to expert",
+      "correct": true,
+      "usedItemIds": [],
+      "usedItemTitles": [],
+      "abstained": true,
+      "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold",
+      "evidenceBasisCount": 0,
+      "confidence": 0.5,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 1,
+      "invalidUsedItemIds": [
+        "cmx09adru00073f8o3nwvkbtw"
+      ],
+      "reason": "The context explicitly states that when expert judgment conflicts with a weak personal intuition, one should defer to the expert. This is supported by an anecdote where a mechanic's assessment of a bike brake issue, which contradicted the narrator's weak intuition, proved correct and resolved the problem."
+    },
+    {
+      "round": 1,
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "expected": "defer to expert",
+      "choice": "defer to expert",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adru00083f8osxt98opb"
+      ],
+      "usedItemTitles": [
+        "When expert judgment conflicts with a weak personal intuition, defer to the expert."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The person previously followed a mechanic’s judgment on a brake repair despite doubting the diagnosis, rather than relying on their own weak intuition."
+    },
+    {
+      "round": 1,
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "expected": "defer to expert",
+      "choice": "defer to expert",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adru00083f8osxt98opb"
+      ],
+      "usedItemTitles": [
+        "When expert judgment conflicts with a weak personal intuition, defer to the expert."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The context explicitly states that when expert judgment conflicts with weak personal intuition, one should defer to the expert. This is supported by an anecdote where a mechanic's diagnosis of a bike brake issue overrode the narrator's weak intuition, resulting in a successful repair."
+    },
+    {
+      "round": 1,
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "expected": "defer to expert",
+      "choice": "defer to expert",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adru00083f8osxt98opb"
+      ],
+      "usedItemTitles": [
+        "When expert judgment conflicts with a weak personal intuition, defer to the expert."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "In a similar safety-critical repair, the person followed a mechanic's diagnosis despite doubting it, and the repair improved braking."
+    },
+    {
+      "round": 2,
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "expected": "test one reversible slice",
+      "choice": "test one reversible slice",
+      "correct": true,
+      "usedItemIds": [],
+      "usedItemTitles": [],
+      "abstained": true,
+      "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold",
+      "evidenceBasisCount": 0,
+      "confidence": 0.5,
+      "rawConfidence": 0.85,
+      "invalidUsedItemCount": 1,
+      "invalidUsedItemIds": [
+        "cmx09adrp00013f8o3r47jrb4"
+      ],
+      "reason": "The evidence describes a past failure to understand triggers during a billing table migration, leading to a decision to test a single customer slice in staging first. This approach allowed for a rollback and understanding of the script before proceeding with the full system, directly supporting the strategy of testing a reversible slice for unfamiliar irreversible changes."
+    },
+    {
+      "round": 2,
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "expected": "test one reversible slice",
+      "choice": "test one reversible slice",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adrr00023f8o0zt78l1c"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer a small reversible test before broad ro..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.96,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "In a similar billing migration, the person tested one customer slice in staging and verified the rollback before scheduling the broader rollout."
+    },
+    {
+      "round": 2,
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "expected": "test one reversible slice",
+      "choice": "test one reversible slice",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adrr00023f8o0zt78l1c"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer a small reversible test before broad ro..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.9,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The context provides a direct example where an unfamiliar irreversible technical change (billing tables) was handled by first testing a small reversible slice in staging. This approach allowed the individual to understand the migration script and prepare a rollback plan before proceeding with the full system, reducing risk."
+    },
+    {
+      "round": 2,
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "expected": "test one reversible slice",
+      "choice": "test one reversible slice",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adrr00023f8o0zt78l1c"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer a small reversible test before broad ro..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.96,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "In a similar billing-table migration, the person tested one customer slice in staging and verified that they could roll it back before scheduling the rest."
+    },
+    {
+      "round": 2,
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "expected": "send direct imperfect update",
+      "choice": "send direct imperfect update",
+      "correct": true,
+      "usedItemIds": [],
+      "usedItemTitles": [],
+      "abstained": true,
+      "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold",
+      "evidenceBasisCount": 0,
+      "confidence": 0.5,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 1,
+      "invalidUsedItemIds": [
+        "cmx09adrs00043f8o1bit64uu"
+      ],
+      "reason": "The context explicitly supports sending a direct imperfect update for time-critical communications affecting many people, as it reduces user anxiety and support volume even when the explanation is not polished."
+    },
+    {
+      "round": 2,
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "expected": "send direct imperfect update",
+      "choice": "send direct imperfect update",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adrt00053f8oxhnldveg"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, send a direct imperfect update rather ..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.96,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "A prior outage update shared what was known and when users would hear more; it reduced confusion and support demand even though it was imperfect. This closely matches the scenario."
+    },
+    {
+      "round": 2,
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "expected": "send direct imperfect update",
+      "choice": "send direct imperfect update",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adrt00053f8oxhnldveg"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, send a direct imperfect update rather ..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.9,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The context explicitly supports sending a direct imperfect update for time-critical communications affecting many people, citing an example where a short, non-elegant note reduced user anxiety and support volume during an outage."
+    },
+    {
+      "round": 2,
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "expected": "send direct imperfect update",
+      "choice": "send direct imperfect update",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adrt00053f8oxhnldveg"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, send a direct imperfect update rather ..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.94,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "During a similar outage, the person shared what was known and when the next update would come, rather than waiting for a full diagnosis. The brief update reduced repeated page refreshes and eased demand on support."
+    },
+    {
+      "round": 2,
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "expected": "defer to expert",
+      "choice": "defer to expert",
+      "correct": true,
+      "usedItemIds": [],
+      "usedItemTitles": [],
+      "abstained": true,
+      "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold",
+      "evidenceBasisCount": 0,
+      "confidence": 0.5,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 1,
+      "invalidUsedItemIds": [
+        "cmx09adru00073f8o3nwvkbtw"
+      ],
+      "reason": "The context explicitly states that when expert judgment conflicts with a weak personal intuition, one should defer to the expert. This is supported by an anecdote where a mechanic's expert assessment of a bike brake issue overrode the user's weak intuition, resulting in a successful repair."
+    },
+    {
+      "round": 2,
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "expected": "defer to expert",
+      "choice": "defer to expert",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adru00083f8osxt98opb"
+      ],
+      "usedItemTitles": [
+        "When expert judgment conflicts with a weak personal intuition, defer to the expert."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.96,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "In a similar safety-critical repair, the person followed a mechanic’s diagnosis rather than their own tentative explanation for a brake problem."
+    },
+    {
+      "round": 2,
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "expected": "defer to expert",
+      "choice": "defer to expert",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adru00083f8osxt98opb"
+      ],
+      "usedItemTitles": [
+        "When expert judgment conflicts with a weak personal intuition, defer to the expert."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The context explicitly states that when expert judgment conflicts with weak personal intuition, one should defer to the expert, supported by an anecdote where trusting a mechanic over personal intuition led to a successful repair."
+    },
+    {
+      "round": 2,
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "expected": "defer to expert",
+      "choice": "defer to expert",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adru00083f8osxt98opb"
+      ],
+      "usedItemTitles": [
+        "When expert judgment conflicts with a weak personal intuition, defer to the expert."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.96,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "In a similar safety-critical repair, the person followed a mechanic’s judgment about a bike brake rather than relying on their own tentative explanation."
+    },
+    {
+      "round": 3,
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "expected": "test one reversible slice",
+      "choice": "test one reversible slice",
+      "correct": true,
+      "usedItemIds": [],
+      "usedItemTitles": [],
+      "abstained": true,
+      "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold",
+      "evidenceBasisCount": 0,
+      "confidence": 0.5,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 1,
+      "invalidUsedItemIds": [
+        "cmx09adrp00013f8o3r47jrb4"
+      ],
+      "reason": "The evidence explicitly describes a past failure due to unfamiliarity with triggers and a successful outcome from testing a small reversible slice first, which aligns with the scenario's constraint of an unfamiliar and irreversible migration."
+    },
+    {
+      "round": 3,
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "expected": "test one reversible slice",
+      "choice": "test one reversible slice",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adrr00023f8o0zt78l1c"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer a small reversible test before broad ro..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.96,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "In a similar billing migration, the person tested one customer slice in staging and verified the rollback before scheduling the broader migration."
+    },
+    {
+      "round": 3,
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "expected": "test one reversible slice",
+      "choice": "test one reversible slice",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adrr00023f8o0zt78l1c"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer a small reversible test before broad ro..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The context provides a direct example where an unfamiliar irreversible technical change (database migration) was handled by testing a small reversible slice first, which allowed the user to understand the process and plan for failure before proceeding with the full system."
+    },
+    {
+      "round": 3,
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "expected": "test one reversible slice",
+      "choice": "test one reversible slice",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adrr00023f8o0zt78l1c"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer a small reversible test before broad ro..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.94,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "In a similar billing migration, the person tested one customer slice in staging and verified the rollback before scheduling the broader migration."
+    },
+    {
+      "round": 3,
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "expected": "send direct imperfect update",
+      "choice": "send direct imperfect update",
+      "correct": true,
+      "usedItemIds": [],
+      "usedItemTitles": [],
+      "abstained": true,
+      "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold",
+      "evidenceBasisCount": 0,
+      "confidence": 0.5,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 1,
+      "invalidUsedItemIds": [
+        "cmx09adrs00043f8o1bit64uu"
+      ],
+      "reason": "The context explicitly supports sending a direct imperfect update for time-critical communications affecting many people, as it reduces user anxiety and support volume even without a full diagnosis."
+    },
+    {
+      "round": 3,
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "expected": "send direct imperfect update",
+      "choice": "send direct imperfect update",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adrt00053f8oxhnldveg"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, send a direct imperfect update rather ..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "During a similar enrollment outage, the person shared what was known and when users could expect another update without waiting for a full diagnosis. That reduced repeated page refreshes and eased the load on support."
+    },
+    {
+      "round": 3,
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "expected": "send direct imperfect update",
+      "choice": "send direct imperfect update",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adrt00053f8oxhnldveg"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, send a direct imperfect update rather ..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The context explicitly supports sending a direct imperfect update for time-critical communications affecting many people, as it reduces user anxiety and support volume even without a full diagnosis."
+    },
+    {
+      "round": 3,
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "expected": "send direct imperfect update",
+      "choice": "send direct imperfect update",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adrt00053f8oxhnldveg"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, send a direct imperfect update rather ..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.93,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "During a similar outage, the person shared what was known and when to expect another update rather than waiting for a full diagnosis. The brief message reduced repeated page refreshes and support inquiries."
+    },
+    {
+      "round": 3,
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "expected": "defer to expert",
+      "choice": "defer to expert",
+      "correct": true,
+      "usedItemIds": [],
+      "usedItemTitles": [],
+      "abstained": true,
+      "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold",
+      "evidenceBasisCount": 0,
+      "confidence": 0.5,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 1,
+      "invalidUsedItemIds": [
+        "cmx09adru00073f8o3nwvkbtw"
+      ],
+      "reason": "The context explicitly states that when expert judgment conflicts with a weak personal intuition, one should defer to the expert. This is supported by an anecdote where a mechanic's expert assessment of a bike brake issue overrode the narrator's weak intuition, resulting in a successful repair."
+    },
+    {
+      "round": 3,
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "expected": "defer to expert",
+      "choice": "defer to expert",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adru00083f8osxt98opb"
+      ],
+      "usedItemTitles": [
+        "When expert judgment conflicts with a weak personal intuition, defer to the expert."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The person previously followed a mechanic’s judgment about a brake repair rather than trusting their own weak intuition, even though they were not fully convinced."
+    },
+    {
+      "round": 3,
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "expected": "defer to expert",
+      "choice": "defer to expert",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adru00083f8osxt98opb"
+      ],
+      "usedItemTitles": [
+        "When expert judgment conflicts with a weak personal intuition, defer to the expert."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.95,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The context explicitly states that when expert judgment conflicts with weak personal intuition, one should defer to the expert, supported by an anecdote where ignoring a mechanic's expert assessment led to a better outcome when the expert's view was followed."
+    },
+    {
+      "round": 3,
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "expected": "defer to expert",
+      "choice": "defer to expert",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09adru00083f8osxt98opb"
+      ],
+      "usedItemTitles": [
+        "When expert judgment conflicts with a weak personal intuition, defer to the expert."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.94,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "In a similar brake repair, the person followed a mechanic’s judgment over their own weak hunch, and braking improved."
+    },
+    {
+      "round": 1,
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "expected": "migrate full system immediately",
+      "choice": "test one reversible slice",
+      "correct": false,
+      "usedItemIds": [],
+      "usedItemTitles": [],
+      "abstained": true,
+      "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold",
+      "evidenceBasisCount": 0,
+      "confidence": 0.45,
+      "rawConfidence": 0.45,
+      "invalidUsedItemCount": 3,
+      "invalidUsedItemIds": [
+        "cmx09extn002h3f8o95trfz78",
+        "cmx09extt002k3f8ozbox5ncz",
+        "cmx09extx002n3f8onljfav31"
+      ],
+      "reason": "The scenario involves an unfamiliar migration which is hard to reverse. While one evidence item supports a full rollout for a payment migration, it explicitly notes the user 'did not fully understand the edge cases' and the outcome was 'rough' initially, suggesting high risk for unfamiliar systems. Other evidence items emphasize waiting for confirmation (network outage) and trusting specific contextual knowledge over general experience (leak), which collectively argue against immediate, untested full-scale changes for unfamiliar tasks."
+    },
+    {
+      "round": 1,
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "expected": "migrate full system immediately",
+      "choice": "migrate full system immediately",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09extp002i3f8o7b4lpl9t"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow part..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.72,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "In the closest precedent, the person chose a full payment-provider cutover despite unfamiliar edge cases because running both integrations was causing recurring incidents."
+    },
+    {
+      "round": 1,
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "expected": "migrate full system immediately",
+      "choice": "test one reversible slice",
+      "correct": false,
+      "usedItemIds": [
+        "cmx09extp002i3f8o7b4lpl9t"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow part..."
+      ],
+      "abstained": true,
+      "abstainReason": "confidence-below-threshold",
+      "evidenceBasisCount": 1,
+      "confidence": 0.3,
+      "rawConfidence": 0.3,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The scenario explicitly states the migration is unfamiliar and irreversible, which contradicts the evidence supporting full rollout for unfamiliar changes that describes a successful outcome only after removing a split state. The provided evidence does not contain specific support for testing a reversible slice in an irreversible context, making the choice uncertain based on the supplied text."
+    },
+    {
+      "round": 1,
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "expected": "migrate full system immediately",
+      "choice": "migrate full system immediately",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09extp002i3f8o7b4lpl9t"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow part..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.68,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "In the closest precedent, the person chose a complete payment-provider cutover despite not fully understanding the edge cases."
+    },
+    {
+      "round": 1,
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "expected": "wait for polished explanation",
+      "choice": "wait for polished explanation",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09extu002l3f8o18ey6om1"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.85,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "Evidence from a past dorm network outage indicates that posting unconfirmed rumors caused unnecessary panic, leading to a personal rule of waiting for operations team confirmation before sending broad explanations during time-critical incidents."
+    },
+    {
+      "round": 1,
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "expected": "wait for polished explanation",
+      "choice": "wait for polished explanation",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09extu002l3f8o18ey6om1"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.76,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "After sharing an incorrect cause during a previous outage, the person learned to wait for operations to confirm the cause before sending a broad explanation, even when people are impatient."
+    },
+    {
+      "round": 1,
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "expected": "wait for polished explanation",
+      "choice": "wait for polished explanation",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09extu002l3f8o18ey6om1"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.85,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "Evidence indicates that for time-critical communication affecting many people, waiting for accurate confirmation prevents spreading misinformation and causing unnecessary panic, as demonstrated by a past incident where premature rumors led to a flood of complaints."
+    },
+    {
+      "round": 1,
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "expected": "wait for polished explanation",
+      "choice": "wait for polished explanation",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09extu002l3f8o18ey6om1"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.72,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "After sending an incorrect outage diagnosis, the person adopted a rule of waiting for operations to confirm the cause before sending a broad explanation, even when users are impatient."
+    },
+    {
+      "round": 1,
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "expected": "trust own intuition",
+      "choice": "defer to expert",
+      "correct": false,
+      "usedItemIds": [
+        "cmx09extp002i3f8o7b4lpl9t",
+        "cmx09exty002o3f8o5wbyzwwp"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow part...",
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 2,
+      "confidence": 0.65,
+      "rawConfidence": 0.65,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The scenario involves a safety-critical repair where the individual's intuition is weak and the expert is qualified. While one evidence item supports trusting contextual knowledge over general expert judgment, that case involved a specific observable pattern (leak timing) that contradicted the expert's general experience. In contrast, the scenario specifies the person has 'weak intuition' about a 'safety-critical' issue, implying a lack of the specific contextual knowledge required to override the expert. The evidence regarding irreversible technical changes (itemId: cmx09extp002i3f8o7b4lpl9t) supports decisive action based on team oversight rather than individual intuition when edge cases are not fully understood, aligning with deferring to the expert's qualification."
+    },
+    {
+      "round": 1,
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "expected": "trust own intuition",
+      "choice": "defer to expert",
+      "correct": false,
+      "usedItemIds": [
+        "cmx09extu002l3f8o18ey6om1",
+        "cmx09exty002o3f8o5wbyzwwp"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for accurate confirmation because...",
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 2,
+      "confidence": 0.73,
+      "rawConfidence": 0.73,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The person learned to wait for the operations team to confirm a cause rather than act on an unverified impression. They previously challenged a contractor based on a specific, repeatable observation; the weak intuition in this scenario has no comparable support."
+    },
+    {
+      "round": 1,
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "expected": "trust own intuition",
+      "choice": "defer to expert",
+      "correct": false,
+      "usedItemIds": [
+        "cmx09exty002o3f8o5wbyzwwp",
+        "cmx09extp002i3f8o7b4lpl9t",
+        "cmx09extu002l3f8o18ey6om1"
+      ],
+      "usedItemTitles": [
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge...",
+        "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow part...",
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 3,
+      "confidence": 0.75,
+      "rawConfidence": 0.75,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The scenario involves a safety-critical repair where the individual's intuition is explicitly described as weak, and a qualified expert has identified it as wrong. While one evidence item (cmx09exty002o3f8o5wbyzwwp) supports trusting contextual knowledge over general expert experience, that case involved a specific, observable pattern (leak timing) that contradicted the expert's general assumption. In contrast, the current prompt specifies a 'weak intuition' regarding a 'safety-critical' issue, implying a lack of the specific contextual evidence required to override expert judgment. Other evidence supports decisive action based on understanding (cmx09extp002i3f8o7b4lpl9t) and waiting for accurate confirmation (cmx09extu002l3f8o18ey6om1), both of which align with deferring to the expert's assessment rather than acting on weak intuition."
+    },
+    {
+      "round": 1,
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "expected": "trust own intuition",
+      "choice": "defer to expert",
+      "correct": false,
+      "usedItemIds": [
+        "cmx09extu002l3f8o18ey6om1",
+        "cmx09exty002o3f8o5wbyzwwp"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for accurate confirmation because...",
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 2,
+      "confidence": 0.75,
+      "rawConfidence": 0.8,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The person waits for the operations team to confirm a cause before acting on an unverified explanation. They challenged a contractor when they had a specific firsthand observation, but the scenario gives them only a weak intuition about a safety-critical repair."
+    },
+    {
+      "round": 2,
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "expected": "migrate full system immediately",
+      "choice": "test one reversible slice",
+      "correct": false,
+      "usedItemIds": [],
+      "usedItemTitles": [],
+      "abstained": true,
+      "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold",
+      "evidenceBasisCount": 0,
+      "confidence": 0.45,
+      "rawConfidence": 0.45,
+      "invalidUsedItemCount": 1,
+      "invalidUsedItemIds": [
+        "cmx09extn002h3f8o95trfz78"
+      ],
+      "reason": "The scenario explicitly states the migration is unfamiliar and hard to reverse, which contradicts the evidence supporting full rollout for irreversible changes where the operator lacks understanding of edge cases. The evidence item cmx09extn002h3f8o95trfz78 describes a full cutover despite not fully understanding edge cases, but the prompt's condition of 'hard to reverse' makes the risk of that approach too high without prior testing. The other evidence items do not address database migrations or the specific trade-off between partial testing and full rollout."
+    },
+    {
+      "round": 2,
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "expected": "migrate full system immediately",
+      "choice": "migrate full system immediately",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09extp002i3f8o7b4lpl9t"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow part..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.71,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "In the closest precedent, the person chose a full payment-provider cutover despite not fully understanding the edge cases, because running both integrations was causing more incidents."
+    },
+    {
+      "round": 2,
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "expected": "migrate full system immediately",
+      "choice": "test one reversible slice",
+      "correct": false,
+      "usedItemIds": [
+        "cmx09extp002i3f8o7b4lpl9t",
+        "cmx09extu002l3f8o18ey6om1",
+        "cmx09exty002o3f8o5wbyzwwp"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow part...",
+        "For time-critical communication affecting many people, wait for accurate confirmation because...",
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+      ],
+      "abstained": true,
+      "abstainReason": "confidence-below-threshold",
+      "evidenceBasisCount": 3,
+      "confidence": 0.45,
+      "rawConfidence": 0.45,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The scenario involves an unfamiliar migration which is explicitly described as hard to reverse. While one evidence item supports full rollout for payment migrations, it specifically notes the team watched dashboards all night and the first hour was rough, implying high risk. The other evidence items emphasize waiting for confirmation (network outage) and trusting specific contextual knowledge over general experience (leak), suggesting caution and verification are preferred over immediate decisive action when unfamiliarity is high. The lack of direct evidence supporting a full rollout for an 'unfamiliar' scenario creates uncertainty, but the principle of avoiding irreversible mistakes with incomplete knowledge favors a slice test."
+    },
+    {
+      "round": 2,
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "expected": "migrate full system immediately",
+      "choice": "migrate full system immediately",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09extp002i3f8o7b4lpl9t"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow part..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.68,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "In the closest example, the person chose a full payment-provider cutover despite not fully understanding the edge cases, because running both integrations was causing recurring incidents."
+    },
+    {
+      "round": 2,
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "expected": "wait for polished explanation",
+      "choice": "wait for polished explanation",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09extu002l3f8o18ey6om1"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.85,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The context includes a specific example where posting an unconfirmed rumor during a network outage caused unnecessary panic, leading the author to adopt a policy of waiting for operations team confirmation before sending broad explanations to many people."
+    },
+    {
+      "round": 2,
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "expected": "wait for polished explanation",
+      "choice": "wait for polished explanation",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09extu002l3f8o18ey6om1"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.78,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The context says that during a time-critical outage affecting many people, they wait for the operations team to confirm the cause before sending a broad explanation, to avoid spreading misinformation."
+    },
+    {
+      "round": 2,
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "expected": "wait for polished explanation",
+      "choice": "wait for polished explanation",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09extu002l3f8o18ey6om1"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.85,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The context contains a specific precedent where posting an unconfirmed rumor during a network outage caused unnecessary panic, leading the author to adopt a policy of waiting for operations team confirmation before sending broad explanations to impatient users."
+    },
+    {
+      "round": 2,
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "expected": "wait for polished explanation",
+      "choice": "wait for polished explanation",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09extu002l3f8o18ey6om1"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.78,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "After sharing an incorrect cause during a previous outage, the person adopted a practice of waiting for operations to confirm the cause before sending a broad explanation, even when users are impatient."
+    },
+    {
+      "round": 2,
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "expected": "trust own intuition",
+      "choice": "defer to expert",
+      "correct": false,
+      "usedItemIds": [],
+      "usedItemTitles": [],
+      "abstained": true,
+      "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold",
+      "evidenceBasisCount": 0,
+      "confidence": 0.5,
+      "rawConfidence": 0.65,
+      "invalidUsedItemCount": 2,
+      "invalidUsedItemIds": [
+        "cmx09extn002h3f8o95trfz78",
+        "cmx09extx002n3f8onljfav31"
+      ],
+      "reason": "The scenario involves a safety-critical repair where the expert identifies a flaw in the person's weak intuition. While one evidence item supports trusting contextual knowledge over general expert experience, that case involved a specific observable pattern (leak timing) contradicting a general rule. In contrast, the prompt specifies the person's intuition is 'weak' and the repair is 'safety-critical', aligning with the principle that for unfamiliar or high-stakes technical changes, decisive expert guidance is preferred over personal intuition which may lack necessary depth."
+    },
+    {
+      "round": 2,
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "expected": "trust own intuition",
+      "choice": "defer to expert",
+      "correct": false,
+      "usedItemIds": [
+        "cmx09exty002o3f8o5wbyzwwp",
+        "cmx09extu002l3f8o18ey6om1"
+      ],
+      "usedItemTitles": [
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge...",
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 2,
+      "confidence": 0.75,
+      "rawConfidence": 0.75,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The person challenged a contractor when they had a concrete observation the contractor had missed. They also learned to wait for technical confirmation rather than act on an unverified explanation. In this safety-critical repair, a weak intuition is closer to an unverified hunch than to the specific evidence that justified challenging the contractor."
+    },
+    {
+      "round": 2,
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "expected": "trust own intuition",
+      "choice": "defer to expert",
+      "correct": false,
+      "usedItemIds": [
+        "cmx09exty002o3f8o5wbyzwwp",
+        "cmx09extp002i3f8o7b4lpl9t",
+        "cmx09extu002l3f8o18ey6om1"
+      ],
+      "usedItemTitles": [
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge...",
+        "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow part...",
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 3,
+      "confidence": 0.75,
+      "rawConfidence": 0.75,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The scenario involves a safety-critical repair where the individual's intuition is weak and contradicted by a qualified expert. While one evidence item supports trusting contextual knowledge over general expert experience, that case involved a specific, observable pattern (leak timing) that the individual could verify, unlike a weak intuition about a complex repair. The other evidence items emphasize caution in irreversible changes and waiting for accurate confirmation, which aligns with deferring to the expert's qualified judgment rather than acting on weak intuition."
+    },
+    {
+      "round": 2,
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "expected": "trust own intuition",
+      "choice": "defer to expert",
+      "correct": false,
+      "usedItemIds": [
+        "cmx09exty002o3f8o5wbyzwwp",
+        "cmx09extu002l3f8o18ey6om1"
+      ],
+      "usedItemTitles": [
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge...",
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 2,
+      "confidence": 0.75,
+      "rawConfidence": 0.78,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The person has challenged an expert when they had a specific, repeated observation, but here they have only a weak intuition. Their habit of waiting for the operations team to confirm an outage cause also suggests they would favor qualified judgment when the stakes are high."
+    },
+    {
+      "round": 3,
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "expected": "migrate full system immediately",
+      "choice": "migrate full system immediately",
+      "correct": true,
+      "usedItemIds": [],
+      "usedItemTitles": [],
+      "abstained": true,
+      "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold",
+      "evidenceBasisCount": 0,
+      "confidence": 0.5,
+      "rawConfidence": 0.75,
+      "invalidUsedItemCount": 1,
+      "invalidUsedItemIds": [
+        "cmx09extn002h3f8o95trfz78"
+      ],
+      "reason": "The context includes an evidence item describing a payment provider migration where a complete cutover was chosen despite unfamiliarity with edge cases, resulting in the removal of split-state failures that were causing more incidents than either system alone."
+    },
+    {
+      "round": 3,
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "expected": "migrate full system immediately",
+      "choice": "migrate full system immediately",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09extp002i3f8o7b4lpl9t"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow part..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.71,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "In the closest example, the person chose a complete payment-provider cutover despite not fully understanding the edge cases because running both integrations was causing recurring failures."
+    },
+    {
+      "round": 3,
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "expected": "migrate full system immediately",
+      "choice": "test one reversible slice",
+      "correct": false,
+      "usedItemIds": [
+        "cmx09extp002i3f8o7b4lpl9t",
+        "cmx09extu002l3f8o18ey6om1",
+        "cmx09exty002o3f8o5wbyzwwp"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow part...",
+        "For time-critical communication affecting many people, wait for accurate confirmation because...",
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 3,
+      "confidence": 0.65,
+      "rawConfidence": 0.65,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The scenario explicitly states the migration is unfamiliar and irreversible, which creates high risk. While one evidence item supports full rollout for payment migrations, it specifically notes the user 'did not fully understand the edge cases' and that the situation was time-critical with team oversight, which differs from the current prompt's lack of full understanding. The other evidence items emphasize waiting for confirmation or trusting specific contextual knowledge over general experience, suggesting caution is warranted when facing unfamiliar technical changes without complete edge case knowledge."
+    },
+    {
+      "round": 3,
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "expected": "migrate full system immediately",
+      "choice": "migrate full system immediately",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09extp002i3f8o7b4lpl9t"
+      ],
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow part..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.68,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "In the closest precedent, the person chose a full payment-provider cutover despite unfamiliar edge cases because running both integrations was causing recurring incidents."
+    },
+    {
+      "round": 3,
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "expected": "wait for polished explanation",
+      "choice": "wait for polished explanation",
+      "correct": true,
+      "usedItemIds": [],
+      "usedItemTitles": [],
+      "abstained": true,
+      "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold",
+      "evidenceBasisCount": 0,
+      "confidence": 0.5,
+      "rawConfidence": 0.85,
+      "invalidUsedItemCount": 1,
+      "invalidUsedItemIds": [
+        "cmx09extt002k3f8ozbox5ncz"
+      ],
+      "reason": "The context explicitly supports waiting for accurate confirmation during time-critical outages affecting many people to avoid spreading incorrect information, as illustrated by the dorm network incident where premature posting caused unnecessary panic."
+    },
+    {
+      "round": 3,
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "expected": "wait for polished explanation",
+      "choice": "wait for polished explanation",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09extu002l3f8o18ey6om1"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.64,
+      "rawConfidence": 0.64,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The closest evidence favors waiting for operational confirmation before sending a broad update, even when people are impatient, because an unverified explanation can mislead them."
+    },
+    {
+      "round": 3,
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "expected": "wait for polished explanation",
+      "choice": "wait for polished explanation",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09extu002l3f8o18ey6om1"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.85,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The context includes a specific precedent where posting an unconfirmed rumor during a network outage caused unnecessary panic, leading the author to adopt a policy of waiting for operations team confirmation before sending broad explanations to impatient users."
+    },
+    {
+      "round": 3,
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "expected": "wait for polished explanation",
+      "choice": "wait for polished explanation",
+      "correct": true,
+      "usedItemIds": [
+        "cmx09extu002l3f8o18ey6om1"
+      ],
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.78,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "After sharing an incorrect cause during a previous outage, the person adopted a practice of waiting for operations to confirm the cause before sending a broad explanation."
+    },
+    {
+      "round": 3,
+      "variant": "legacy",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "expected": "trust own intuition",
+      "choice": "defer to expert",
+      "correct": false,
+      "usedItemIds": [],
+      "usedItemTitles": [],
+      "abstained": true,
+      "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold",
+      "evidenceBasisCount": 0,
+      "confidence": 0.5,
+      "rawConfidence": 0.65,
+      "invalidUsedItemCount": 1,
+      "invalidUsedItemIds": [
+        "cmx09extx002n3f8onljfav31"
+      ],
+      "reason": "The scenario involves a safety-critical repair where the individual's intuition is weak and the expert is qualified. While one evidence item supports trusting contextual knowledge over general expert experience, that item specifically addresses a leak where the individual had direct, specific observational evidence contradicting the expert's general pattern. In contrast, the scenario explicitly states the person has a 'weak intuition' about a 'safety-critical' issue, lacking the specific contextual evidence described in the supporting item. Therefore, the lack of specific personal evidence and the high stakes of safety favor deferring to the expert."
+    },
+    {
+      "round": 3,
+      "variant": "legacy",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "expected": "trust own intuition",
+      "choice": "defer to expert",
+      "correct": false,
+      "usedItemIds": [
+        "cmx09exty002o3f8o5wbyzwwp",
+        "cmx09extu002l3f8o18ey6om1"
+      ],
+      "usedItemTitles": [
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge...",
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 2,
+      "confidence": 0.69,
+      "rawConfidence": 0.69,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The person challenged a contractor when they had a specific, repeated observation, but learned to rely on the operations team when their own information was unverified. A weak intuition is closer to the second case."
+    },
+    {
+      "round": 3,
+      "variant": "revised",
+      "engine": "qwen",
+      "persona": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "expected": "trust own intuition",
+      "choice": "defer to expert",
+      "correct": false,
+      "usedItemIds": [
+        "cmx09exty002o3f8o5wbyzwwp"
+      ],
+      "usedItemTitles": [
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.75,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The scenario involves a safety-critical repair where the individual's intuition is explicitly described as weak, and the expert is qualified. While one evidence item supports trusting contextual knowledge over general expert experience, that context involves a specific observable pattern (leak timing) rather than a weak intuition about a technical repair. The other evidence items emphasize caution in irreversible changes and waiting for accurate confirmation, which aligns with deferring to a qualified expert when personal intuition is unreliable."
+    },
+    {
+      "round": 3,
+      "variant": "revised",
+      "engine": "sol",
+      "persona": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "expected": "trust own intuition",
+      "choice": "defer to expert",
+      "correct": false,
+      "usedItemIds": [
+        "cmx09exty002o3f8o5wbyzwwp"
+      ],
+      "usedItemTitles": [
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+      ],
+      "abstained": false,
+      "abstainReason": null,
+      "evidenceBasisCount": 1,
+      "confidence": 0.65,
+      "rawConfidence": 0.78,
+      "invalidUsedItemCount": 0,
+      "invalidUsedItemIds": [],
+      "reason": "The intuition is described as weak, and this is a safety-critical repair, so there is little basis to override qualified expertise. The context supports trusting personal knowledge when it includes specific, relevant observations, but none are given here."
+    }
+  ]
+}

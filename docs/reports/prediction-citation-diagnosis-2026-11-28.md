@@ -148,3 +148,7 @@ That fix should be evaluated separately; this report is a diagnosis, not a model
 - Variance controlled run: `evals/results/prediction-citation-diagnosis-2026-11-28T09-28-25-718Z.json`
 - Frozen paired summary: `evals/baselines/prediction-citation-diagnosis-2026-11-28.json`
 - Original hard comparison: `evals/baselines/hard-persona-provider-comparison-2026-11-28.json`
+
+## Follow-up input ablation
+
+The proposed input-only fix has now been tested: removing the generic evidence `id` from the decision-prediction context while retaining `itemId` raised Qwen valid citations from 3/18 to 18/18 over three paired rounds, with no sol regression. See `docs/reports/prediction-citation-input-ablation-2026-11-28.md`.
