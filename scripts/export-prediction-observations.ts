@@ -10,6 +10,7 @@ async function main() {
   const outputIndex = args.indexOf('--output');
   const outputPath = outputIndex >= 0 ? args[outputIndex + 1] : undefined;
   const evaluations = await prisma.predictionEvaluation.findMany({
+    where: { prediction: { abstained: false } },
     orderBy: { createdAt: 'asc' },
     include: { prediction: true, decisionSample: true },
   });

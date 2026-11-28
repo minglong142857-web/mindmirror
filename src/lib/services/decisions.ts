@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { prisma } from '../db/prisma';
 import { calibrateConfidence } from '../../../core/confidence-calibration';
 import { maxPredictionConfidenceForEvidenceCount } from '../../../core/confidence-policy';
+import { decideAbstention } from '../../../core/selective-abstention';
 import { selectContextEvidence } from '../../../core/context-budget';
 import { evaluatePrediction } from '../domain/decisions';
 import { buildModelContext } from '../llm/context';
@@ -39,11 +40,12 @@ export async function prepareDecision(userId: string, scenarioId: string, option
   const confidenceAfterEvidenceCap = Math.min(Math.max(0, Math.min(1, result.confidence)), evidenceCap);
   const calibration = calibrateConfidence(confidenceAfterEvidenceCap, history.map((row) => ({ confidence: row.prediction.confidence, correct: row.choiceCorrect })));
   const finalConfidence = calibration.confidence;
+  const abstention = decideAbstention({ evidenceBasisCount: usedEvidenceIds.size, citedItemCount: usedItemIds.length, confidence: finalConfidence });
   const providerRun = getProviderTelemetry(provider);
   const providerRunJson = providerRun ? JSON.parse(JSON.stringify(providerRun)) : undefined;
   const prediction = await prisma.$transaction(async (tx) => {
-    const created = await tx.prediction.create({ data: { userId, scenarioId: id, choice: result.predictedChoice, reason: result.predictedReason, confidence: finalConfidence, usedItemIds, provenance: scenario.provenance } });
-    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: usedItemIds.length, invalidUsedItemCount, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, rawConfidence: result.confidence, confidenceAfterEvidenceCap, finalConfidence, evidenceBasisCount: usedEvidenceIds.size, calibration, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
+    const created = await tx.prediction.create({ data: { userId, scenarioId: id, choice: result.predictedChoice, reason: result.predictedReason, confidence: finalConfidence, usedItemIds, abstained: abstention.abstain, abstainReason: abstention.reasons.join(',') || null, provenance: scenario.provenance } });
+    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: usedItemIds.length, invalidUsedItemCount, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, rawConfidence: result.confidence, confidenceAfterEvidenceCap, finalConfidence, evidenceBasisCount: usedEvidenceIds.size, calibration, abstention, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
     return created;
   });
   void prediction;
@@ -63,9 +65,9 @@ export async function answerDecision(userId: string, scenarioId: string, choice:
     if (!prediction) throw new Error('No pending prediction.');
     const sample = await tx.decisionSample.create({ data: { userId, scenarioId: id, predictionId: prediction.id, actualChoice: choice, actualReason: parsedReason } });
     const evaluation = evaluatePrediction({ choice: prediction.choice, reason: prediction.reason, confidence: prediction.confidence }, { choice, reason: parsedReason });
-    const savedEvaluation = await tx.predictionEvaluation.create({ data: { userId, predictionId: prediction.id, decisionSampleId: sample.id, ...evaluation } });
+    const savedEvaluation = await tx.predictionEvaluation.create({ data: { userId, predictionId: prediction.id, decisionSampleId: sample.id, ...evaluation, details: { abstained: prediction.abstained, abstainReason: prediction.abstainReason } } });
     let correction = null;
-    if (!evaluation.choiceCorrect) {
+    if (!evaluation.choiceCorrect && !prediction.abstained) {
       const evidence = await tx.evidence.create({ data: { userId, quote: `Decision correction: expected ${prediction.choice}; user chose ${choice}. ${parsedReason}`.slice(0, 2000), sourceType: 'decision', sourceId: id, sensitivity: 'low', kind: 'counter' } });
       const usedItemIds = z.array(z.string()).catch([]).parse(prediction.usedItemIds ?? []);
       const usedItems = usedItemIds.length ? await tx.cognitiveItem.findMany({ where: { userId, id: { in: usedItemIds }, status: { not: 'expired' } } }) : [];
@@ -80,6 +82,6 @@ export async function answerDecision(userId: string, scenarioId: string, choice:
       }
       correction = await tx.userCorrection.create({ data: { userId, cognitiveItemId: usedItems[0]?.id, evidenceId: evidence.id, targetType: 'decision', correctionType: 'decision_denial', details: `Stored prediction ${prediction.id} did not match the user's answer. Affected items: ${usedItems.map((item) => item.id).join(',') || 'none'}.` } });
     }
-    return { prediction: { id: prediction.id, choice: prediction.choice, reason: prediction.reason, confidence: prediction.confidence }, answer: sample, evaluation: savedEvaluation, correction };
+    return { prediction: { id: prediction.id, choice: prediction.choice, reason: prediction.reason, confidence: prediction.confidence, abstained: prediction.abstained, abstainReason: prediction.abstainReason }, answer: sample, evaluation: savedEvaluation, correction };
   });
 }

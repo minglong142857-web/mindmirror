@@ -33,13 +33,15 @@ describe('decision persistence workflow', () => {
     const response = await prepareDecision(userId, scenarioId, { provider });
     expect(response).toEqual({ scenario: { id: scenarioId, title: 'Choose an approach', prompt: 'Which approach would you choose?', options: ['a', 'b'] } });
     expect(JSON.stringify(response)).not.toMatch(/predictedChoice|predictedReason|confidence|predictionId|prediction/i);
-    await expect(prisma.prediction.findFirst({ where: { userId, scenarioId } })).resolves.toMatchObject({ choice: 'a', reason: 'The written plan reduces risk.' });
+    await expect(prisma.prediction.findFirst({ where: { userId, scenarioId } })).resolves.toMatchObject({ choice: 'a', reason: 'The written plan reduces risk.', abstained: true });
     expect((await exportUserData(userId)).predictions).toEqual([]);
   });
 
   it('evaluates the already-persisted prediction and creates auditable counter-evidence on denial', async () => {
     await prisma.prediction.deleteMany({ where: { userId, scenarioId } });
     const item = await prisma.cognitiveItem.create({ data: { userId, title: 'Uses written plans', description: 'Test item', category: 'test', confidence: 0.7 } });
+    const itemEvidence = await prisma.evidence.create({ data: { userId, quote: 'I usually write a plan first.', sourceType: 'test', sensitivity: 'low' } });
+    await prisma.cognitiveItemEvidence.create({ data: { userId, cognitiveItemId: item.id, evidenceId: itemEvidence.id, polarity: 'support' } });
     const itemProvider: ModelProvider = { label: 'Item provider', async run<T>() { return { predictedChoice: 'a', predictedReason: 'The written plan reduces risk.', confidence: 0.8, usedItemIds: [item.id], uncertaintyNote: '' } as T; } };
     await prepareDecision(userId, scenarioId, { provider: itemProvider });
     const savedPrediction = await prisma.prediction.findFirstOrThrow({ where: { userId, scenarioId } });

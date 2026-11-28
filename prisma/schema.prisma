@@ -146,6 +146,8 @@ model Prediction {
   reason     String
   confidence Float
   usedItemIds Json?
+  abstained  Boolean               @default(false)
+  abstainReason String?
   provenance String                @default("unknown")
   createdAt  DateTime              @default(now())
   user       User                  @relation(fields: [userId], references: [id], onDelete: Cascade)

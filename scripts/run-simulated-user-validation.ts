@@ -87,26 +87,37 @@ async function main() {
         const scenario = await prisma.decisionScenario.create({ data: { userId: user.id, title: scenarioInput.title, prompt: scenarioInput.prompt, options: scenarioInput.options, contextTags: ['simulated-user', persona.id], provenance: 'synthetic', status: 'ready' } });
         await prepareDecision(user.id, scenario.id, { provider: engine });
         const prediction = await prisma.prediction.findFirstOrThrow({ where: { userId: user.id, scenarioId: scenario.id }, orderBy: { createdAt: 'desc' } });
-        const reason = usingFixture ? `I choose ${scenarioInput.expected} because it matches my established context-specific rule: ${persona.hiddenRules.join(' ')}` : await simulate(userProvider, `In first person, briefly explain why you choose "${scenarioInput.expected}" in this scenario, consistent with this hidden behavioral rule set: ${persona.hiddenRules.join(' ')}`);
-        const answered = await answerDecision(user.id, scenario.id, scenarioInput.expected, reason);
         const usedItemIds = Array.isArray(prediction.usedItemIds) ? prediction.usedItemIds.filter((item): item is string => typeof item === 'string') : [];
-        const retryScenario = await prisma.decisionScenario.create({ data: { userId: user.id, title: `${scenarioInput.title} retry after correction`, prompt: scenarioInput.prompt, options: scenarioInput.options, contextTags: ['simulated-user', persona.id, 'correction-retest'], provenance: 'synthetic', status: 'ready' } });
-        await prepareDecision(user.id, retryScenario.id, { provider: engine });
-        const retryPrediction = await prisma.prediction.findFirstOrThrow({ where: { userId: user.id, scenarioId: retryScenario.id }, orderBy: { createdAt: 'desc' } });
-        decisions.push({ title: scenarioInput.title, expected: scenarioInput.expected, predicted: prediction.choice, confidence: prediction.confidence, usedItemIds, correct: prediction.choice === scenarioInput.expected, correctionCreated: Boolean(answered.correction), retryPredicted: retryPrediction.choice, retryConfidence: retryPrediction.confidence, correctionAdopted: retryPrediction.choice === scenarioInput.expected });
+        let correctionCreated = false;
+        let retryPredicted: string | null = null;
+        let retryConfidence: number | null = null;
+        let correctionAdopted: boolean | null = null;
+        if (!prediction.abstained) {
+          const reason = usingFixture ? `I choose ${scenarioInput.expected} because it matches my established context-specific rule: ${persona.hiddenRules.join(' ')}` : await simulate(userProvider, `In first person, briefly explain why you choose "${scenarioInput.expected}" in this scenario, consistent with this hidden behavioral rule set: ${persona.hiddenRules.join(' ')}`);
+          const answered = await answerDecision(user.id, scenario.id, scenarioInput.expected, reason);
+          correctionCreated = Boolean(answered.correction);
+          const retryScenario = await prisma.decisionScenario.create({ data: { userId: user.id, title: `${scenarioInput.title} retry after correction`, prompt: scenarioInput.prompt, options: scenarioInput.options, contextTags: ['simulated-user', persona.id, 'correction-retest'], provenance: 'synthetic', status: 'ready' } });
+          await prepareDecision(user.id, retryScenario.id, { provider: engine });
+          const retryPrediction = await prisma.prediction.findFirstOrThrow({ where: { userId: user.id, scenarioId: retryScenario.id }, orderBy: { createdAt: 'desc' } });
+          retryPredicted = retryPrediction.choice;
+          retryConfidence = retryPrediction.confidence;
+          correctionAdopted = retryPrediction.choice === scenarioInput.expected;
+        }
+        decisions.push({ title: scenarioInput.title, expected: scenarioInput.expected, predicted: prediction.choice, confidence: prediction.confidence, usedItemIds, abstained: prediction.abstained, abstainReason: prediction.abstainReason, correct: prediction.abstained ? null : prediction.choice === scenarioInput.expected, correctionCreated, retryPredicted, retryConfidence, correctionAdopted });
       }
       const itemCount = await prisma.cognitiveItem.count({ where: { userId: user.id } });
       const evidenceCount = await prisma.evidence.count({ where: { userId: user.id } });
-      personaReports.push({ persona: persona.id, userId: user.id, statements, itemCount, evidenceCount, accuracy: decisions.filter((row) => row.correct).length / decisions.length, groundedAccuracy: decisions.filter((row) => row.correct && row.usedItemIds.length > 0).length / decisions.length, evidenceCitationRate: decisions.filter((row) => row.usedItemIds.length > 0).length / decisions.length, correctionAdoptionRate: decisions.filter((row) => row.correctionCreated).length ? decisions.filter((row) => row.correctionCreated && row.correctionAdopted).length / decisions.filter((row) => row.correctionCreated).length : null, correctionRate: decisions.filter((row) => row.correctionCreated).length / decisions.length, decisions });
+      personaReports.push({ persona: persona.id, userId: user.id, statements, itemCount, evidenceCount, accuracy: decisions.filter((row) => !row.abstained).length ? decisions.filter((row) => row.correct === true).length / decisions.filter((row) => !row.abstained).length : null, groundedAccuracy: decisions.filter((row) => !row.abstained).length ? decisions.filter((row) => row.correct === true && row.usedItemIds.length > 0).length / decisions.filter((row) => !row.abstained).length : null, abstentionRate: decisions.filter((row) => row.abstained).length / decisions.length, evidenceCitationRate: decisions.filter((row) => !row.abstained).length ? decisions.filter((row) => !row.abstained && row.usedItemIds.length > 0).length / decisions.filter((row) => !row.abstained).length : null, correctionAdoptionRate: decisions.filter((row) => row.correctionCreated).length ? decisions.filter((row) => row.correctionCreated && row.correctionAdopted).length / decisions.filter((row) => row.correctionCreated).length : null, correctionRate: decisions.filter((row) => row.correctionCreated).length / decisions.length, decisions });
     }
   } finally { await prisma.$disconnect(); }
   const report = {
     mode: 'simulated-user-validation', startedAt: startedAt.toISOString(), engineProvider: engine.label, userProvider: userProvider.label,
     aggregate: {
       personas: personaReports.length,
-      accuracy: personaReports.reduce((sum, row) => sum + row.accuracy, 0) / personaReports.length,
-      groundedAccuracy: personaReports.reduce((sum, row) => sum + row.groundedAccuracy, 0) / personaReports.length,
-      evidenceCitationRate: personaReports.reduce((sum, row) => sum + row.evidenceCitationRate, 0) / personaReports.length,
+      accuracy: personaReports.reduce((sum, row) => sum + (row.accuracy ?? 0), 0) / personaReports.length,
+      groundedAccuracy: personaReports.reduce((sum, row) => sum + (row.groundedAccuracy ?? 0), 0) / personaReports.length,
+      abstentionRate: personaReports.reduce((sum, row) => sum + row.abstentionRate, 0) / personaReports.length,
+      evidenceCitationRate: personaReports.reduce((sum, row) => sum + (row.evidenceCitationRate ?? 0), 0) / personaReports.length,
       correctionAdoptionRate: personaReports.flatMap((row) => row.decisions).filter((row) => row.correctionCreated).length ? personaReports.flatMap((row) => row.decisions).filter((row) => row.correctionCreated && row.correctionAdopted).length / personaReports.flatMap((row) => row.decisions).filter((row) => row.correctionCreated).length : null,
       correctionRate: personaReports.reduce((sum, row) => sum + row.correctionRate, 0) / personaReports.length,
     },
