@@ -49,7 +49,18 @@ export async function answerDecision(userId: string, scenarioId: string, choice:
     let correction = null;
     if (!evaluation.choiceCorrect) {
       const evidence = await tx.evidence.create({ data: { userId, quote: `Decision correction: expected ${prediction.choice}; user chose ${choice}. ${parsedReason}`.slice(0, 2000), sourceType: 'decision', sourceId: id, sensitivity: 'low', kind: 'counter' } });
-      correction = await tx.userCorrection.create({ data: { userId, evidenceId: evidence.id, targetType: 'decision', correctionType: 'decision_denial', details: `Stored prediction ${prediction.id} did not match the user's answer.` } });
+      const usedItemIds = z.array(z.string()).catch([]).parse(prediction.usedItemIds ?? []);
+      const usedItems = usedItemIds.length ? await tx.cognitiveItem.findMany({ where: { userId, id: { in: usedItemIds }, status: { not: 'expired' } } }) : [];
+      for (const item of usedItems) {
+        await tx.cognitiveItemEvidence.upsert({
+          where: { cognitiveItemId_evidenceId: { cognitiveItemId: item.id, evidenceId: evidence.id } },
+          update: {},
+          create: { userId, cognitiveItemId: item.id, evidenceId: evidence.id, polarity: 'counter', note: 'Decision answer contradicted a prediction that used this item.' },
+        });
+        const confidence = Math.max(0.05, Number((item.confidence - 0.15).toFixed(6)));
+        await tx.cognitiveItem.update({ where: { id: item.id }, data: { confidence, status: confidence < 0.35 ? 'disputed' : item.status } });
+      }
+      correction = await tx.userCorrection.create({ data: { userId, cognitiveItemId: usedItems[0]?.id, evidenceId: evidence.id, targetType: 'decision', correctionType: 'decision_denial', details: `Stored prediction ${prediction.id} did not match the user's answer. Affected items: ${usedItems.map((item) => item.id).join(',') || 'none'}.` } });
     }
     return { prediction: { id: prediction.id, choice: prediction.choice, reason: prediction.reason, confidence: prediction.confidence }, answer: sample, evaluation: savedEvaluation, correction };
   });

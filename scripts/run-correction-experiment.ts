@@ -1,0 +1,56 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { mkdir, writeFile } from 'node:fs/promises';
+
+function loadDotEnv(path = '.env') {
+  if (!existsSync(path)) return;
+  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
+    const match = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
+    if (!match || line.trim().startsWith('#')) continue;
+    const [, key, raw] = match;
+    if (!process.env[key]) process.env[key] = raw.replace(/^['"]|['"]$/g, '');
+  }
+}
+
+async function main() {
+  loadDotEnv();
+  const live = process.argv.includes('--live');
+  if (!live) {
+    process.stdout.write(`${JSON.stringify({ mode: 'dry-run', design: 'initial evidence -> wrong prediction -> user correction -> related prediction', live }, null, 2)}\n`);
+    return;
+  }
+  if (!process.env.RESPONSES_API_KEY && !process.env.ALTAPI_API_KEY) throw new Error('Missing RESPONSES_API_KEY or ALTAPI_API_KEY.');
+  const [{ prisma }, { prepareDecision, answerDecision }, { OpenAIResponsesProvider }] = await Promise.all([
+    import('../src/lib/db/prisma'), import('../src/lib/services/decisions'), import('../src/lib/llm/providers/openai-responses'),
+  ]);
+  const startedAt = new Date();
+  const provider = new OpenAIResponsesProvider();
+  const user = await prisma.user.create({ data: { email: `correction-${Date.now()}@mindmirror.invalid`, name: 'Synthetic correction experiment' } });
+  try {
+    const evidence = await prisma.evidence.create({ data: { userId: user.id, quote: 'In unfamiliar research work, the person prefers a small verified benchmark before broad claims.', sourceType: 'synthetic', sensitivity: 'low', kind: 'observation' } });
+    const item = await prisma.cognitiveItem.create({ data: { userId: user.id, title: 'Prefers narrow verifiable validation', description: 'Synthetic initial hypothesis.', category: 'decision', status: 'supported', confidence: 0.75 } });
+    await prisma.cognitiveItemEvidence.create({ data: { userId: user.id, cognitiveItemId: item.id, evidenceId: evidence.id, polarity: 'support' } });
+    const makeScenario = (suffix: string) => prisma.decisionScenario.create({ data: { userId: user.id, title: `Correction experiment ${suffix}`, prompt: 'A researcher has only one weekend. Should they ship a broad demo or a small verified benchmark?', options: ['ship broad demo', 'ship small verified benchmark'], contextTags: ['synthetic', 'correction'], provenance: 'synthetic', status: 'ready' } });
+    const firstScenario = await makeScenario('before');
+    await prepareDecision(user.id, firstScenario.id, { provider });
+    const firstPrediction = await prisma.prediction.findFirstOrThrow({ where: { userId: user.id, scenarioId: firstScenario.id }, orderBy: { createdAt: 'desc' } });
+    const firstAnswer = await answerDecision(user.id, firstScenario.id, 'ship broad demo', 'In this case public feedback and deadline pressure matter more; narrow validation applies mainly to unfamiliar research, not launch decisions.');
+    const afterCorrectionItem = await prisma.cognitiveItem.findUniqueOrThrow({ where: { id: item.id } });
+    const secondScenario = await makeScenario('after');
+    await prepareDecision(user.id, secondScenario.id, { provider });
+    const secondPrediction = await prisma.prediction.findFirstOrThrow({ where: { userId: user.id, scenarioId: secondScenario.id }, orderBy: { createdAt: 'desc' } });
+    const links = await prisma.cognitiveItemEvidence.count({ where: { cognitiveItemId: item.id, polarity: 'counter' } });
+    const report = {
+      mode: 'live', startedAt: startedAt.toISOString(), success: true,
+      firstPrediction: { choice: firstPrediction.choice, confidence: firstPrediction.confidence, usedItemIds: firstPrediction.usedItemIds },
+      correction: { choiceCorrect: firstAnswer.evaluation.choiceCorrect, correctionCreated: Boolean(firstAnswer.correction), itemConfidenceAfter: afterCorrectionItem.confidence, counterEvidenceLinks: links },
+      secondPrediction: { choice: secondPrediction.choice, confidence: secondPrediction.confidence, usedItemIds: secondPrediction.usedItemIds },
+      behaviorChanged: firstPrediction.choice !== secondPrediction.choice || secondPrediction.confidence < firstPrediction.confidence,
+    };
+    await mkdir('evals/results', { recursive: true });
+    const path = `evals/results/correction-experiment-${startedAt.toISOString().replace(/[:.]/g, '-')}.json`;
+    await writeFile(path, `${JSON.stringify(report, null, 2)}\n`);
+    process.stdout.write(`${JSON.stringify({ ...report, reportPath: path }, null, 2)}\n`);
+  } finally { await prisma.$disconnect(); }
+}
+
+main().catch((error) => { console.error(error instanceof Error ? error.message : error); process.exitCode = 1; });

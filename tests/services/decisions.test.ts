@@ -39,7 +39,9 @@ describe('decision persistence workflow', () => {
 
   it('evaluates the already-persisted prediction and creates auditable counter-evidence on denial', async () => {
     await prisma.prediction.deleteMany({ where: { userId, scenarioId } });
-    await prepareDecision(userId, scenarioId, { provider });
+    const item = await prisma.cognitiveItem.create({ data: { userId, title: 'Uses written plans', description: 'Test item', category: 'test', confidence: 0.7 } });
+    const itemProvider: ModelProvider = { label: 'Item provider', async run<T>() { return { predictedChoice: 'a', predictedReason: 'The written plan reduces risk.', confidence: 0.8, usedItemIds: [item.id], uncertaintyNote: '' } as T; } };
+    await prepareDecision(userId, scenarioId, { provider: itemProvider });
     const savedPrediction = await prisma.prediction.findFirstOrThrow({ where: { userId, scenarioId } });
     const reveal = await answerDecision(userId, scenarioId, 'b', 'I prefer trying the smaller option first.');
     expect(reveal.prediction.id).toBe(savedPrediction.id);
@@ -47,7 +49,10 @@ describe('decision persistence workflow', () => {
     expect(reveal.evaluation).toMatchObject({ choiceCorrect: false });
     expect(await prisma.prediction.count({ where: { userId, scenarioId } })).toBe(1);
     await expect(prisma.evidence.findFirst({ where: { userId, kind: 'counter' } })).resolves.toMatchObject({ sensitivity: 'low' });
-    await expect(prisma.userCorrection.findFirst({ where: { userId, correctionType: 'decision_denial' } })).resolves.toMatchObject({ evidenceId: expect.any(String) });
+    await expect(prisma.userCorrection.findFirst({ where: { userId, correctionType: 'decision_denial' } })).resolves.toMatchObject({ evidenceId: expect.any(String), cognitiveItemId: item.id });
+    const correctionLink = await prisma.cognitiveItemEvidence.findFirstOrThrow({ where: { cognitiveItemId: item.id, polarity: 'counter' } });
+    expect(correctionLink.note).toContain('contradicted');
+    await expect(prisma.cognitiveItem.findUniqueOrThrow({ where: { id: item.id } })).resolves.toMatchObject({ confidence: 0.55 });
   });
 
   it('excludes expired evidence and expired cognitive items from decision context', async () => {
