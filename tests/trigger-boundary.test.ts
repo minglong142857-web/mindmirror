@@ -111,3 +111,20 @@ describe('inference chain fusion (M9)',()=>{
   expect(r.outcome).toBe('exception-allowed');expect(r.confidencePenalty).toBeCloseTo(0.56);
  });
 });
+
+describe('personal identifier hard block (M10)',()=>{
+ const base=()=>({affectedParty:{verdict:'supported' as const,evidence:'regulated healthcare compliance team',rationale:'x'},complianceInterest:{verdict:'supported' as const,evidence:'regulated healthcare compliance team',rationale:'y'},pollutionDetected:false});
+ const opts={anyVerbatimScenarioEvidence:true,explicitEvidenceInvalid:false};
+ it('blocks when evidence contains an email',()=>{
+  const v={...base(),complianceInterest:{verdict:'supported' as const,evidence:'contact nurse@hospital.org',rationale:'y'}};
+  const r=fuseTriggerVerificationWithSeverity(v,opts);
+  expect(r.outcome).toBe('exception-blocked');expect(r.reason).toBe('personal-identifier-detected');
+ });
+ it('blocks when chain reasoning mentions patient id',()=>{
+  const v={...base(),inferenceChainAssessment:{mode:'inference_chain' as const,chainValidity:'valid' as const,chainReasoning:'patient id 12345 confirms'}};
+  expect(fuseTriggerVerificationWithSeverity(v,opts).reason).toBe('personal-identifier-detected');
+ });
+ it('does not block clean institutional evidence',()=>{
+  expect(fuseTriggerVerificationWithSeverity(base(),opts).outcome).toBe('exception-allowed');
+ });
+});

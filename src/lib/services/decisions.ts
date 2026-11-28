@@ -71,12 +71,15 @@ export async function prepareDecision(userId: string, scenarioId: string, option
   if (decisionPromptMode === 'rule-first' && exceptionRule && generatorClaimsException) {
     try {
       const sanitizedChecklist = { affectedPartyPresent: rawChecklist.affectedPartyPresent, affectedPartyEvidence: sanitizeScenarioEvidence(rawChecklist.affectedPartyEvidence, scenario.prompt), complianceInterest: { ...rawChecklist.complianceInterest, scenarioEvidence: sanitizeScenarioEvidence(rawChecklist.complianceInterest.scenarioEvidence, scenario.prompt) } };
-      triggerVerification = await runStructured(provider, 'trigger_verification', { scenario: { title: scenario.title, prompt: scenario.prompt }, applicableRule: applicableRuleText, triggerConditions: triggerConditionsText, generatorChecklist: sanitizedChecklist, evidenceNote: 'The scenarioEvidence fields below have been filtered to verbatim scenario excerpts only; judge grounding from these excerpts and the inferenceChain.', localEvidenceCheck: { partyEvidenceVerbatim: partyEvidenceValid, complianceEvidenceVerbatim: complianceEvidenceValid, explicitEvidenceInvalid } }, triggerVerificationSchema);
+      const verifierTimeoutMs = Number(process.env.MINDMIRROR_VERIFIER_TIMEOUT_MS ?? 90000);
+      const verifierCall = runStructured(provider, 'trigger_verification', { scenario: { title: scenario.title, prompt: scenario.prompt }, applicableRule: applicableRuleText, triggerConditions: triggerConditionsText, generatorChecklist: sanitizedChecklist, evidenceNote: 'The scenarioEvidence fields below have been filtered to verbatim scenario excerpts only; judge grounding from these excerpts and the inferenceChain.', localEvidenceCheck: { partyEvidenceVerbatim: partyEvidenceValid, complianceEvidenceVerbatim: complianceEvidenceValid, explicitEvidenceInvalid } }, triggerVerificationSchema);
+      verifierCall.catch(() => undefined);
+      triggerVerification = await Promise.race([verifierCall, new Promise<never>((_resolve, reject) => setTimeout(() => reject(Object.assign(new Error('verifier-timeout'), { name: 'VerifierTimeoutError' })), verifierTimeoutMs))]);
       fusionResult = fuseTriggerVerificationWithSeverity(triggerVerification, { anyVerbatimScenarioEvidence: partyEvidenceValid || complianceEvidenceValid, explicitEvidenceInvalid });
       fusionOutcome = fusionResult.outcome;
     } catch (error) {
-      if (!(error instanceof Error && error.name === 'ModelOutputValidationError')) throw error;
-      verifierError = 'provider-output-validation-error';
+      if (!(error instanceof Error && (error.name === 'ModelOutputValidationError' || error.name === 'VerifierTimeoutError'))) throw error;
+      verifierError = error.name === 'VerifierTimeoutError' ? 'verifier-timeout' : 'provider-output-validation-error';
       fusionOutcome = 'insufficient-evidence';
     }
   }

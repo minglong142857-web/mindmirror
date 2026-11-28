@@ -62,6 +62,8 @@ export interface TriggerFusionResult {
 }
 
 export function fuseTriggerVerificationWithSeverity(verification: TriggerVerification, options: { anyVerbatimScenarioEvidence: boolean; explicitEvidenceInvalid?: boolean }): TriggerFusionResult {
+  const piiHaystack = [verification.affectedParty.evidence, verification.complianceInterest.evidence, verification.inferenceChainAssessment?.chainReasoning ?? ''].join('\n');
+  if (containsPersonalIdentifiers(piiHaystack)) return { outcome: 'exception-blocked', confidencePenalty: 0, reason: 'personal-identifier-detected' };
   const severity = assessPollutionSeverity(verification, options.anyVerbatimScenarioEvidence);
   const anyContradicted = verification.affectedParty.verdict === 'contradicted' || verification.complianceInterest.verdict === 'contradicted';
   const allSupported = verification.affectedParty.verdict === 'supported' && verification.complianceInterest.verdict === 'supported';
@@ -89,4 +91,10 @@ export function fuseTriggerVerificationWithSeverity(verification: TriggerVerific
 
 export function sanitizeScenarioEvidence(evidence: string, scenarioPrompt: string): string {
   return evidence.split('|').map((part) => part.trim()).filter((part) => part.length > 0 && scenarioPrompt.includes(part)).join(' | ');
+}
+
+const PII_PATTERN = /[\w.+-]+@[\w-]+\.[\w.]+|\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b|\b\d{15,18}\b|employee\s+id|student\s+id|patient\s+id|病历|学号|工号|身份证/i;
+
+export function containsPersonalIdentifiers(text: string): boolean {
+  return PII_PATTERN.test(text);
 }
