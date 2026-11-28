@@ -22,7 +22,8 @@
     "verify:interview-loop": "node --import tsx scripts/run-live-interview-loop.ts",
     "verify:technical": "npm run lint && npm run typecheck && npm run test && npm run eval:prediction && npm run build",
     "report:cost": "node --import tsx scripts/report-cost.ts",
-    "experiment:simulated-user": "node --import tsx scripts/run-simulated-user-validation.ts"
+    "experiment:simulated-user": "node --import tsx scripts/run-simulated-user-validation.ts",
+    "summarize:simulated-user": "node --import tsx scripts/summarize-simulated-user-runs.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.0.0",
