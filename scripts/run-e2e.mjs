@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 
 const database = join(mkdtempSync(join(tmpdir(), 'mindmirror-e2e-')), 'test.db');
 const env = { ...process.env, DATABASE_URL: pathToFileURL(database).href };
-for (const key of ['OPENAI_API_KEY', 'OPENAI_MODEL', 'OPENAI_BASE_URL', 'RESPONSES_API_KEY', 'ALTAPI_API_KEY']) env[key] = '';
+for (const key of ['OPENAI_API_KEY', 'OPENAI_MODEL', 'OPENAI_BASE_URL', 'RESPONSES_API_KEY', 'RESPONSES_API_KEY']) env[key] = '';
 
 const nextEnv = existsSync('next-env.d.ts') ? readFileSync('next-env.d.ts') : null;
 try {

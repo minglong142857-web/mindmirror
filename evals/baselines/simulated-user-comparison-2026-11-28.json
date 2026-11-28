@@ -1,7 +1,7 @@
 {
   "createdAt": "2026-11-28T07:19:27.867Z",
   "note": "Three-persona simulated-user comparison. Small sample; user simulator statements may vary in directness.",
-  "schoolQwen35": {
+  "qwen35": {
     "engineProvider": "OpenAI-compatible API",
     "aggregate": {
       "personas": 3,

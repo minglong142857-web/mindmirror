@@ -5,7 +5,7 @@
 
 ## Question
 
-Why did school `Qwen3.5-35B-A3B` abstain on all six hard-persona decisions even though its raw candidate choices were often correct?
+Why did `Qwen3.5-35B-A3B` abstain on all six hard-persona decisions even though its raw candidate choices were often correct?
 
 ## First correction to the comparison report
 
@@ -131,7 +131,7 @@ More precisely:
 - the invalid ids were not random: they were exactly the evidence ids shown in the same context objects;
 - sol used the correct `itemId` field on every controlled prediction.
 
-Caveat: upstream extraction quality may still affect real end-to-end accuracy, especially for noisy implicit evidence; for example, some Qwen items were narrower or more episodic than the hidden rules. But missing links are not the explanation here: the original school run already had links for every item, and the controlled run shows the citation failure persists even with perfect fixed links.
+Caveat: upstream extraction quality may still affect real end-to-end accuracy, especially for noisy implicit evidence; for example, some Qwen items were narrower or more episodic than the hidden rules. But missing links are not the explanation here: the original Qwen run already had links for every item, and the controlled run shows the citation failure persists even with perfect fixed links.
 
 ## Design implication
 

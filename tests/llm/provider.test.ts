@@ -61,9 +61,9 @@ describe('model provider boundary', () => {
 
 describe('OpenAI Responses provider', () => {
   it('posts a compact Responses API payload and parses output_text JSON', async () => {
-    vi.stubEnv('ALTAPI_API_KEY', 'test-key');
-    vi.stubEnv('ALTAPI_MODEL', 'gpt-6.2-sol');
-    vi.stubEnv('ALTAPI_EFFORT', 'high');
+    vi.stubEnv('RESPONSES_API_KEY', 'test-key');
+    vi.stubEnv('RESPONSES_MODEL', 'gpt-6.2-sol');
+    vi.stubEnv('RESPONSES_EFFORT', 'high');
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       output_text: '{"hypotheses":[]}',
     }), { status: 200 }));
@@ -73,7 +73,7 @@ describe('OpenAI Responses provider', () => {
     const schema = z.object({ hypotheses: z.array(z.unknown()) });
     await expect(provider.run('extraction', { text: 'example' }, schema)).resolves.toEqual({ hypotheses: [] });
     const [url, init] = fetchMock.mock.calls[0] as [string, { body: string; headers: Record<string, string> }];
-    expect(url).toBe('https://api.independent-review-api.cc/v1/responses');
+    expect(url).toBe('https://api.openai.com/v1/responses');
     expect(init.headers.authorization).toBe('Bearer test-key');
     const payload = JSON.parse(init.body);
     expect(payload).toMatchObject({ model: 'gpt-6.2-sol', stream: false, store: false, reasoning: { effort: 'high' } });
@@ -82,7 +82,7 @@ describe('OpenAI Responses provider', () => {
   });
 
   it('accepts nested output content when output_text is absent', async () => {
-    vi.stubEnv('ALTAPI_API_KEY', 'test-key');
+    vi.stubEnv('RESPONSES_API_KEY', 'test-key');
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       output: [{ content: [{ type: 'output_text', text: '{"answer":"ok"}' }] }],
     }), { status: 200 }));
@@ -96,7 +96,7 @@ describe('OpenAI Responses provider', () => {
 
 describe('Responses provider telemetry aggregation', () => {
   it('accumulates token usage and latency across multiple calls', async () => {
-    vi.stubEnv('ALTAPI_API_KEY', 'test-key');
+    vi.stubEnv('RESPONSES_API_KEY', 'test-key');
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(new Response(JSON.stringify({ output_text: '{"answer":"one"}', usage: { input_tokens: 10, output_tokens: 5, total_tokens: 15 } }), { status: 200 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ output_text: '{"answer":"two"}', usage: { input_tokens: 20, output_tokens: 7, total_tokens: 27 } }), { status: 200 }));

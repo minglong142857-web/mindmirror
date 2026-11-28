@@ -27,7 +27,7 @@ Legacy behavior remains available only as an experiment override so old and new 
 - Variants:
   - `legacy`: evidence entries include generic `id` plus `itemId`
   - `revised`: evidence entries omit generic `id` and retain `itemId`
-- Engines: school `Qwen3.5-35B-A3B`, sol `gpt-6.2-sol`
+- Engines: `Qwen3.5-35B-A3B`, sol `gpt-6.2-sol`
 - Repetitions: 3 rounds
 - Total per variant per engine: 2 personas × 3 scenarios × 3 rounds = 18 predictions
 

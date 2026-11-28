@@ -21,7 +21,7 @@ async function main() {
   const byPurpose = Object.fromEntries(Object.entries(Object.groupBy(rows, (row) => row.purpose)).map(([purpose, group]) => [purpose, group!.reduce((sum, row) => ({ inputTokens: sum.inputTokens + row.inputTokens, outputTokens: sum.outputTokens + row.outputTokens, totalTokens: sum.totalTokens + row.totalTokens, runs: sum.runs + 1 }), { inputTokens: 0, outputTokens: 0, totalTokens: 0, runs: 0 })]));
   const report = {
     generatedAt: new Date().toISOString(),
-    pricingAssumption: 'simple-estimate-not-invoice; independent-review simple rates input $0.5/M output $2.5/M, 7.2 CNY/USD',
+    pricingAssumption: 'simple-estimate-not-invoice; sol simple rates input $0.5/M output $2.5/M, 7.2 CNY/USD',
     rowsWithUsage: rows.length,
     totals,
     estimatedCost: estimateTextCost(totals, { inputUsdPerMillion: 0.5, outputUsdPerMillion: 2.5 }),

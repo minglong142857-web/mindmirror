@@ -20,15 +20,15 @@ async function main() {
   const actualChoice = 'ship small verified benchmark';
   const config = {
     live,
-    keyConfigured: Boolean(process.env.RESPONSES_API_KEY ?? process.env.ALTAPI_API_KEY),
-    model: process.env.RESPONSES_MODEL ?? process.env.ALTAPI_MODEL ?? 'gpt-6.2-sol',
+    keyConfigured: Boolean(process.env.RESPONSES_API_KEY),
+    model: process.env.RESPONSES_MODEL ?? 'gpt-6.2-sol',
     provenance: 'synthetic',
   };
   if (!live) {
     process.stdout.write(`${JSON.stringify({ mode: 'dry-run', config, options, actualChoice }, null, 2)}\n`);
     return;
   }
-  if (!config.keyConfigured) throw new Error('Missing RESPONSES_API_KEY or ALTAPI_API_KEY.');
+  if (!config.keyConfigured) throw new Error('Missing RESPONSES_API_KEY.');
   const [{ prisma }, { prepareDecision, answerDecision }, { OpenAIResponsesProvider }] = await Promise.all([
     import('../src/lib/db/prisma'),
     import('../src/lib/services/decisions'),

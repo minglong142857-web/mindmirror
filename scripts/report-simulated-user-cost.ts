@@ -36,7 +36,7 @@ async function main() {
     const isResponses = String(report.engineProvider).includes('Responses');
     const pricing = isResponses ? { inputUsdPerMillion: 0.5, outputUsdPerMillion: 2.5 } : { inputUsdPerMillion: 0, outputUsdPerMillion: 0 };
     const usd = telemetry.inputTokens / 1e6 * pricing.inputUsdPerMillion + telemetry.outputTokens / 1e6 * pricing.outputUsdPerMillion;
-    rows.push({ reportPath: path, engineProvider: report.engineProvider, aggregate: report.aggregate, modelRunRows: modelRuns.length, telemetry, wallClockMs, estimatedCost: { usd: Number(usd.toFixed(8)), cny: Number((usd * 7.2).toFixed(8)), note: isResponses ? 'simple token-rate estimate from per-workflow provider telemetry, not invoice' : 'school endpoint treated as zero marginal out-of-pocket cost; token usage is telemetry, not a billing record' } });
+    rows.push({ reportPath: path, engineProvider: report.engineProvider, aggregate: report.aggregate, modelRunRows: modelRuns.length, telemetry, wallClockMs, estimatedCost: { usd: Number(usd.toFixed(8)), cny: Number((usd * 7.2).toFixed(8)), note: isResponses ? 'simple token-rate estimate from per-workflow provider telemetry, not invoice' : 'Qwen endpoint treated as zero marginal out-of-pocket cost; token usage is telemetry, not a billing record' } });
   }
   process.stdout.write(JSON.stringify({ generatedAt: new Date().toISOString(), rows }, null, 2) + '\n');
   await prisma.$disconnect();

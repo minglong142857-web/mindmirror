@@ -19,7 +19,7 @@ async function main() {
     process.stdout.write(`${JSON.stringify({ mode: 'dry-run', design: 'interview extraction -> hypothesis update -> probe gate -> persisted evidence/correction audit' }, null, 2)}\n`);
     return;
   }
-  if (!process.env.RESPONSES_API_KEY && !process.env.ALTAPI_API_KEY) throw new Error('Missing RESPONSES_API_KEY or ALTAPI_API_KEY.');
+  if (!process.env.RESPONSES_API_KEY && !process.env.RESPONSES_API_KEY) throw new Error('Missing RESPONSES_API_KEY.');
   const [{ prisma }, { submitInterview }, { OpenAIResponsesProvider }] = await Promise.all([
     import('../src/lib/db/prisma'), import('../src/lib/services/interview'), import('../src/lib/llm/providers/openai-responses'),
   ]);

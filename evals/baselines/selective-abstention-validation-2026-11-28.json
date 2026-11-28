@@ -1,7 +1,7 @@
 {
   "createdAt": "2026-11-28T16:28:00+08:00",
   "note": "First frozen-fixture validation after implementing selective abstention. Single run per engine.",
-  "schoolQwen35": {
+  "qwen35": {
     "accuracy": 0.5,
     "groundedAccuracy": 0.5,
     "abstentionRate": 0.5555555555555555,

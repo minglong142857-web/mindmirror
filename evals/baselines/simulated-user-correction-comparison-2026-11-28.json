@@ -1,7 +1,7 @@
 {
   "createdAt": "2026-11-28T07:36:33.601Z",
   "note": "Three-persona comparison with immediate same-scenario correction retest. Single run; stochastic.",
-  "schoolQwen35": {
+  "qwen35": {
     "engineProvider": "OpenAI-compatible API",
     "aggregate": {
       "personas": 3,

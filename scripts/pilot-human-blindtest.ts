@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-for (const key of ['OPENAI_API_KEY','OPENAI_MODEL','OPENAI_BASE_URL','RESPONSES_API_KEY','ALTAPI_API_KEY']) process.env[key]='';
+for (const key of ['OPENAI_API_KEY','OPENAI_MODEL','OPENAI_BASE_URL','RESPONSES_API_KEY','RESPONSES_API_KEY']) process.env[key]='';
 const dir=mkdtempSync(join(tmpdir(),'mindmirror-human-pilot-'));
 process.env.DATABASE_URL=pathToFileURL(join(dir,'pilot.db')).href;
 function setup(args:string[]){const r=spawnSync(process.execPath,args,{encoding:'utf8',env:process.env});if(r.stdout)process.stderr.write(r.stdout);if(r.stderr)process.stderr.write(r.stderr);if(r.status)throw new Error(args.join(' '))}

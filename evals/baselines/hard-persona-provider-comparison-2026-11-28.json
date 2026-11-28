@@ -114,7 +114,7 @@
       "estimatedCost": {
         "usd": 0,
         "cny": 0,
-        "note": "school endpoint treated as zero marginal out-of-pocket cost; token usage is telemetry, not a billing record"
+        "note": "Qwen endpoint treated as zero marginal out-of-pocket cost; token usage is telemetry, not a billing record"
       },
       "preAbstentionChoiceAudit": {
         "correctCount": 4,

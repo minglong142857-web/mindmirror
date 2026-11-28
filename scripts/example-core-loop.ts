@@ -27,7 +27,7 @@ type ContextEntry = {
   polarity?: string;
 };
 
-const providerEnvKeys = ['OPENAI_API_KEY', 'OPENAI_MODEL', 'OPENAI_BASE_URL', 'RESPONSES_API_KEY', 'ALTAPI_API_KEY'];
+const providerEnvKeys = ['OPENAI_API_KEY', 'OPENAI_MODEL', 'OPENAI_BASE_URL', 'RESPONSES_API_KEY', 'RESPONSES_API_KEY'];
 for (const key of providerEnvKeys) process.env[key] = '';
 
 const scratchDir = mkdtempSync(join(tmpdir(), 'mindmirror-core-loop-'));

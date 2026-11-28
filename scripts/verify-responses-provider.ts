@@ -30,9 +30,9 @@ function numericUsage(usage: unknown, key: 'input_tokens' | 'output_tokens'): nu
 }
 
 function estimateCost(inputTokens: number, outputTokens: number, baseUrl: string) {
-  const isindependent-review = baseUrl.includes('independent-review-api');
-  const inputPerMillionUsd = Number(process.env.RESPONSES_INPUT_USD_PER_MILLION ?? (isindependent-review ? 0.5 : 0));
-  const outputPerMillionUsd = Number(process.env.RESPONSES_OUTPUT_USD_PER_MILLION ?? (isindependent-review ? 2.5 : 0));
+  const issol = baseUrl.includes('openai');
+  const inputPerMillionUsd = Number(process.env.RESPONSES_INPUT_USD_PER_MILLION ?? (issol ? 0.5 : 0));
+  const outputPerMillionUsd = Number(process.env.RESPONSES_OUTPUT_USD_PER_MILLION ?? (issol ? 2.5 : 0));
   const cnyPerUsd = Number(process.env.RESPONSES_CNY_PER_USD ?? 7.2);
   if (!inputPerMillionUsd && !outputPerMillionUsd) return null;
   const usd = inputTokens / 1e6 * inputPerMillionUsd + outputTokens / 1e6 * outputPerMillionUsd;
@@ -49,9 +49,9 @@ async function main() {
   if (!Number.isInteger(repeat) || repeat > 20) throw new Error('--repeat must be an integer from 1 to 20.');
   const provider = new OpenAIResponsesProvider();
   const config = {
-    baseUrl: process.env.RESPONSES_BASE_URL ?? process.env.ALTAPI_BASE_URL ?? 'https://api.independent-review-api.cc/v1',
-    model: process.env.RESPONSES_MODEL ?? process.env.ALTAPI_MODEL ?? 'gpt-6.2-sol',
-    effort: process.env.RESPONSES_EFFORT ?? process.env.ALTAPI_EFFORT ?? 'high',
+    baseUrl: process.env.RESPONSES_BASE_URL ?? 'https://api.openai.com/v1',
+    model: process.env.RESPONSES_MODEL ?? 'gpt-6.2-sol',
+    effort: process.env.RESPONSES_EFFORT ?? 'high',
     keyConfigured: OpenAIResponsesProvider.configured(),
     live,
     benchmarkId: benchmarkFile.benchmarkId,
@@ -62,7 +62,7 @@ async function main() {
     process.stdout.write(`${JSON.stringify({ mode: 'dry-run', config, inputs: Object.fromEntries(purposes.map((purpose) => [purpose, cases[purpose]])) }, null, 2)}\n`);
     return;
   }
-  if (!config.keyConfigured) throw new Error('Missing RESPONSES_API_KEY or ALTAPI_API_KEY.');
+  if (!config.keyConfigured) throw new Error('Missing RESPONSES_API_KEY.');
   const startedAt = new Date();
   type CheckResult =
     | { purpose: ModelPurpose; repetition: number; success: true; output: unknown; meta: { model: string; effort: string; latencyMs: number; usage?: unknown } }

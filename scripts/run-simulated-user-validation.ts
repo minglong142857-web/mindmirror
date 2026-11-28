@@ -63,7 +63,7 @@ function engineProvider(): ModelProvider {
 }
 
 async function main() {
-  if (!usingFixture && !process.env.RESPONSES_API_KEY && !process.env.ALTAPI_API_KEY) throw new Error('User simulator requires RESPONSES_API_KEY or ALTAPI_API_KEY.');
+  if (!usingFixture && !process.env.RESPONSES_API_KEY && !process.env.RESPONSES_API_KEY) throw new Error('User simulator requires RESPONSES_API_KEY.');
   if (process.env.SIM_ENGINE_PROVIDER === 'chat' && (!process.env.OPENAI_API_KEY || !process.env.OPENAI_MODEL)) throw new Error('Chat engine requires OPENAI_API_KEY and OPENAI_MODEL.');
   const [{ prisma }, { submitInterview }, { prepareDecision, answerDecision }] = await Promise.all([
     import('../src/lib/db/prisma'), import('../src/lib/services/interview'), import('../src/lib/services/decisions'),

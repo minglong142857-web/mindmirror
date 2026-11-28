@@ -58,14 +58,14 @@ export class OpenAIResponsesProvider implements ModelProvider {
   readonly label = 'OpenAI-compatible Responses API';
   lastRunMeta?: ResponsesRunMeta;
   private telemetry = { calls: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, latencyMs: 0, purposes: {} as Record<string, number> };
-  private readonly apiKey = process.env.RESPONSES_API_KEY ?? process.env.ALTAPI_API_KEY;
-  private readonly baseUrl = (process.env.RESPONSES_BASE_URL ?? process.env.ALTAPI_BASE_URL ?? 'https://api.independent-review-api.cc/v1').replace(/\/$/, '');
-  private readonly model = process.env.RESPONSES_MODEL ?? process.env.ALTAPI_MODEL ?? 'gpt-6.2-sol';
-  private readonly effort = process.env.RESPONSES_EFFORT ?? process.env.ALTAPI_EFFORT ?? 'high';
+  private readonly apiKey = process.env.RESPONSES_API_KEY;
+  private readonly baseUrl = (process.env.RESPONSES_BASE_URL ?? 'https://api.openai.com/v1').replace(/\/$/, '');
+  private readonly model = process.env.RESPONSES_MODEL ?? 'gpt-6.2-sol';
+  private readonly effort = process.env.RESPONSES_EFFORT ?? 'high';
   private readonly maxOutputTokens = Number(process.env.RESPONSES_MAX_OUTPUT_TOKENS ?? 2400);
 
   static configured(): boolean {
-    return Boolean(process.env.RESPONSES_API_KEY ?? process.env.ALTAPI_API_KEY);
+    return Boolean(process.env.RESPONSES_API_KEY);
   }
 
   getTelemetry() {
@@ -84,7 +84,7 @@ export class OpenAIResponsesProvider implements ModelProvider {
   }
 
   async runWithMeta<T>(purpose: ModelPurpose, input: unknown, schema: z.ZodType<T>): Promise<ResponsesRunResult<T>> {
-    if (!this.apiKey) throw new Error('Responses provider requires RESPONSES_API_KEY or ALTAPI_API_KEY.');
+    if (!this.apiKey) throw new Error('Responses provider requires RESPONSES_API_KEY.');
     const startedAt = Date.now();
     const response = await fetch(`${this.baseUrl}/responses`, {
       method: 'POST',

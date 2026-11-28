@@ -7,7 +7,7 @@
 
 Controlled comparison of two MindMirror engines on frozen simulated-user inputs:
 
-- School NewAPI/OpenAI-compatible engine: `Qwen3.5-35B-A3B`
+- Qwen OpenAI-compatible engine: `Qwen3.5-35B-A3B`
 - sol Responses engine: `gpt-6.2-sol`, high effort
 - User-evidence fixture: `evals/fixtures/simulated-personas-hard.fixture.json`
 - Hard fixture: 2 implicit personas × 3 decision scenarios = 6 decisions per engine
@@ -86,16 +86,16 @@ Diagnosis: the all-abstain outcome is primarily a prediction-stage citation key 
 ## Interpretation
 
 1. Selective abstention is now behaviorally meaningful. Qwen did not merely produce low-confidence answers; it failed the evidence-citation/linked-evidence gate on every hard-persona decision, so the system abstained.
-2. This is a coverage failure, not a selective-accuracy success. Because no school prediction was answerable under the grounding policy, selective accuracy is undefined and all-case accuracy is zero.
+2. This is a coverage failure, not a selective-accuracy success. Because no Qwen prediction was answerable under the grounding policy, selective accuracy is undefined and all-case accuracy is zero.
 3. sol achieved 4/6 correct predictions, and every correct prediction was grounded in at least one valid cognitive item. It did not abstain.
 4. sol still makes person-modeling errors on context-inversion behavior: for `decisive-context-owner`, it chose the more generally intuitive answer in two cases rather than the user's implicit rule.
-5. sol correction adoption was 1.0 on the cases where a correction was created, meaning the correction loop changed the immediate retest prediction. School correction adoption is undefined because abstained predictions do not currently enter the correction-retest path.
+5. sol correction adoption was 1.0 on the cases where a correction was created, meaning the correction loop changed the immediate retest prediction. Qwen correction adoption is undefined because abstained predictions do not currently enter the correction-retest path.
 6. sol is slower and costlier in this benchmark. Qwen completed the hard run in about 70 seconds wall clock versus about 272 seconds for sol.
 
 ## Cost and latency caveats
 
-- School endpoint cost is reported as zero marginal out-of-pocket cost because it is the user-provided OpenAI-compatible endpoint; the token count is provider telemetry, not a billing record.
-- Stored school rows contain total tokens but not reliable input/output splits because the gateway reports OpenAI-style `prompt_tokens`/`completion_tokens` while the original telemetry extraction only recognized Responses-style `input_tokens`/`output_tokens`. `core/cost.ts` has now been fixed for future runs.
+- Qwen endpoint cost is reported as zero marginal out-of-pocket cost because it is the user-provided endpoint; the token count is provider telemetry, not a billing record.
+- Stored Qwen rows contain total tokens but not reliable input/output splits because the gateway reports OpenAI-style `prompt_tokens`/`completion_tokens` while the original telemetry extraction only recognized Responses-style `input_tokens`/`output_tokens`. `core/cost.ts` has now been fixed for future runs.
 - sol cost is a simple token-rate estimate from per-workflow provider telemetry, not an invoice.
 - Latency is the sum of instrumented provider-call latency. End-to-end wall clock is independently derived from report start time to report file write time.
 
@@ -103,7 +103,7 @@ Diagnosis: the all-abstain outcome is primarily a prediction-stage citation key 
 
 Validation reports:
 
-- School hard run: `evals/results/simulated-user-validation-2026-11-28T08-49-29-123Z.json`
+- Qwen hard run: `evals/results/simulated-user-validation-2026-11-28T08-49-29-123Z.json`
 - sol hard run: `evals/results/simulated-user-validation-2026-11-28T08-50-46-293Z.json`
 - Cost/latency aggregation: `evals/results/simulated-user-cost-hard-2026-11-28.json`
 - Frozen paired summary: `evals/baselines/hard-persona-provider-comparison-2026-11-28.json`

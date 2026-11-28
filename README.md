@@ -171,7 +171,7 @@ npm run dev -- --webpack --hostname 127.0.0.1
 
 ```dotenv
 # OpenAI-compatible Responses API（例如 sol）
-RESPONSES_BASE_URL=https://api.independent-review-api.cc/v1
+RESPONSES_BASE_URL=https://api.openai.com/v1
 RESPONSES_MODEL=gpt-6.2-sol
 RESPONSES_EFFORT=high
 RESPONSES_API_KEY=

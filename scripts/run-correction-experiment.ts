@@ -23,7 +23,7 @@ async function main() {
     process.stdout.write(`${JSON.stringify({ mode: 'dry-run', design: 'initial evidence -> wrong prediction -> user correction -> related prediction -> boundary prediction', repeat, live }, null, 2)}\n`);
     return;
   }
-  if (!process.env.RESPONSES_API_KEY && !process.env.ALTAPI_API_KEY) throw new Error('Missing RESPONSES_API_KEY or ALTAPI_API_KEY.');
+  if (!process.env.RESPONSES_API_KEY && !process.env.RESPONSES_API_KEY) throw new Error('Missing RESPONSES_API_KEY.');
   const [{ prisma }, { prepareDecision, answerDecision }, { OpenAIResponsesProvider }] = await Promise.all([
     import('../src/lib/db/prisma'), import('../src/lib/services/decisions'), import('../src/lib/llm/providers/openai-responses'),
   ]);

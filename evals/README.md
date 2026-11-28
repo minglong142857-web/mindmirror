@@ -70,7 +70,7 @@ npm run verify:responses -- --live --all --repeat=3
 Required `.env` values:
 
 ```dotenv
-RESPONSES_BASE_URL=https://api.independent-review-api.cc/v1
+RESPONSES_BASE_URL=https://api.openai.com/v1
 RESPONSES_MODEL=gpt-6.2-sol
 RESPONSES_EFFORT=high
 RESPONSES_API_KEY=your-key

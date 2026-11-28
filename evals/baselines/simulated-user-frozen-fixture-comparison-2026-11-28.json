@@ -1,7 +1,7 @@
 {
   "createdAt": "2026-11-28T15:45:00+08:00",
   "note": "Frozen fixture comparison; same evidence statements across engines; single run.",
-  "schoolQwen35": {
+  "qwen35": {
     "accuracy": 0.7777777777777777,
     "groundedAccuracy": 0.5555555555555555,
     "evidenceCitationRate": 0.7777777777777777,
