@@ -16,19 +16,11 @@ function loadDotEnv(path = '.env') {
   }
 }
 
-const syntheticEvidence = 'The researcher repeatedly prefers evidence-backed narrow validation over broad claims, but acts quickly in familiar incident response.';
-const cases: Record<ModelPurpose, unknown> = {
-  chat_reply: { message: 'What should I verify first?', context: { evidence: [{ id: 'synthetic-1', summary: syntheticEvidence, sensitivity: 'low' }] } },
-  extraction: { text: 'When work is uncertain, I usually list unknowns before committing. In familiar incidents, however, I act immediately and check afterwards.' },
-  hypothesis_update: { hypotheses: [{ itemId: 'h1', claim: 'Prefers planning under uncertainty', status: 'hypothesis', confidence: 0.4 }], newEvidence: syntheticEvidence },
-  probe_design: { competingHypotheses: [{ itemId: 'h1', claim: 'Always plans before acting' }, { itemId: 'h2', claim: 'Plans only when the domain is unfamiliar' }], evidenceSummary: syntheticEvidence },
-  decision_prediction: {
-    scenario: { title: 'Synthetic provider contract check', prompt: 'A cautious researcher has only one weekend. Should they ship a broad demo or a small verified benchmark?', options: ['ship broad demo', 'ship small verified benchmark'] },
-    context: { evidence: [{ id: 'synthetic-1', summary: syntheticEvidence, sensitivity: 'low' }] },
-  },
-  shadow_generation: { task: 'Write a two-sentence project update.', styleContext: ['concise', 'evidence-first', 'plain language'] },
-  evaluation: { prediction: { choice: 'ship small verified benchmark', reason: 'Evidence-backed narrow validation is preferred.', confidence: 0.8 }, outcome: { choice: 'ship small verified benchmark', reason: 'A narrow benchmark can be verified within the weekend.' } },
-};
+const benchmarkFile = z.object({
+  benchmarkId: z.string(),
+  cases: z.record(z.string(), z.unknown()),
+}).parse(JSON.parse(readFileSync('evals/benchmarks/synthetic-provider-contract.v1.json', 'utf8')));
+const cases = benchmarkFile.cases as Record<ModelPurpose, unknown>;
 
 function numericUsage(usage: unknown, key: 'input_tokens' | 'output_tokens'): number {
   if (!usage || typeof usage !== 'object') return 0;
@@ -61,6 +53,7 @@ async function main() {
     effort: process.env.RESPONSES_EFFORT ?? process.env.ALTAPI_EFFORT ?? 'high',
     keyConfigured: OpenAIResponsesProvider.configured(),
     live,
+    benchmarkId: benchmarkFile.benchmarkId,
     purposes,
     repeat,
   };

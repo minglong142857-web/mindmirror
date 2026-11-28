@@ -1,0 +1,17 @@
+{
+  "benchmarkId": "synthetic-provider-contract-v1",
+  "frozenAt": "2026-11-28",
+  "syntheticEvidence": "The researcher repeatedly prefers evidence-backed narrow validation over broad claims, but acts quickly in familiar incident response.",
+  "cases": {
+    "chat_reply": { "message": "What should I verify first?", "context": { "evidence": [{ "id": "synthetic-1", "summary": "The researcher repeatedly prefers evidence-backed narrow validation over broad claims, but acts quickly in familiar incident response.", "sensitivity": "low" }] } },
+    "extraction": { "text": "When work is uncertain, I usually list unknowns before committing. In familiar incidents, however, I act immediately and check afterwards." },
+    "hypothesis_update": { "hypotheses": [{ "itemId": "h1", "claim": "Prefers planning under uncertainty", "status": "hypothesis", "confidence": 0.4 }], "newEvidence": "The researcher repeatedly prefers evidence-backed narrow validation over broad claims, but acts quickly in familiar incident response." },
+    "probe_design": { "competingHypotheses": [{ "itemId": "h1", "claim": "Always plans before acting" }, { "itemId": "h2", "claim": "Plans only when the domain is unfamiliar" }], "evidenceSummary": "The researcher repeatedly prefers evidence-backed narrow validation over broad claims, but acts quickly in familiar incident response." },
+    "decision_prediction": {
+      "scenario": { "title": "Synthetic provider contract check", "prompt": "A cautious researcher has only one weekend. Should they ship a broad demo or a small verified benchmark?", "options": ["ship broad demo", "ship small verified benchmark"] },
+      "context": { "evidence": [{ "id": "synthetic-1", "summary": "The researcher repeatedly prefers evidence-backed narrow validation over broad claims, but acts quickly in familiar incident response.", "sensitivity": "low" }] }
+    },
+    "shadow_generation": { "task": "Write a two-sentence project update.", "styleContext": ["concise", "evidence-first", "plain language"] },
+    "evaluation": { "prediction": { "choice": "ship small verified benchmark", "reason": "Evidence-backed narrow validation is preferred.", "confidence": 0.8 }, "outcome": { "choice": "ship small verified benchmark", "reason": "A narrow benchmark can be verified within the weekend." } }
+  }
+}
