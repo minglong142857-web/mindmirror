@@ -34,21 +34,33 @@ async function main(){
  const stamp=new Date().toISOString().replace(/[:.]/g,'-');
  const rowsPath=`evals/results/learning-curve-rows-${stamp}.jsonl`;
  const personaLimit=argNum('personas',fixture.personas.length), questionLimit=argNum('questions',6), workers=argNum('workers',4), offset=argNum('offset',0);
- const personas=fixture.personas.slice(offset,offset+personaLimit);
+ const personaIdsArg=(process.argv.find(a=>a.startsWith('--personaIds='))??'').split('=')[1];
+ const stageArg=(process.argv.find(a=>a.startsWith('--stages='))??'').split('=')[1];
+ const selectedStages=stageArg?stageArg.split(',').map(Number):null;
+ const skipA=process.argv.includes('--skipA=1')||process.argv.includes('--skipA');
+ let personas=fixture.personas.slice(offset,offset+personaLimit);
+ if(personaIdsArg){const wanted=new Set(personaIdsArg.split(','));personas=fixture.personas.filter(p=>wanted.has(p.id));}
  const started=Date.now();
  async function runPersona(persona:Persona){
   const provider=new OpenAICompatibleProvider();
   const rows=[] as Record<string,unknown>[];
   const scenarioOnlyCache=new Map<string,Record<string,unknown>>();
   const questions=fixture.questions.filter(q=>q.personaId===persona.id).slice(0,questionLimit);
-  for(const stage of stages){
+  for(const stage of (selectedStages??stages)){
    const user=await prisma.user.create({data:{email:`learning-${persona.id}-${stage}-${Date.now()}@mindmirror.invalid`,name:`Learning ${persona.id} stage ${stage}`}});
    const transcript=persona.dialogue.filter(t=>t.round<=stage);
-   for(const turn of transcript) await submitInterview(user.id,turn.text,{title:`${persona.id} round ${turn.round}`,scope:'learning curve synthetic',sensitivity:'low'},{provider,skipProbe:true});
+   for(const turn of transcript) {
+    try {
+     await submitInterview(user.id,turn.text,{title:`${persona.id} round ${turn.round}`,scope:'learning curve synthetic',sensitivity:'low'},{provider,skipProbe:true});
+    } catch (error) {
+     console.error(JSON.stringify({ingestionError:true,personaId:persona.id,stage,round:turn.round,error:error instanceof Error?error.message:String(error)}));
+    }
+   }
    for(const question of questions){
     const scenario=await prisma.decisionScenario.create({data:{userId:user.id,title:question.title,prompt:question.prompt,options:question.options,contextTags:['learning-curve',persona.id,question.type,`stage-${stage}`],provenance:'synthetic',status:'ready'}});
     const inputBase={scenario:{title:question.title,prompt:question.prompt,options:question.options}};
     for(const arm of ['A','B','C'] as const){
+     if(skipA&&arm==='A') continue;
      const cacheKey=`${persona.id}:${question.id}`;
      if(arm==='A'&&stage>0&&scenarioOnlyCache.has(cacheKey)){
       const cached=scenarioOnlyCache.get(cacheKey)!;
