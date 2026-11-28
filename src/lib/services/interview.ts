@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { prisma } from '../db/prisma';
 import { chooseProbe } from '../../../core/active-probe';
 import { selectContextEvidence } from '../../../core/context-budget';
-import { capConfidence, maxConfidenceForEvidenceCount } from '../../../core/confidence-policy';
+import { capConfidence, capStatusForEvidenceCount, maxConfidenceForEvidenceCount } from '../../../core/confidence-policy';
 import { findDuplicateHypothesis } from '../../../core/hypothesis-dedupe';
 import { buildModelContext } from '../llm/context';
 import { extractionSchema, hypothesisUpdateSchema, probeDesignSchema } from '../llm/schemas';
@@ -93,7 +93,7 @@ export async function submitInterview(userId: string, text: string, context: unk
       if (!row) continue;
       const evidenceCount = await tx.cognitiveItemEvidence.count({ where: { cognitiveItemId: item.id } }) + 1;
       const cappedConfidence = Math.min(Math.max(0, Math.min(1, row.confidence)), maxConfidenceForEvidenceCount(evidenceCount));
-      await tx.cognitiveItem.update({ where: { id: item.id }, data: { title: row.claim?.trim() || item.title, scope: row.scope?.trim() || item.scope, status: row.status, confidence: cappedConfidence } });
+      await tx.cognitiveItem.update({ where: { id: item.id }, data: { title: row.claim?.trim() || item.title, scope: row.scope?.trim() || item.scope, status: capStatusForEvidenceCount(row.status, evidenceCount), confidence: cappedConfidence } });
       const polarity = row.status === 'rejected' || row.status === 'disputed' ? 'counter' : row.status === 'supported' || row.status === 'confirmed' ? 'support' : 'context';
       await tx.cognitiveItemEvidence.upsert({
         where: { cognitiveItemId_evidenceId: { cognitiveItemId: item.id, evidenceId: evidence.id } },

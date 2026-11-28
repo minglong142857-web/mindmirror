@@ -37,7 +37,7 @@ High-sensitivity interview submissions are stored locally without provider infer
 
 ## Confidence policy
 
-Hypothesis confidence is capped by evidence count. Decision prediction confidence additionally uses:
+Hypothesis confidence is capped by evidence count, and positive status labels are capped conservatively: `supported` requires at least two evidence links and `confirmed` requires at least four. Decision prediction confidence additionally uses:
 
 1. validation of model-reported `usedItemIds` against actual context items;
 2. an evidence-count cap based on linked evidence for those items;

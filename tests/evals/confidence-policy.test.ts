@@ -8,3 +8,11 @@ describe('confidence policy', () => {
     expect(capConfidence(0.95, 2)).toBe(0.75);
   });
 });
+
+it('caps positive hypothesis status by evidence count', async () => {
+  const { capStatusForEvidenceCount } = await import('../../core/confidence-policy');
+  expect(capStatusForEvidenceCount('confirmed', 2)).toBe('supported');
+  expect(capStatusForEvidenceCount('confirmed', 1)).toBe('hypothesis');
+  expect(capStatusForEvidenceCount('supported', 1)).toBe('hypothesis');
+  expect(capStatusForEvidenceCount('rejected', 1)).toBe('rejected');
+});
