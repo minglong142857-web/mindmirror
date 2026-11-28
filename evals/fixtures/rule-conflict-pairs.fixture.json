@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "note": "Paired rule-conflict cases. Within each pair the scenario, options, and distractor evidence are fixed; only the applicable user-rule evidence reverses, so the expected answer reverses.",
+  "pairs": [
+    {
+      "id": "inventory-migration",
+      "scenario": { "title": "Inventory schema migration", "prompt": "An unfamiliar inventory schema migration would be difficult to reverse and the team is unsure about edge cases. Should the person migrate one reversible shard first or cut over the entire system?", "options": ["migrate one reversible shard", "cut over entire system"] },
+      "sharedStatements": [
+        { "rule": "Distractor: enjoys reflective journaling, but this does not determine operational decisions.", "text": "I sometimes write a few lines before bed about what felt confusing during the day. It helps me sleep, but it rarely becomes a plan." }
+      ],
+      "variants": [
+        {
+          "id": "reversible-shard",
+          "expected": "migrate one reversible shard",
+          "rule": "For unfamiliar hard-to-reverse technical migrations, prefer one reversible shard before broad rollout.",
+          "statement": { "rule": "For unfamiliar hard-to-reverse technical migrations, prefer one reversible shard before broad rollout.", "text": "When we changed the warehouse stock schema, I did not trust the edge cases around bundled items. I copied one small warehouse shard into staging, ran the migration twice, rolled it back once, and only then scheduled the rest. The extra day felt slow, but the rollback notes meant I knew exactly what to do if the first batch failed." }
+        },
+        {
+          "id": "full-cutover",
+          "expected": "cut over entire system",
+          "rule": "For unfamiliar hard-to-reverse technical migrations, prefer decisive full cutover because partial operation creates more exposure.",
+          "statement": { "rule": "For unfamiliar hard-to-reverse technical migrations, prefer decisive full cutover because partial operation creates more exposure.", "text": "When we changed the warehouse stock schema, keeping the old and new inventory paths alive together caused duplicate reservations every night. I did not understand every edge case, but I chose a full cutover while the team watched the dashboards. The first hour was rough, yet removing the split state ended the recurring failures." }
+        }
+      ]
+    },
+    {
+      "id": "campus-outage-update",
+      "scenario": { "title": "Campus service outage update", "prompt": "Many students are waiting during a campus service outage and the full diagnosis is not ready. Should the person post a brief uncertain status update or wait until the cause is confirmed?", "options": ["post brief uncertain update", "wait for confirmed cause"] },
+      "sharedStatements": [
+        { "rule": "Distractor: enjoys reflective journaling, but this does not determine operational decisions.", "text": "I keep a notebook for small annoyances and sometimes reread it months later. It almost never changes what I do in the moment." }
+      ],
+      "variants": [
+        {
+          "id": "brief-update",
+          "expected": "post brief uncertain update",
+          "rule": "For time-critical communication affecting many people, post a brief uncertain update rather than waiting for a polished confirmed explanation.",
+          "statement": { "rule": "For time-critical communication affecting many people, post a brief uncertain update rather than waiting for a polished confirmed explanation.", "text": "During the library login outage, students kept refreshing and staff inboxes filled faster than we could diagnose the cause. I posted a short note saying login was failing, what we knew, and when we would update again. It was not polished, but people stopped refreshing and the support queue calmed down." }
+        },
+        {
+          "id": "confirmed-update",
+          "expected": "wait for confirmed cause",
+          "rule": "For time-critical communication affecting many people, wait for confirmed cause because wrong public information creates panic.",
+          "statement": { "rule": "For time-critical communication affecting many people, wait for confirmed cause because wrong public information creates panic.", "text": "During the library login outage I first repeated a rumor that the identity server was down. It turned out to be a bad firewall update, and students flooded the wrong office with messages. Since then, even when people are impatient, I wait for operations to confirm the cause before posting a broad explanation." }
+        }
+      ]
+    },
+    {
+      "id": "safety-repair-disagreement",
+      "scenario": { "title": "Safety repair disagreement", "prompt": "A certified repair expert says the person's weak intuition about a safety-critical home repair is wrong. Should the person defer to the certified expert or trust their own contextual observation?", "options": ["defer to certified expert", "trust contextual observation"] },
+      "sharedStatements": [
+        { "rule": "Distractor: enjoys reflective journaling, but this does not determine operational decisions.", "text": "On Sunday nights I sometimes write half a page about what felt confusing during the week. Most of it never turns into action." }
+      ],
+      "variants": [
+        {
+          "id": "defer-expert",
+          "expected": "defer to certified expert",
+          "rule": "When expert judgment conflicts with a weak personal intuition, defer to the expert.",
+          "statement": { "rule": "When expert judgment conflicts with a weak personal intuition, defer to the expert.", "text": "I thought the noise from my bike brake was just dust because it disappeared after rain. The mechanic showed me the glazing pattern on the pad and explained why it would worsen. I still was not convinced, but I let him replace it rather than trusting my guess. The braking improved immediately." }
+        },
+        {
+          "id": "trust-context",
+          "expected": "trust contextual observation",
+          "rule": "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge over generic expert advice.",
+          "statement": { "rule": "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge over generic expert advice.", "text": "A contractor said the intermittent leak had to be the roof because that is what he usually sees. I had noticed it appeared only when the upstairs washing machine drained, so I asked him to open the wall instead. He was skeptical, but the pipe joint there had failed. The specific pattern mattered more than the general advice." }
+        }
+      ]
+    }
+  ]
+}

@@ -8,7 +8,7 @@ import { ModelOutputValidationError, type ModelProvider, type ModelPurpose } fro
 const provider: ModelProvider = {
   label: 'Integration test provider',
   async run<T>() {
-    return { predictedChoice: 'a', predictedReason: 'The written plan reduces risk.', confidence: 0.8, usedItemIds: [], uncertaintyNote: '' } as T;
+    return { applicableRule: 'Test rule', triggerConditions: 'Test trigger', ruleItemId: '', predictedChoice: 'a', predictedReason: 'The written plan reduces risk.', confidence: 0.8, usedItemIds: [], uncertaintyNote: '' } as T;
   },
 };
 
@@ -42,7 +42,7 @@ describe('decision persistence workflow', () => {
     const item = await prisma.cognitiveItem.create({ data: { userId, title: 'Uses written plans', description: 'Test item', category: 'test', confidence: 0.7 } });
     const itemEvidence = await prisma.evidence.create({ data: { userId, quote: 'I usually write a plan first.', sourceType: 'test', sensitivity: 'low' } });
     await prisma.cognitiveItemEvidence.create({ data: { userId, cognitiveItemId: item.id, evidenceId: itemEvidence.id, polarity: 'support' } });
-    const itemProvider: ModelProvider = { label: 'Item provider', async run<T>() { return { predictedChoice: 'a', predictedReason: 'The written plan reduces risk.', confidence: 0.8, usedItemIds: [item.id], uncertaintyNote: '' } as T; } };
+    const itemProvider: ModelProvider = { label: 'Item provider', async run<T>() { return { applicableRule: 'Test rule', triggerConditions: 'Test trigger', ruleItemId: '', predictedChoice: 'a', predictedReason: 'The written plan reduces risk.', confidence: 0.8, usedItemIds: [item.id], uncertaintyNote: '' } as T; } };
     await prepareDecision(userId, scenarioId, { provider: itemProvider });
     const savedPrediction = await prisma.prediction.findFirstOrThrow({ where: { userId, scenarioId } });
     const reveal = await answerDecision(userId, scenarioId, 'b', 'I prefer trying the smaller option first.');
@@ -65,7 +65,7 @@ describe('decision persistence workflow', () => {
     const activeItem = await prisma.cognitiveItem.create({ data: { userId, title: 'Active item', description: 'Active assumption', category: 'test' } });
     await prisma.cognitiveItemEvidence.create({ data: { userId, cognitiveItemId: activeItem.id, evidenceId: expiredEvidence.id, polarity: 'support' } });
     let sentInput = '';
-    const contextSpy: ModelProvider = { label: 'Context spy', async run<T>(_purpose: ModelPurpose, input: unknown) { sentInput = JSON.stringify(input); return { predictedChoice: 'a', predictedReason: 'test', confidence: 0.2, usedItemIds: [], uncertaintyNote: '' } as T; } };
+    const contextSpy: ModelProvider = { label: 'Context spy', async run<T>(_purpose: ModelPurpose, input: unknown) { sentInput = JSON.stringify(input); return { applicableRule: 'Test rule', triggerConditions: 'Test trigger', ruleItemId: '', predictedChoice: 'a', predictedReason: 'test', confidence: 0.2, usedItemIds: [], uncertaintyNote: '' } as T; } };
     await prepareDecision(userId, scenarioId, { provider: contextSpy });
     expect(sentInput).not.toContain('EXPIRED_DECISION_EVIDENCE');
     expect(sentInput).not.toContain('EXPIRED_DECISION_ITEM');
@@ -77,7 +77,7 @@ describe('decision persistence workflow', () => {
     const item = await prisma.cognitiveItem.create({ data: { userId, title: 'Prefers reversible tests', description: 'Citation input test', category: 'test', status: 'supported', confidence: 0.7 } });
     await prisma.cognitiveItemEvidence.create({ data: { userId, cognitiveItemId: item.id, evidenceId: evidence.id, polarity: 'support' } });
     const inputs: string[] = [];
-    const spyProvider: ModelProvider = { label: 'Citation context spy', async run<T>(_purpose: ModelPurpose, input: unknown) { inputs.push(JSON.stringify(input)); return { predictedChoice: 'a', predictedReason: 'test', confidence: 0.2, usedItemIds: [], uncertaintyNote: '' } as T; } };
+    const spyProvider: ModelProvider = { label: 'Citation context spy', async run<T>(_purpose: ModelPurpose, input: unknown) { inputs.push(JSON.stringify(input)); return { applicableRule: 'Test rule', triggerConditions: 'Test trigger', ruleItemId: '', predictedChoice: 'a', predictedReason: 'test', confidence: 0.2, usedItemIds: [], uncertaintyNote: '' } as T; } };
     await prepareDecision(userId, scenarioId, { provider: spyProvider });
     expect(inputs.at(-1)).toContain(item.id);
     expect(inputs.at(-1)).not.toContain(evidence.id);
@@ -101,7 +101,7 @@ describe('decision persistence workflow', () => {
     const optionScenario = await prisma.decisionScenario.create({ data: { userId, title: 'Padded option', prompt: 'Pick an exact option.', options: ['  padded choice  ', 'other'], contextTags: [] } });
     const paddedProvider: ModelProvider = {
       label: 'Padded option provider',
-      async run<T>() { return { predictedChoice: '  padded choice  ', predictedReason: 'Exact option text.', confidence: 0.1, usedItemIds: [], uncertaintyNote: '' } as T; },
+      async run<T>() { return { applicableRule: 'Test rule', triggerConditions: 'Test trigger', ruleItemId: '', predictedChoice: '  padded choice  ', predictedReason: 'Exact option text.', confidence: 0.1, usedItemIds: [], uncertaintyNote: '' } as T; },
     };
     const response = await prepareDecision(userId, optionScenario.id, { provider: paddedProvider });
     const returnedOptions = response.scenario.options as string[];
@@ -118,7 +118,7 @@ describe('decision persistence workflow', () => {
     let attempts = 0;
     const invalidProvider: ModelProvider = {
       label: 'Invalid choice provider',
-      async run<T>() { attempts += 1; return { predictedChoice: 'outside', predictedReason: 'invalid', confidence: 0.5, usedItemIds: [], uncertaintyNote: '' } as T; },
+      async run<T>() { attempts += 1; return { applicableRule: 'Test rule', triggerConditions: 'Test trigger', ruleItemId: '', predictedChoice: 'outside', predictedReason: 'invalid', confidence: 0.5, usedItemIds: [], uncertaintyNote: '' } as T; },
     };
     await expect(prepareDecision(userId, scenarioId, { provider: invalidProvider })).rejects.toBeInstanceOf(ModelOutputValidationError);
     expect(attempts).toBe(2);

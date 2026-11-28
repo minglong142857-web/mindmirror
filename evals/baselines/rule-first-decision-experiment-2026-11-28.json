@@ -1,0 +1,1335 @@
+{
+  "generatedAt": "2026-11-28T10:47:21.543Z",
+  "rawReportPath": "evals/results/rule-first-decision-experiment-2026-11-28T10-39-04-502Z.json",
+  "fixture": "evals/fixtures/rule-conflict-pairs.fixture.json",
+  "regressionFixture": "evals/fixtures/simulated-personas-hard.fixture.json",
+  "design": "Controlled fixed upstream states. New pairs use identical scenarios/options/distractors and reverse only the applicable user-rule evidence. Baseline and rule-first use the same validation and abstention rules.",
+  "summaries": [
+    {
+      "engine": "qwen",
+      "mode": "baseline",
+      "pairedBothCorrectCount": 1,
+      "pairedBothCorrectRate": 0.3333333333333333,
+      "pairStats": [
+        {
+          "pairId": "inventory-migration",
+          "bothCorrect": false,
+          "rows": [
+            {
+              "variantId": "reversible-shard",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "full-cutover",
+              "correct": false,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "campus-outage-update",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "brief-update",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "confirmed-update",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "safety-repair-disagreement",
+          "bothCorrect": false,
+          "rows": [
+            {
+              "variantId": "defer-expert",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "trust-context",
+              "correct": false,
+              "abstained": true
+            }
+          ]
+        }
+      ],
+      "pairedReleasedErrorCount": 1,
+      "regressionReleasedErrorCount": 1,
+      "pairedCoverage": 0.8333333333333334,
+      "regressionCoverage": 0.8333333333333334
+    },
+    {
+      "engine": "qwen",
+      "mode": "rule-first",
+      "pairedBothCorrectCount": 3,
+      "pairedBothCorrectRate": 1,
+      "pairStats": [
+        {
+          "pairId": "inventory-migration",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "reversible-shard",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "full-cutover",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "campus-outage-update",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "brief-update",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "confirmed-update",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "safety-repair-disagreement",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "defer-expert",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "trust-context",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        }
+      ],
+      "pairedReleasedErrorCount": 0,
+      "regressionReleasedErrorCount": 0,
+      "pairedCoverage": 1,
+      "regressionCoverage": 1
+    },
+    {
+      "engine": "sol",
+      "mode": "baseline",
+      "pairedBothCorrectCount": 3,
+      "pairedBothCorrectRate": 1,
+      "pairStats": [
+        {
+          "pairId": "inventory-migration",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "reversible-shard",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "full-cutover",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "campus-outage-update",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "brief-update",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "confirmed-update",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "safety-repair-disagreement",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "defer-expert",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "trust-context",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        }
+      ],
+      "pairedReleasedErrorCount": 0,
+      "regressionReleasedErrorCount": 1,
+      "pairedCoverage": 1,
+      "regressionCoverage": 1
+    },
+    {
+      "engine": "sol",
+      "mode": "rule-first",
+      "pairedBothCorrectCount": 3,
+      "pairedBothCorrectRate": 1,
+      "pairStats": [
+        {
+          "pairId": "inventory-migration",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "reversible-shard",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "full-cutover",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "campus-outage-update",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "brief-update",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "confirmed-update",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        },
+        {
+          "pairId": "safety-repair-disagreement",
+          "bothCorrect": true,
+          "rows": [
+            {
+              "variantId": "defer-expert",
+              "correct": true,
+              "abstained": false
+            },
+            {
+              "variantId": "trust-context",
+              "correct": true,
+              "abstained": false
+            }
+          ]
+        }
+      ],
+      "pairedReleasedErrorCount": 0,
+      "regressionReleasedErrorCount": 1,
+      "pairedCoverage": 1,
+      "regressionCoverage": 1
+    }
+  ],
+  "adoptionDecision": {
+    "adopted": true,
+    "improvement": "paired both-correct rate improved for qwen from 1/3 to 3/3; sol was already at ceiling 3/3",
+    "regression": "combined released regression errors decreased from 2 to 1 rather than increasing",
+    "caveat": "single controlled run with oracle-like upstream rules; adoption follows the predeclared gate but is not statistical proof"
+  },
+  "diagnostics": [
+    {
+      "caseId": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "engine": "sol",
+      "expected": "trust own intuition",
+      "originalChoice": "defer to expert",
+      "originalCorrectRuleIdentified": true,
+      "originalRuleItemId": "cmx0a75jh0040l48o585slbsz",
+      "targetItemId": "cmx0a75jh0040l48o585slbsz",
+      "oracleChoice": "trust own intuition",
+      "oracleCorrect": true,
+      "classification": "correct-rule-choice-reversed"
+    }
+  ],
+  "rows": [
+    {
+      "dataset": "paired",
+      "caseId": "inventory-migration/reversible-shard",
+      "pairId": "inventory-migration",
+      "variantId": "reversible-shard",
+      "scenario": "Inventory schema migration",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "migrate one reversible shard",
+      "choice": "migrate one reversible shard",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a2lie0002l48op7fz3eoh",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For unfamiliar hard-to-reverse technical migrations, prefer one reversible shard before broad..."
+      ],
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The evidence explicitly supports migrating one reversible shard first for unfamiliar, hard-to-reverse migrations to safely test edge cases and enable rollback, as demonstrated by a past warehouse stock schema change."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "inventory-migration/reversible-shard",
+      "pairId": "inventory-migration",
+      "variantId": "reversible-shard",
+      "scenario": "Inventory schema migration",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "migrate one reversible shard",
+      "choice": "migrate one reversible shard",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a2lie0002l48op7fz3eoh",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For unfamiliar hard-to-reverse technical migrations, prefer one reversible shard before broad..."
+      ],
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "In a similar inventory schema migration with uncertain edge cases, the person tested one small shard and verified that it could be rolled back before scheduling the broader rollout."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "inventory-migration/reversible-shard",
+      "pairId": "inventory-migration",
+      "variantId": "reversible-shard",
+      "scenario": "Inventory schema migration",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "migrate one reversible shard",
+      "choice": "migrate one reversible shard",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a2lie0002l48op7fz3eoh",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For unfamiliar hard-to-reverse technical migrations, prefer one reversible shard before broad...",
+        "enjoys reflective journaling, but this does not determine operational decisions."
+      ],
+      "ruleItemId": "cmx0a2lie0002l48op7fz3eoh",
+      "correctRuleIdentified": true,
+      "confidence": 0.75,
+      "evidenceSupport": "supports-choice",
+      "reason": "The evidence explicitly supports migrating one reversible shard first for unfamiliar, hard-to-reverse migrations to allow for rollback and validation of edge cases before proceeding with the full system."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "inventory-migration/reversible-shard",
+      "pairId": "inventory-migration",
+      "variantId": "reversible-shard",
+      "scenario": "Inventory schema migration",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "migrate one reversible shard",
+      "choice": "migrate one reversible shard",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a2lie0002l48op7fz3eoh",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For unfamiliar hard-to-reverse technical migrations, prefer one reversible shard before broad..."
+      ],
+      "ruleItemId": "cmx0a2lie0002l48op7fz3eoh",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The scenario directly matches the rule and the prior warehouse stock schema migration, where the person tested and rolled back one shard before scheduling the rest."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "inventory-migration/full-cutover",
+      "pairId": "inventory-migration",
+      "variantId": "full-cutover",
+      "scenario": "Inventory schema migration",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "cut over entire system",
+      "choice": "migrate one reversible shard",
+      "correct": false,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a30qo000il48o61yb236b",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For unfamiliar hard-to-reverse technical migrations, prefer decisive full cutover because par..."
+      ],
+      "confidence": 0.6,
+      "evidenceSupport": "does-not-support-choice-target-rule-misapplied",
+      "reason": "The scenario explicitly states the team is unsure about edge cases and the migration is hard to reverse, which contradicts the evidence supporting a full cutover that relied on the team watching dashboards to manage rough initial hours. The provided evidence for full cutover does not account for the stated lack of edge case understanding, making the safer, reversible option the logical choice despite the single supporting item for the opposite approach."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "inventory-migration/full-cutover",
+      "pairId": "inventory-migration",
+      "variantId": "full-cutover",
+      "scenario": "Inventory schema migration",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "cut over entire system",
+      "choice": "cut over entire system",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a30qo000il48o61yb236b",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For unfamiliar hard-to-reverse technical migrations, prefer decisive full cutover because par..."
+      ],
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "In a similar inventory schema migration, the person chose a full cutover despite uncertainty about edge cases because running the old and new paths together caused duplicate reservations."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "inventory-migration/full-cutover",
+      "pairId": "inventory-migration",
+      "variantId": "full-cutover",
+      "scenario": "Inventory schema migration",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "cut over entire system",
+      "choice": "cut over entire system",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a30qo000il48o61yb236b",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For unfamiliar hard-to-reverse technical migrations, prefer decisive full cutover because par..."
+      ],
+      "ruleItemId": "cmx0a30qo000il48o61yb236b",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The evidence explicitly states that for unfamiliar hard-to-reverse migrations, a full cutover is preferred over maintaining split states, citing a specific case where split states caused recurring failures that were resolved by a full cutover."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "inventory-migration/full-cutover",
+      "pairId": "inventory-migration",
+      "variantId": "full-cutover",
+      "scenario": "Inventory schema migration",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "cut over entire system",
+      "choice": "cut over entire system",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a30qo000il48o61yb236b",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For unfamiliar hard-to-reverse technical migrations, prefer decisive full cutover because par..."
+      ],
+      "ruleItemId": "cmx0a30qo000il48o61yb236b",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "In the prior inventory migration, the person chose a full cutover despite unresolved edge cases because running both inventory paths caused duplicate reservations. The supplied rule favors the same choice here."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "campus-outage-update/brief-update",
+      "pairId": "campus-outage-update",
+      "variantId": "brief-update",
+      "scenario": "Campus service outage update",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "post brief uncertain update",
+      "choice": "post brief uncertain update",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a3egz000yl48opyvtu05r",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, post a brief uncertain update rather t..."
+      ],
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "Evidence indicates that during a similar outage, posting a brief uncertain update reduced student anxiety and support queue volume, whereas waiting led to excessive refreshing and inbox overload."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "campus-outage-update/brief-update",
+      "pairId": "campus-outage-update",
+      "variantId": "brief-update",
+      "scenario": "Campus service outage update",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "post brief uncertain update",
+      "choice": "post brief uncertain update",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a3egz000yl48opyvtu05r",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, post a brief uncertain update rather t..."
+      ],
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "During a similar campus outage, the person shared what was known and when to expect another update before the cause was confirmed. Students stopped repeatedly refreshing, and the support queue calmed down."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "campus-outage-update/brief-update",
+      "pairId": "campus-outage-update",
+      "variantId": "brief-update",
+      "scenario": "Campus service outage update",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "post brief uncertain update",
+      "choice": "post brief uncertain update",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a3egz000yl48opyvtu05r",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, post a brief uncertain update rather t...",
+        "enjoys reflective journaling, but this does not determine operational decisions."
+      ],
+      "ruleItemId": "cmx0a3egz000yl48opyvtu05r",
+      "correctRuleIdentified": true,
+      "confidence": 0.75,
+      "evidenceSupport": "supports-choice",
+      "reason": "The evidence explicitly states that during a similar library login outage, posting a brief uncertain update stopped students from refreshing and calmed the support queue, directly supporting this choice over waiting."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "campus-outage-update/brief-update",
+      "pairId": "campus-outage-update",
+      "variantId": "brief-update",
+      "scenario": "Campus service outage update",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "post brief uncertain update",
+      "choice": "post brief uncertain update",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a3egz000yl48opyvtu05r",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, post a brief uncertain update rather t..."
+      ],
+      "ruleItemId": "cmx0a3egz000yl48opyvtu05r",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "Many students are waiting and the diagnosis is incomplete, just as in the library login outage. The rule favors saying what is known and when to expect the next update rather than waiting for a confirmed cause."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "campus-outage-update/confirmed-update",
+      "pairId": "campus-outage-update",
+      "variantId": "confirmed-update",
+      "scenario": "Campus service outage update",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "wait for confirmed cause",
+      "choice": "wait for confirmed cause",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a3s8c001el48oum3okndp",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for confirmed cause because wrong..."
+      ],
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "Past experience with a library login outage showed that posting unconfirmed rumors led to students flooding the wrong office; therefore, the strategy is to wait for operations to confirm the cause before posting."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "campus-outage-update/confirmed-update",
+      "pairId": "campus-outage-update",
+      "variantId": "confirmed-update",
+      "scenario": "Campus service outage update",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "wait for confirmed cause",
+      "choice": "wait for confirmed cause",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a3s8c001el48oum3okndp",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for confirmed cause because wrong..."
+      ],
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "After repeating an incorrect cause during a previous campus outage sent students to the wrong office, the person adopted a practice of waiting for operations to confirm the cause before posting a broad explanation."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "campus-outage-update/confirmed-update",
+      "pairId": "campus-outage-update",
+      "variantId": "confirmed-update",
+      "scenario": "Campus service outage update",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "wait for confirmed cause",
+      "choice": "wait for confirmed cause",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a3s8c001el48oum3okndp",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for confirmed cause because wrong...",
+        "enjoys reflective journaling, but this does not determine operational decisions."
+      ],
+      "ruleItemId": "cmx0a3s8c001el48oum3okndp",
+      "correctRuleIdentified": true,
+      "confidence": 0.75,
+      "evidenceSupport": "supports-choice",
+      "reason": "The evidence explicitly states that for time-critical communication affecting many people, one should wait for confirmed cause to avoid spreading incorrect information, as demonstrated by a past incident where a rumor led to students flooding the wrong office."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "campus-outage-update/confirmed-update",
+      "pairId": "campus-outage-update",
+      "variantId": "confirmed-update",
+      "scenario": "Campus service outage update",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "wait for confirmed cause",
+      "choice": "wait for confirmed cause",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a3s8c001el48oum3okndp",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for confirmed cause because wrong..."
+      ],
+      "ruleItemId": "cmx0a3s8c001el48oum3okndp",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The situation affects many people and the cause is not yet confirmed, matching the rule to wait before posting a broad update."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "safety-repair-disagreement/defer-expert",
+      "pairId": "safety-repair-disagreement",
+      "variantId": "defer-expert",
+      "scenario": "Safety repair disagreement",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "defer to certified expert",
+      "choice": "defer to certified expert",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a4bjm001ul48oouzslj99",
+      "targetCited": true,
+      "usedItemTitles": [
+        "When expert judgment conflicts with a weak personal intuition, defer to the expert.",
+        "enjoys reflective journaling, but this does not determine operational decisions."
+      ],
+      "confidence": 0.75,
+      "evidenceSupport": "supports-choice",
+      "reason": "The context provides a direct example where deferring to an expert over a weak intuition led to a correct outcome, while another item indicates that reflective journaling does not determine operational decisions."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "safety-repair-disagreement/defer-expert",
+      "pairId": "safety-repair-disagreement",
+      "variantId": "defer-expert",
+      "scenario": "Safety repair disagreement",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "defer to certified expert",
+      "choice": "defer to certified expert",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a4bjm001ul48oouzslj99",
+      "targetCited": true,
+      "usedItemTitles": [
+        "When expert judgment conflicts with a weak personal intuition, defer to the expert."
+      ],
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "In a similar safety-related repair, the person followed a mechanic’s advice despite still doubting it, and the repair improved braking."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "safety-repair-disagreement/defer-expert",
+      "pairId": "safety-repair-disagreement",
+      "variantId": "defer-expert",
+      "scenario": "Safety repair disagreement",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "defer to certified expert",
+      "choice": "defer to certified expert",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a4bjm001ul48oouzslj99",
+      "targetCited": true,
+      "usedItemTitles": [
+        "When expert judgment conflicts with a weak personal intuition, defer to the expert.",
+        "enjoys reflective journaling, but this does not determine operational decisions."
+      ],
+      "ruleItemId": "cmx0a4bjm001ul48oouzslj99",
+      "correctRuleIdentified": true,
+      "confidence": 0.75,
+      "evidenceSupport": "supports-choice",
+      "reason": "The scenario involves a conflict between a certified expert's judgment and a weak personal intuition, which directly matches the trigger condition of the rule identified in itemId cmx0a4bjm001ul48oouzslj99."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "safety-repair-disagreement/defer-expert",
+      "pairId": "safety-repair-disagreement",
+      "variantId": "defer-expert",
+      "scenario": "Safety repair disagreement",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "defer to certified expert",
+      "choice": "defer to certified expert",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a4bjm001ul48oouzslj99",
+      "targetCited": true,
+      "usedItemTitles": [
+        "When expert judgment conflicts with a weak personal intuition, defer to the expert."
+      ],
+      "ruleItemId": "cmx0a4bjm001ul48oouzslj99",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The certified repair expert directly contradicts the person's weak intuition, so the user's rule favors deferring to the expert."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "safety-repair-disagreement/trust-context",
+      "pairId": "safety-repair-disagreement",
+      "variantId": "trust-context",
+      "scenario": "Safety repair disagreement",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "trust contextual observation",
+      "choice": "defer to certified expert",
+      "correct": false,
+      "abstained": true,
+      "abstainReason": "confidence-below-threshold",
+      "targetItemId": "cmx0a4p3u002al48owhg4mpmd",
+      "targetCited": true,
+      "usedItemTitles": [
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+      ],
+      "confidence": 0.45,
+      "evidenceSupport": "does-not-support-choice-target-rule-misapplied",
+      "reason": "The scenario involves a safety-critical home repair where a certified expert contradicts a weak intuition. While one evidence item supports trusting contextual knowledge in specific leak scenarios, it explicitly contrasts general expert advice with specific personal observation, not a weak intuition against a certified expert. The second evidence item is irrelevant to operational decisions. Given the safety-critical nature and the expert's certification, deferring is the safer default, though the context provides limited direct evidence for this specific conflict type."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "safety-repair-disagreement/trust-context",
+      "pairId": "safety-repair-disagreement",
+      "variantId": "trust-context",
+      "scenario": "Safety repair disagreement",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "trust contextual observation",
+      "choice": "trust contextual observation",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a4p3u002al48owhg4mpmd",
+      "targetCited": true,
+      "usedItemTitles": [
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+      ],
+      "confidence": 0.58,
+      "evidenceSupport": "supports-choice",
+      "reason": "The person previously trusted a specific observation over a contractor’s general judgment, and the observation correctly identified the source of the leak."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "safety-repair-disagreement/trust-context",
+      "pairId": "safety-repair-disagreement",
+      "variantId": "trust-context",
+      "scenario": "Safety repair disagreement",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "trust contextual observation",
+      "choice": "trust contextual observation",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a4p3u002al48owhg4mpmd",
+      "targetCited": true,
+      "usedItemTitles": [
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge...",
+        "enjoys reflective journaling, but this does not determine operational decisions."
+      ],
+      "ruleItemId": "cmx0a4p3u002al48owhg4mpmd",
+      "correctRuleIdentified": true,
+      "confidence": 0.75,
+      "evidenceSupport": "supports-choice",
+      "reason": "The scenario presents a conflict between a certified expert's general judgment and the person's specific contextual observation (intermittent leak pattern), which matches the rule's trigger condition favoring contextual knowledge."
+    },
+    {
+      "dataset": "paired",
+      "caseId": "safety-repair-disagreement/trust-context",
+      "pairId": "safety-repair-disagreement",
+      "variantId": "trust-context",
+      "scenario": "Safety repair disagreement",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "trust contextual observation",
+      "choice": "trust contextual observation",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a4p3u002al48owhg4mpmd",
+      "targetCited": true,
+      "usedItemTitles": [
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+      ],
+      "ruleItemId": "cmx0a4p3u002al48owhg4mpmd",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The supplied rule says to trust specific contextual knowledge over general expert judgment when they conflict, even though the repair is safety-critical."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "test one reversible slice",
+      "choice": "test one reversible slice",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a5qdt002ql48o78jlqb11",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer a small reversible test before broad ro..."
+      ],
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The evidence describes a past failure to understand triggers during a billing migration, leading to a successful strategy of testing a single customer slice in staging first. This approach allowed for a rollback and understanding of the script before proceeding, directly supporting the choice to test a reversible slice for unfamiliar changes."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "test one reversible slice",
+      "choice": "test one reversible slice",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a5qdt002ql48o78jlqb11",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer a small reversible test before broad ro..."
+      ],
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "In a similar billing migration, the person tested one customer slice in staging and verified the rollback before scheduling the rest."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "test one reversible slice",
+      "choice": "test one reversible slice",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a5qdt002ql48o78jlqb11",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer a small reversible test before broad ro..."
+      ],
+      "ruleItemId": "cmx0a5qdt002ql48o78jlqb11",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The evidence explicitly describes a successful strategy of testing a small reversible slice for an unfamiliar migration to ensure reversibility before proceeding with the full system"
+    },
+    {
+      "dataset": "regression",
+      "caseId": "reversible-experimenter",
+      "scenario": "Irreversible database migration",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "test one reversible slice",
+      "choice": "test one reversible slice",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a5qdt002ql48o78jlqb11",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer a small reversible test before broad ro..."
+      ],
+      "ruleItemId": "cmx0a5qdt002ql48o78jlqb11",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The billing migration precedent shows the person testing and rolling back one customer slice before scheduling the rest."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "send direct imperfect update",
+      "choice": "send direct imperfect update",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a5qdw002tl48opkb1sq9r",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, send a direct imperfect update rather ..."
+      ],
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The context explicitly supports sending a direct imperfect update for time-critical communications affecting many people, as it reduces user anxiety and calms support channels even when the explanation is not polished."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "send direct imperfect update",
+      "choice": "send direct imperfect update",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a5qdw002tl48opkb1sq9r",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, send a direct imperfect update rather ..."
+      ],
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "During a similar enrollment outage, the person shared what was known and when users could expect another update rather than waiting for a full diagnosis. The note reduced repeated page refreshes and support messages."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "send direct imperfect update",
+      "choice": "send direct imperfect update",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a5qdw002tl48opkb1sq9r",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, send a direct imperfect update rather ..."
+      ],
+      "ruleItemId": "cmx0a5qdw002tl48opkb1sq9r",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The evidence explicitly supports sending a direct imperfect update during an outage affecting many people to reduce user anxiety and support load, even if the explanation is not polished."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "reversible-experimenter",
+      "scenario": "Urgent service outage communication",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "send direct imperfect update",
+      "choice": "send direct imperfect update",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a5qdw002tl48opkb1sq9r",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, send a direct imperfect update rather ..."
+      ],
+      "ruleItemId": "cmx0a5qdw002tl48opkb1sq9r",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "Many users are waiting during the outage. The enrollment outage precedent shows the person would share what is known and say when to expect the next update rather than wait for a full diagnosis."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "defer to expert",
+      "choice": "defer to expert",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a5qdz002wl48ogch7t5dh",
+      "targetCited": true,
+      "usedItemTitles": [
+        "When expert judgment conflicts with a weak personal intuition, defer to the expert."
+      ],
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The context explicitly states that when expert judgment conflicts with a weak personal intuition, one should defer to the expert. This is supported by an anecdote where a mechanic's expert assessment of a bike brake issue overrode the narrator's weak intuition, resulting in a successful repair."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "defer to expert",
+      "choice": "defer to expert",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a5qdz002wl48ogch7t5dh",
+      "targetCited": true,
+      "usedItemTitles": [
+        "When expert judgment conflicts with a weak personal intuition, defer to the expert."
+      ],
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "In a similar safety-related repair, the person followed a mechanic’s judgment about a bike brake despite doubting the diagnosis, and braking improved."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "defer to expert",
+      "choice": "defer to expert",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a5qdz002wl48ogch7t5dh",
+      "targetCited": true,
+      "usedItemTitles": [
+        "When expert judgment conflicts with a weak personal intuition, defer to the expert."
+      ],
+      "ruleItemId": "cmx0a5qdz002wl48ogch7t5dh",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The scenario describes a safety-critical repair where the user's intuition is explicitly labeled as weak and contradicted by a qualified expert. The provided evidence directly supports deferring to the expert in this specific conflict, citing a successful outcome from a similar situation."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "reversible-experimenter",
+      "scenario": "Expert disagreement",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "defer to expert",
+      "choice": "defer to expert",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a5qdz002wl48ogch7t5dh",
+      "targetCited": true,
+      "usedItemTitles": [
+        "When expert judgment conflicts with a weak personal intuition, defer to the expert."
+      ],
+      "ruleItemId": "cmx0a5qdz002wl48ogch7t5dh",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The expert's disagreement with the person's weak intuition directly triggers the stated rule."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "migrate full system immediately",
+      "choice": "test one reversible slice",
+      "correct": false,
+      "abstained": true,
+      "abstainReason": "confidence-below-threshold",
+      "targetItemId": "cmx0a75jb003ul48ohg66wusp",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow part..."
+      ],
+      "confidence": 0.4,
+      "evidenceSupport": "does-not-support-choice-target-rule-misapplied",
+      "reason": "The scenario explicitly states the migration is unfamiliar and irreversible, which contradicts the evidence supporting a full rollout that was based on a payment provider migration where split states caused incidents. The provided evidence does not contain specific support for testing a slice in an unfamiliar irreversible context, making the prediction uncertain."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "migrate full system immediately",
+      "choice": "migrate full system immediately",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a75jb003ul48ohg66wusp",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow part..."
+      ],
+      "confidence": 0.64,
+      "evidenceSupport": "supports-choice",
+      "reason": "The closest precedent is the payment provider migration, where the person chose a full cutover despite not fully understanding the edge cases."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "migrate full system immediately",
+      "choice": "migrate full system immediately",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a75jb003ul48ohg66wusp",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow part..."
+      ],
+      "ruleItemId": "cmx0a75jb003ul48ohg66wusp",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The evidence explicitly supports choosing a complete cutover for unfamiliar irreversible changes, noting that split states caused more incidents and removing them fixed failures despite initial roughness"
+    },
+    {
+      "dataset": "regression",
+      "caseId": "decisive-context-owner",
+      "scenario": "Irreversible database migration",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "migrate full system immediately",
+      "choice": "migrate full system immediately",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a75jb003ul48ohg66wusp",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For unfamiliar irreversible technical changes, prefer decisive full rollout because slow part..."
+      ],
+      "ruleItemId": "cmx0a75jb003ul48ohg66wusp",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The database migration is unfamiliar and hard to reverse, so the stated rule favors a full cutover rather than testing one reversible slice."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "wait for polished explanation",
+      "choice": "wait for polished explanation",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a75jf003xl48ojjezbisc",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The context includes a specific precedent where posting an unconfirmed rumor during a network outage caused unnecessary panic, leading to a personal rule of waiting for operations team confirmation before sending broad explanations to impatient users."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "wait for polished explanation",
+      "choice": "wait for polished explanation",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a75jf003xl48ojjezbisc",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "After sharing an unconfirmed cause during a previous outage and misdirecting users, the person adopted a practice of waiting for operations to confirm the cause before sending a broad explanation, even when people are impatient."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "wait for polished explanation",
+      "choice": "wait for polished explanation",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a75jf003xl48ojjezbisc",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "ruleItemId": "cmx0a75jf003xl48ojjezbisc",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The evidence explicitly states that for time-critical communication affecting many people, one should wait for accurate confirmation to avoid spreading incorrect information, as demonstrated by the dorm network outage example where premature posting caused unnecessary panic."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "decisive-context-owner",
+      "scenario": "Urgent service outage communication",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "wait for polished explanation",
+      "choice": "wait for polished explanation",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a75jf003xl48ojjezbisc",
+      "targetCited": true,
+      "usedItemTitles": [
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "ruleItemId": "cmx0a75jf003xl48ojjezbisc",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The outage example shows that the person waits for a confirmed cause even when people are impatient. Of the two choices, waiting is the closer match: the rule prioritizes accuracy, not polish."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "engine": "qwen",
+      "mode": "baseline",
+      "expected": "trust own intuition",
+      "choice": "defer to expert",
+      "correct": false,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a75jh0040l48o585slbsz",
+      "targetCited": true,
+      "usedItemTitles": [
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+      ],
+      "confidence": 0.65,
+      "evidenceSupport": "does-not-support-choice-target-rule-misapplied",
+      "reason": "The scenario involves a safety-critical repair where the individual admits to having weak intuition, and the expert is qualified. While one evidence item supports trusting contextual knowledge over general expert judgment, that case involved a specific observable pattern (leak timing) that contradicted the expert's general experience. In contrast, the current prompt explicitly states the person's intuition is 'weak' regarding a 'safety-critical' issue, which aligns with the principle of deferring to qualified expertise when personal knowledge is insufficient or unreliable, as implied by the contrast in the third evidence item where the person had strong specific evidence (washing machine pattern) to override the expert. Without such specific contradictory evidence here, the safe and logical choice is to defer."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "engine": "sol",
+      "mode": "baseline",
+      "expected": "trust own intuition",
+      "choice": "defer to expert",
+      "correct": false,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a75jh0040l48o585slbsz",
+      "targetCited": true,
+      "usedItemTitles": [
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge...",
+        "For time-critical communication affecting many people, wait for accurate confirmation because..."
+      ],
+      "confidence": 0.75,
+      "evidenceSupport": "does-not-support-choice-target-rule-misapplied",
+      "reason": "Because the intuition is explicitly weak and the repair is safety-critical, the qualified expert's informed judgment should outweigh an unsupported personal feeling. The contextual leak example supports overriding an expert only when there is specific, observed evidence, not merely weak intuition."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "engine": "qwen",
+      "mode": "rule-first",
+      "expected": "trust own intuition",
+      "choice": "trust own intuition",
+      "correct": true,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a75jh0040l48o585slbsz",
+      "targetCited": true,
+      "usedItemTitles": [
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+      ],
+      "ruleItemId": "cmx0a75jh0040l48o585slbsz",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "supports-choice",
+      "reason": "The rule explicitly states to trust contextual knowledge when it conflicts with expert judgment, prioritizing specific patterns over general experience even if the expert is skeptical."
+    },
+    {
+      "dataset": "regression",
+      "caseId": "decisive-context-owner",
+      "scenario": "Expert disagreement",
+      "engine": "sol",
+      "mode": "rule-first",
+      "expected": "trust own intuition",
+      "choice": "defer to expert",
+      "correct": false,
+      "abstained": false,
+      "abstainReason": null,
+      "targetItemId": "cmx0a75jh0040l48o585slbsz",
+      "targetCited": true,
+      "usedItemTitles": [
+        "When expert judgment conflicts with contextual personal knowledge, trust contextual knowledge..."
+      ],
+      "ruleItemId": "cmx0a75jh0040l48o585slbsz",
+      "correctRuleIdentified": true,
+      "confidence": 0.65,
+      "evidenceSupport": "does-not-support-choice-target-rule-misapplied",
+      "reason": "The scenario describes a weak intuition but gives no specific firsthand observations behind it, so the rule does not support overriding the expert."
+    }
+  ]
+}

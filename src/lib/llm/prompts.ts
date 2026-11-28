@@ -6,6 +6,7 @@ const instructions: Record<ModelPurpose, string> = {
   hypothesis_update: 'Update only the supplied hypotheses from new evidence. Explicit denial means rejected; counter-evidence means disputed.',
   probe_design: 'Choose one concise question that best distinguishes the supplied competing hypotheses.',
   decision_prediction: 'Predict only from the supplied context. Lower confidence when evidence is sparse and state uncertainty. When evidence informs the prediction, include its itemId in usedItemIds.',
+  decision_prediction_rule_first: 'Predict only from the supplied context. Before choosing, identify the single user rule that applies to this scenario, its trigger conditions, and the exact itemId for that rule. Then make the choice by applying that rule even when it conflicts with generic common sense. Lower confidence when evidence is sparse or the trigger match is uncertain. Include the same itemId and any supporting itemIds in usedItemIds.',
   shadow_generation: 'Draft a useful response using only supplied style context. Mark uncertain style choices; do not act externally.',
   evaluation: 'Compare prediction or draft against the user outcome. Be specific, restrained, and suggest evidence-backed updates only.',
 };
@@ -15,6 +16,7 @@ const contracts: Record<ModelPurpose, string> = {
   hypothesis_update: '{"updates": [{"itemId": string, "claim"?: string, "scope"?: string, "status": "hypothesis"|"supported"|"confirmed"|"disputed"|"rejected"|"expired", "confidence": number, "explanation": string}]}',
   probe_design: '{"bestProbe": string, "why": string, "targetItemIds": string[], "expectedSignal": string}',
   decision_prediction: '{"predictedChoice": string, "predictedReason": string, "confidence": number, "usedItemIds": string[], "uncertaintyNote": string}',
+  decision_prediction_rule_first: '{"applicableRule": string, "triggerConditions": string, "ruleItemId": string, "predictedChoice": string, "predictedReason": string, "confidence": number, "usedItemIds": string[], "uncertaintyNote": string}',
   shadow_generation: '{"draft": string, "styleNotes": string[], "uncertainties": string[]}',
   evaluation: '{"choiceCorrect": boolean, "reasonScore": number, "mainMismatch": string, "suggestedModelUpdate": string, "newEvidence": string[]}',
 };
