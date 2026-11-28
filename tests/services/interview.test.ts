@@ -137,3 +137,27 @@ it('merges duplicate candidate hypotheses into an existing cognitive item', asyn
     await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined);
   }
 });
+
+it('skips probe-design provider calls when there are no open or candidate hypotheses', async () => {
+  const user = await prisma.user.create({ data: { email: `probe-skip-${Date.now()}@example.invalid`, name: 'Probe Skip Test' } });
+  try {
+    const calls: string[] = [];
+    const provider: ModelProvider = {
+      label: 'Probe skip provider',
+      async run<T>(purpose: ModelPurpose): Promise<T> {
+        calls.push(purpose);
+        if (purpose === 'extraction') return { hypotheses: [] } as T;
+        if (purpose === 'hypothesis_update') return { updates: [] } as T;
+        if (purpose === 'probe_design') throw new Error('probe_design should be skipped');
+        throw new Error('Unexpected provider purpose');
+      },
+    };
+    const result = await submitInterview(user.id, 'A concrete event with no generalizable hypothesis.', {}, { provider });
+    expect(result.bestProbe).toBeNull();
+    expect(calls).toEqual(['extraction']);
+    const modelRun = await prisma.modelRun.findFirstOrThrow({ where: { userId: user.id }, orderBy: { createdAt: 'desc' } });
+    expect(modelRun.resultMeta).toMatchObject({ probeProviderSkipped: true, probeInputHypothesisCount: 0 });
+  } finally {
+    await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined);
+  }
+});

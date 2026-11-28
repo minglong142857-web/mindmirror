@@ -45,16 +45,24 @@ export async function submitInterview(userId: string, text: string, context: unk
     newEvidence: content,
     items: openItems.map((item) => ({ itemId: item.id, claim: item.title, status: item.status, confidence: item.confidence, scope: item.scope })),
   }, hypothesisUpdateSchema) : { updates: [] };
-  const rawProbe = await runStructured(provider, 'probe_design', { hypotheses: extraction.hypotheses.slice(0, 1), context: modelContext }, probeDesignSchema);
   const hypothesis = extraction.hypotheses[0];
   const scoringHypotheses = [
     ...openItems.map((item) => ({ id: item.id, confidence: item.confidence, evidenceCount: item.evidence.length, status: item.status })),
     ...extraction.hypotheses.map((item, index) => ({ id: `candidate-${index}`, confidence: item.confidence, evidenceCount: 1, status: 'hypothesis' })),
   ];
+  const probeInputHypotheses = [
+    ...openItems.filter((item) => item.status === 'hypothesis' || item.status === 'disputed').slice(0, 5).map((item) => ({ itemId: item.id, claim: item.title, category: item.category, scope: item.scope ?? 'general', confidence: item.confidence })),
+    ...extraction.hypotheses.slice(0, 2).map((item, index) => ({ itemId: `candidate-${index}`, claim: item.claim, category: item.category, scope: item.scope, confidence: item.confidence })),
+  ];
+  const emptyProbe = { bestProbe: '', why: 'No open or candidate hypothesis needs a probe.', targetItemIds: [] as string[], expectedSignal: '' };
+  const rawProbe = probeInputHypotheses.length
+    ? await runStructured(provider, 'probe_design', { hypotheses: probeInputHypotheses, context: modelContext }, probeDesignSchema)
+    : emptyProbe;
+  const defaultTarget = hypothesis ? 'candidate-0' : probeInputHypotheses[0]?.itemId ? String(probeInputHypotheses[0].itemId) : null;
   const candidateProbe = {
     question: rawProbe.bestProbe,
     expectedSignal: rawProbe.expectedSignal,
-    targetItemIds: rawProbe.targetItemIds.length ? rawProbe.targetItemIds : hypothesis ? ['candidate-0'] : [],
+    targetItemIds: rawProbe.targetItemIds.length ? rawProbe.targetItemIds : defaultTarget ? [defaultTarget] : [],
     sensitivity: parsedContext.sensitivity,
   };
   const probeDecision = chooseProbe({ hypotheses: scoringHypotheses, candidates: [candidateProbe], minScore: 0.08 });
@@ -106,7 +114,7 @@ export async function submitInterview(userId: string, text: string, context: unk
         savedHypothesis = item;
       }
     }
-    await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, duplicateHypothesisMerged: Boolean(duplicateHypothesis), duplicateHypothesisSimilarity: duplicateHypothesis?.similarity ?? null, updateCount: update.updates.length, bestProbe: probe?.bestProbe.trim() || null, probeDecision: probeDecision.decision, probeScore: probeDecision.best?.score.score ?? null, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
+    await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, duplicateHypothesisMerged: Boolean(duplicateHypothesis), duplicateHypothesisSimilarity: duplicateHypothesis?.similarity ?? null, updateCount: update.updates.length, bestProbe: probe?.bestProbe.trim() || null, probeInputHypothesisCount: probeInputHypotheses.length, probeProviderSkipped: probeInputHypotheses.length === 0, probeDecision: probeDecision.decision, probeScore: probeDecision.best?.score.score ?? null, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
     return { conversationId: conversation.id, messageId: message.id, evidence, hypothesis: savedHypothesis, bestProbe: probe?.bestProbe.trim() || null, localOnly: false };
   });
 }
