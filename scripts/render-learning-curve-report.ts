@@ -40,7 +40,7 @@ The curve is not monotonic evidence of “more chat always helps MindMirror”: 
 |---:|---|---:|---:|---:|---:|---:|---:|
 ${(x.byStageArm??[]).map(row).join('\n')}
 
-Arms: A scenario-only; B raw transcript; C MindMirror evidence chain. A/B/C use the same configured base model and temperature. C additionally uses existing citation validation, evidence caps, and selective abstention. A/B use the same confidence threshold but do not have cognitive-item citations, so the strict item-citation rule is not applicable to them.
+Arms: A scenario-only; B raw transcript; C MindMirror evidence chain. A/B/C use the same configured base model and temperature. Scenario-only A predictions are made once at round 0 and reused unchanged for later rounds; rows reconstructed during shard merging are explicitly marked as offlineReconstructedA. C additionally uses existing citation validation, evidence caps, and selective abstention. A/B use the same confidence threshold but do not have cognitive-item citations, so the strict item-citation rule is not applicable to them.
 
 ## Correction migration and over-correction
 

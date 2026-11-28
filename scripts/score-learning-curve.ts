@@ -6,7 +6,8 @@ function agg(rows:Row[]){return{n:rows.length,released:rows.filter(r=>!r.abstain
 const input=process.argv[2]??'evals/baselines/learning-curve-qwen-2026-11-28.json';
 const report=JSON.parse(readFileSync(input,'utf8'));
 const scoring=JSON.parse(readFileSync('evals/fixtures/learning-curve-scoring.fixture.json','utf8'));
-const rows=(report.rows as Row[]).map(row=>{const answer=scoring.answers[row.questionId];const evaluation=evaluatePrediction({choice:row.choice,reason:row.reason,confidence:row.confidence},{choice:answer.expectedChoice,reason:answer.expectedReason});return{...row,expectedChoice:answer.expectedChoice,correct:row.choice===answer.expectedChoice,reasonScore:evaluation.reasonScore,reasonHit:evaluation.reasonScore>=scoring.reasonHitThreshold}});
+const sourceRows=(report.scoredRows??report.rows) as Row[];
+const rows=sourceRows.map(row=>{const answer=scoring.answers[row.questionId];const evaluation=evaluatePrediction({choice:row.choice,reason:row.reason,confidence:row.confidence},{choice:answer.expectedChoice,reason:answer.expectedReason});return{...row,expectedChoice:answer.expectedChoice,correct:row.choice===answer.expectedChoice,reasonScore:evaluation.reasonScore,reasonHit:evaluation.reasonScore>=scoring.reasonHitThreshold}});
 const stages=Array.from(new Set(rows.map(r=>r.stage))).sort((a,b)=>a-b),arms=['A','B','C'],types=Array.from(new Set(rows.map(r=>r.questionType)));
 const byStageArm=stages.flatMap(stage=>arms.map(arm=>({stage,arm,...agg(rows.filter(r=>r.stage===stage&&r.arm===arm))})));
 const mainResultPer100=byStageArm.filter(x=>x.arm==='C').map(c=>{const b=byStageArm.find(x=>x.stage===c.stage&&x.arm==='B')!;return{stage:c.stage,correctReleasedDelta:100*(c.correctReleased-b.correctReleased)/c.n,wrongReleasedDelta:100*(c.wrongReleased-b.wrongReleased)/c.n}});
