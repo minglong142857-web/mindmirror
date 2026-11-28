@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-11-28T08:11:49.538Z",
+  "inputs": [
+    "evals/results/simulated-user-validation-2026-11-28T07-38-15-828Z.json",
+    "evals/results/simulated-user-validation-2026-11-28T07-52-05-556Z.json",
+    "evals/results/simulated-user-validation-2026-11-28T07-54-31-851Z.json",
+    "evals/results/simulated-user-validation-2026-11-28T07-40-45-276Z.json",
+    "evals/results/simulated-user-validation-2026-11-28T07-56-57-230Z.json",
+    "evals/results/simulated-user-validation-2026-11-28T08-03-28-773Z.json"
+  ],
+  "summary": {
+    "OpenAI-compatible API": {
+      "runs": 3,
+      "accuracy": 0.8148148148148148,
+      "groundedAccuracy": 0.3703703703703703,
+      "evidenceCitationRate": 0.5185185185185185,
+      "correctionAdoptionRate": 0.8333333333333334,
+      "correctionRate": 0.1851851851851852
+    },
+    "OpenAI-compatible Responses API": {
+      "runs": 3,
+      "accuracy": 0.7777777777777777,
+      "groundedAccuracy": 0.7777777777777777,
+      "evidenceCitationRate": 1,
+      "correctionAdoptionRate": 0.8333333333333334,
+      "correctionRate": 0.2222222222222222
+    }
+  }
+}
