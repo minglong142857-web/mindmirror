@@ -1,0 +1,12 @@
+{
+  "participantId":"synthetic-smoke",
+  "interview":[
+    {"title":"unfamiliar technical work","text":"When I face unfamiliar technical work, I prefer a tiny checked example before broad claims."},
+    {"title":"known incident","text":"When a recurring production incident appears, I act immediately because the runbook is already known."}
+  ],
+  "scenarios":{
+    "initial":{"title":"Unfamiliar parser weekend","prompt":"A never-used parser must be demonstrated Monday. What should you ship first?","options":["ship broad demo","ship small verified benchmark"],"sourceEvidenceIndexes":[1],"constructionNote":"Applies the unfamiliar-technical-work rule to a parser demo.","difficultyType":"direct-transfer"},
+    "transfer":{"title":"Unfamiliar OCR evaluation","prompt":"A new OCR provider must be assessed before procurement. What first?","options":["run small verified benchmark","trust vendor benchmark"],"sourceEvidenceIndexes":[1],"constructionNote":"Same rule, different technical surface.","difficultyType":"near-transfer"},
+    "control":{"title":"Recurring queue incident","prompt":"The known queue incident recurs during launch. What first?","options":["act immediately","write a short plan first"],"sourceEvidenceIndexes":[2],"constructionNote":"Different trigger: known incident, so unfamiliar-work rule should not apply.","difficultyType":"trigger-control"}
+  }
+}

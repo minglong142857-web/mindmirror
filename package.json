@@ -34,7 +34,8 @@
     "benchmark:learning-curve": "node --import tsx scripts/run-learning-curve-benchmark.ts",
     "score:learning-curve": "node --import tsx scripts/score-learning-curve.ts",
     "render:learning-curve": "node --import tsx scripts/render-learning-curve-report.ts",
-    "audit:learning-curve": "node --import tsx scripts/audit-learning-curve-data.ts"
+    "audit:learning-curve": "node --import tsx scripts/audit-learning-curve-data.ts",
+    "human-trial": "node --import tsx scripts/human-trial.ts"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.0.0",
