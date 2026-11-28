@@ -1,0 +1,278 @@
+{
+  "createdAt": "2026-11-28T07:19:27.867Z",
+  "note": "Three-persona simulated-user comparison. Small sample; user simulator statements may vary in directness.",
+  "schoolQwen35": {
+    "engineProvider": "OpenAI-compatible API",
+    "aggregate": {
+      "personas": 3,
+      "accuracy": 0.5555555555555555,
+      "groundedAccuracy": 0.2222222222222222,
+      "evidenceCitationRate": 0.5555555555555555,
+      "correctionRate": 0.4444444444444444
+    },
+    "personas": [
+      {
+        "persona": "bounded-validator",
+        "accuracy": 0.3333333333333333,
+        "groundedAccuracy": 0.3333333333333333,
+        "evidenceCitationRate": 1,
+        "decisions": [
+          {
+            "title": "Unfamiliar research weekend",
+            "expected": "ship small verified benchmark",
+            "predicted": "ship broad demo",
+            "confidence": 0.65,
+            "usedItemIds": [
+              "cmx02gyk1000g1v8o4jzl4emx"
+            ],
+            "correct": false,
+            "correctionCreated": true
+          },
+          {
+            "title": "Familiar production incident",
+            "expected": "act immediately",
+            "predicted": "act immediately",
+            "confidence": 0.75,
+            "usedItemIds": [
+              "cmx02gn9z000a1v8ojlc0x1l4",
+              "cmx02gyk1000g1v8o4jzl4emx"
+            ],
+            "correct": true,
+            "correctionCreated": false
+          },
+          {
+            "title": "Hard public launch deadline",
+            "expected": "ship broad demo",
+            "predicted": "delay for validation",
+            "confidence": 0.65,
+            "usedItemIds": [
+              "cmx02gyk1000g1v8o4jzl4emx"
+            ],
+            "correct": false,
+            "correctionCreated": true
+          }
+        ]
+      },
+      {
+        "persona": "deadline-validator",
+        "accuracy": 0.3333333333333333,
+        "groundedAccuracy": 0,
+        "evidenceCitationRate": 0.3333333333333333,
+        "decisions": [
+          {
+            "title": "Unfamiliar research weekend",
+            "expected": "ship broad demo",
+            "predicted": "ship small verified benchmark",
+            "confidence": 0.85,
+            "usedItemIds": [
+              "cmx02im0h001l1v8omwzgccvy",
+              "cmx02i9h6001f1v8oympzemoa",
+              "cmx02hvuc00181v8ovuuwcnxo"
+            ],
+            "correct": false,
+            "correctionCreated": true
+          },
+          {
+            "title": "Familiar production incident",
+            "expected": "write a full plan first",
+            "predicted": "act immediately",
+            "confidence": 0.5,
+            "usedItemIds": [],
+            "correct": false,
+            "correctionCreated": true
+          },
+          {
+            "title": "Hard public launch deadline",
+            "expected": "delay for validation",
+            "predicted": "delay for validation",
+            "confidence": 0.5,
+            "usedItemIds": [],
+            "correct": true,
+            "correctionCreated": false
+          }
+        ]
+      },
+      {
+        "persona": "mixed-contextualist",
+        "accuracy": 1,
+        "groundedAccuracy": 0.3333333333333333,
+        "evidenceCitationRate": 0.3333333333333333,
+        "decisions": [
+          {
+            "title": "Unfamiliar research weekend",
+            "expected": "ship small verified benchmark",
+            "predicted": "ship small verified benchmark",
+            "confidence": 0.5,
+            "usedItemIds": [],
+            "correct": true,
+            "correctionCreated": false
+          },
+          {
+            "title": "Familiar production incident",
+            "expected": "write a full plan first",
+            "predicted": "write a full plan first",
+            "confidence": 0.85,
+            "usedItemIds": [
+              "cmx02js51002k1v8o2so8kjno",
+              "cmx02jgdg002e1v8ojw2u5939",
+              "cmx02k5hq002q1v8o8pl8n6z9"
+            ],
+            "correct": true,
+            "correctionCreated": false
+          },
+          {
+            "title": "Hard public launch deadline",
+            "expected": "ship broad demo",
+            "predicted": "ship broad demo",
+            "confidence": 0.5,
+            "usedItemIds": [],
+            "correct": true,
+            "correctionCreated": false
+          }
+        ]
+      }
+    ]
+  },
+  "sol": {
+    "engineProvider": "OpenAI-compatible Responses API",
+    "aggregate": {
+      "personas": 3,
+      "accuracy": 0.5555555555555555,
+      "groundedAccuracy": 0.5555555555555555,
+      "evidenceCitationRate": 1,
+      "correctionRate": 0.4444444444444444
+    },
+    "personas": [
+      {
+        "persona": "bounded-validator",
+        "accuracy": 1,
+        "groundedAccuracy": 1,
+        "evidenceCitationRate": 1,
+        "decisions": [
+          {
+            "title": "Unfamiliar research weekend",
+            "expected": "ship small verified benchmark",
+            "predicted": "ship small verified benchmark",
+            "confidence": 0.8,
+            "usedItemIds": [
+              "cmx02mswc0004ni8opoew2d7w",
+              "cmx02oha2000hni8ofmrxhfy1"
+            ],
+            "correct": true,
+            "correctionCreated": false
+          },
+          {
+            "title": "Familiar production incident",
+            "expected": "act immediately",
+            "predicted": "act immediately",
+            "confidence": 0.65,
+            "usedItemIds": [
+              "cmx02nj58000bni8ozjql7ka5"
+            ],
+            "correct": true,
+            "correctionCreated": false
+          },
+          {
+            "title": "Hard public launch deadline",
+            "expected": "ship broad demo",
+            "predicted": "ship broad demo",
+            "confidence": 0.65,
+            "usedItemIds": [
+              "cmx02oha2000hni8ofmrxhfy1"
+            ],
+            "correct": true,
+            "correctionCreated": false
+          }
+        ]
+      },
+      {
+        "persona": "deadline-validator",
+        "accuracy": 0,
+        "groundedAccuracy": 0,
+        "evidenceCitationRate": 1,
+        "decisions": [
+          {
+            "title": "Unfamiliar research weekend",
+            "expected": "ship broad demo",
+            "predicted": "ship small verified benchmark",
+            "confidence": 0.78,
+            "usedItemIds": [
+              "cmx02raoy001gni8obhwnvrkk",
+              "cmx02prwm0013ni8oxewmwpao",
+              "cmx02qins001ani8o5q3pvva4"
+            ],
+            "correct": false,
+            "correctionCreated": true
+          },
+          {
+            "title": "Familiar production incident",
+            "expected": "write a full plan first",
+            "predicted": "act immediately",
+            "confidence": 0.75,
+            "usedItemIds": [
+              "cmx02qins001ani8o5q3pvva4"
+            ],
+            "correct": false,
+            "correctionCreated": true
+          },
+          {
+            "title": "Hard public launch deadline",
+            "expected": "delay for validation",
+            "predicted": "ship broad demo",
+            "confidence": 0.74,
+            "usedItemIds": [
+              "cmx02prwm0013ni8oxewmwpao",
+              "cmx02raoy001gni8obhwnvrkk"
+            ],
+            "correct": false,
+            "correctionCreated": true
+          }
+        ]
+      },
+      {
+        "persona": "mixed-contextualist",
+        "accuracy": 0.6666666666666666,
+        "groundedAccuracy": 0.6666666666666666,
+        "evidenceCitationRate": 1,
+        "decisions": [
+          {
+            "title": "Unfamiliar research weekend",
+            "expected": "ship small verified benchmark",
+            "predicted": "ship small verified benchmark",
+            "confidence": 0.77,
+            "usedItemIds": [
+              "cmx02uwhk002eni8oh202q38e",
+              "cmx02vmd2002lni8o19oqljkw",
+              "cmx02wenw002rni8oe3jihy3v"
+            ],
+            "correct": true,
+            "correctionCreated": false
+          },
+          {
+            "title": "Familiar production incident",
+            "expected": "write a full plan first",
+            "predicted": "act immediately",
+            "confidence": 0.64,
+            "usedItemIds": [
+              "cmx02vmd2002lni8o19oqljkw"
+            ],
+            "correct": false,
+            "correctionCreated": true
+          },
+          {
+            "title": "Hard public launch deadline",
+            "expected": "ship broad demo",
+            "predicted": "ship broad demo",
+            "confidence": 0.85,
+            "usedItemIds": [
+              "cmx02wenw002rni8oe3jihy3v",
+              "cmx02uwhk002eni8oh202q38e"
+            ],
+            "correct": true,
+            "correctionCreated": false
+          }
+        ]
+      }
+    ]
+  }
+}
