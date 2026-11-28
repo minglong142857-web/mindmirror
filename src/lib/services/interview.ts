@@ -28,7 +28,7 @@ export async function submitInterview(userId: string, text: string, context: unk
   const modelContext = buildModelContext({ evidence: priorEvidence.map((item) => ({ id: item.id, summary: item.quote, sensitivity: item.sensitivity })) });
   const openItems = await prisma.cognitiveItem.findMany({
     where: { userId, status: { in: ['hypothesis', 'supported', 'confirmed', 'disputed'] } },
-    orderBy: { updatedAt: 'desc' }, take: 30,
+    orderBy: { updatedAt: 'desc' }, take: 30, include: { evidence: true },
   });
   const rawExtraction = await runStructured(provider, 'extraction', { text: content, context: parsedContext, priorEvidence: modelContext }, extractionSchema);
   const extraction = {
@@ -42,7 +42,7 @@ export async function submitInterview(userId: string, text: string, context: unk
   const rawProbe = await runStructured(provider, 'probe_design', { hypotheses: extraction.hypotheses.slice(0, 1), context: modelContext }, probeDesignSchema);
   const hypothesis = extraction.hypotheses[0];
   const scoringHypotheses = [
-    ...openItems.map((item) => ({ id: item.id, confidence: item.confidence, evidenceCount: 1, status: item.status })),
+    ...openItems.map((item) => ({ id: item.id, confidence: item.confidence, evidenceCount: item.evidence.length, status: item.status })),
     ...extraction.hypotheses.map((item, index) => ({ id: `candidate-${index}`, confidence: item.confidence, evidenceCount: 1, status: 'hypothesis' })),
   ];
   const candidateProbe = {
