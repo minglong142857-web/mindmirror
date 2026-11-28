@@ -1,6 +1,6 @@
 {
   "name": "mindmirror",
-  "version": "0.1.0-rc.2",
+  "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -73,7 +73,10 @@
     "llm-evaluation",
     "local-first",
     "research",
-    "privacy"
+    "privacy",
+    "research-prototype",
+    "safety-verification",
+    "causal-reasoning"
   ],
   "engines": {
     "node": ">=22.12.0",
@@ -81,5 +84,9 @@
   },
   "overrides": {
     "effect": "3.22.5"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/minglong142857-web/mindmirror.git"
   }
 }

@@ -2,7 +2,19 @@
 
 MindMirror 是一个单用户、本地运行的个人认知建模研究框架。它验证的不是“聊天 + 标签”界面，而是一套可审计技术：证据链、候选假设、主动追问、先落库的决策预测、引用校验、选择性弃答和用户纠错更新。当前 Next.js 界面只是本地研究台和验收壳；核心技术边界见 `docs/TECHNICAL_SPEC.md`，开源路线见 `docs/OPEN_SOURCE_TECHNOLOGY.md`。
 
-> 状态：`v0.1.0-rc.2` 研究发布候选。它不是心理测评、人格诊断或产品级个性化系统。置信度和理由相似度都是启发式分值。
+> 状态：`v0.1.0` 研究原型发布。
+
+## ⚠️ Research Prototype Limitations
+
+- **Not production-ready**: designed for controlled research environments.
+- **Synthetic validation only**: performance metrics are based on sealed synthetic cases, not validated with real user scenarios.
+- **Known boundaries**: complex multi-hop transfer scenarios show elevated abstention; the system abstains when uncertain rather than risking over-application.
+- **Privacy requirement**: input scenarios MUST be anonymized (no emails, phone numbers, personal IDs) before submission; deployment must integrate the operator's privacy compliance process.
+
+### Environment Variables
+
+Required for real-API runs: `OPENAI_BASE_URL`/`OPENAI_MODEL`/`OPENAI_API_KEY` (OpenAI-compatible endpoint) or `RESPONSES_*` equivalents. Optional: `MINDMIRROR_VERIFIER_TIMEOUT_MS` (default 90000), `MINDMIRROR_CONTEXT_MAX_ENTRIES`, `MINDMIRROR_CONTEXT_MAX_CHARS`. Keep real keys only in local `.env` (gitignored).
+它不是心理测评、人格诊断或产品级个性化系统。置信度和理由相似度都是启发式分值。
 
 ## “越聊越懂”真实 API 合成基准（v0.1.0-rc.2）
 
