@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { extractTokenUsage } from '../../../../core/cost';
 import { buildPurposePrompt } from '../prompts';
 import type { ModelProvider, ModelPurpose } from '../types';
 
@@ -56,6 +57,7 @@ export interface ResponsesRunResult<T> {
 export class OpenAIResponsesProvider implements ModelProvider {
   readonly label = 'OpenAI-compatible Responses API';
   lastRunMeta?: ResponsesRunMeta;
+  private telemetry = { calls: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, latencyMs: 0, purposes: {} as Record<string, number> };
   private readonly apiKey = process.env.RESPONSES_API_KEY ?? process.env.ALTAPI_API_KEY;
   private readonly baseUrl = (process.env.RESPONSES_BASE_URL ?? process.env.ALTAPI_BASE_URL ?? 'https://api.independent-review-api.cc/v1').replace(/\/$/, '');
   private readonly model = process.env.RESPONSES_MODEL ?? process.env.ALTAPI_MODEL ?? 'gpt-6.2-sol';
@@ -64,6 +66,10 @@ export class OpenAIResponsesProvider implements ModelProvider {
 
   static configured(): boolean {
     return Boolean(process.env.RESPONSES_API_KEY ?? process.env.ALTAPI_API_KEY);
+  }
+
+  getTelemetry() {
+    return { ...this.telemetry, purposes: { ...this.telemetry.purposes }, lastRun: this.lastRunMeta };
   }
 
   async run<T>(purpose: ModelPurpose, input: unknown, schema: z.ZodType<T>): Promise<T> {
@@ -92,6 +98,13 @@ export class OpenAIResponsesProvider implements ModelProvider {
     const output = schema.parse(parseJsonObjectText(extracted.text.trim()));
     const meta = { model: this.model, effort: this.effort, latencyMs: Date.now() - startedAt, usage: extracted.usage };
     this.lastRunMeta = meta;
+    const tokens = extractTokenUsage(meta.usage);
+    this.telemetry.calls += 1;
+    this.telemetry.inputTokens += tokens.inputTokens;
+    this.telemetry.outputTokens += tokens.outputTokens;
+    this.telemetry.totalTokens += tokens.totalTokens;
+    this.telemetry.latencyMs += meta.latencyMs;
+    this.telemetry.purposes[purpose] = (this.telemetry.purposes[purpose] ?? 0) + 1;
     return { output, meta };
   }
 }

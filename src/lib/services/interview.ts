@@ -4,7 +4,7 @@ import { chooseProbe } from '../../../core/active-probe';
 import { capConfidence, maxConfidenceForEvidenceCount } from '../../../core/confidence-policy';
 import { buildModelContext } from '../llm/context';
 import { extractionSchema, hypothesisUpdateSchema, probeDesignSchema } from '../llm/schemas';
-import { getProviderRunMeta } from '../llm/types';
+import { getProviderTelemetry } from '../llm/types';
 import { getProvider, runStructured, shortText, type ServiceOptions } from './shared';
 
 const interviewContextSchema = z.object({ title: z.string().trim().max(160).optional(), scope: z.string().trim().max(120).default('general'), sensitivity: z.enum(['low', 'medium', 'high']).default('low'), allowThirdPartyProcessing: z.boolean().default(false) });
@@ -54,7 +54,7 @@ export async function submitInterview(userId: string, text: string, context: unk
   const probeDecision = chooseProbe({ hypotheses: scoringHypotheses, candidates: [candidateProbe], minScore: 0.08 });
   const probe = probeDecision.decision === 'probe' ? rawProbe : null;
 
-  const providerRun = getProviderRunMeta(provider);
+  const providerRun = getProviderTelemetry(provider);
   const providerRunJson = providerRun ? JSON.parse(JSON.stringify(providerRun)) : undefined;
   return prisma.$transaction(async (tx) => {
     const conversation = await tx.conversation.create({ data: { userId, title: parsedContext.title || content.slice(0, 80) } });

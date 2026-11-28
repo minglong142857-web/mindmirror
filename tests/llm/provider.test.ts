@@ -93,3 +93,19 @@ describe('OpenAI Responses provider', () => {
     vi.unstubAllEnvs();
   });
 });
+
+describe('Responses provider telemetry aggregation', () => {
+  it('accumulates token usage and latency across multiple calls', async () => {
+    vi.stubEnv('ALTAPI_API_KEY', 'test-key');
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ output_text: '{"answer":"one"}', usage: { input_tokens: 10, output_tokens: 5, total_tokens: 15 } }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ output_text: '{"answer":"two"}', usage: { input_tokens: 20, output_tokens: 7, total_tokens: 27 } }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { OpenAIResponsesProvider } = await import('../../src/lib/llm/providers/openai-responses');
+    const provider = new OpenAIResponsesProvider();
+    const schema = z.object({ answer: z.string() });
+    await provider.run('evaluation', {}, schema);
+    await provider.run('evaluation', {}, schema);
+    expect(provider.getTelemetry()).toMatchObject({ calls: 2, inputTokens: 30, outputTokens: 12, totalTokens: 42, purposes: { evaluation: 2 } });
+  });
+});

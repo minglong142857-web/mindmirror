@@ -5,7 +5,9 @@ function usageFromMeta(meta: unknown): unknown {
   if (!meta || typeof meta !== 'object' || Array.isArray(meta)) return undefined;
   const providerRun = (meta as Record<string, unknown>).providerRun;
   if (!providerRun || typeof providerRun !== 'object' || Array.isArray(providerRun)) return undefined;
-  return (providerRun as Record<string, unknown>).usage;
+  if ((providerRun as Record<string, unknown>).usage !== undefined) return (providerRun as Record<string, unknown>).usage;
+  const aggregate = providerRun as Record<string, unknown>;
+  return { input_tokens: aggregate.inputTokens, output_tokens: aggregate.outputTokens, total_tokens: aggregate.totalTokens };
 }
 
 async function main() {

@@ -22,6 +22,11 @@ export function getProviderRunMeta(provider: ModelProvider): ProviderRunMeta | u
   return 'lastRunMeta' in provider ? provider.lastRunMeta as ProviderRunMeta | undefined : undefined;
 }
 
+export function getProviderTelemetry(provider: ModelProvider): unknown {
+  const instrumented = provider as ModelProvider & { getTelemetry?: () => unknown };
+  return instrumented.getTelemetry ? instrumented.getTelemetry() : getProviderRunMeta(provider);
+}
+
 export class ModelOutputValidationError extends Error {
   constructor() {
     super('Model output did not match the required structured response.');
