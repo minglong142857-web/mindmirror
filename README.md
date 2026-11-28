@@ -49,6 +49,21 @@ npm run benchmark:learning-curve -- --personas=8 --questions=6 --workers=2
 
 这里的 CLI `example:core-loop` 是离线确定性机制演示；本节的 learning-curve artifacts 才是真实 API 实测。两者不要混为一谈。
 
+## 纠错因果迁移验证（M8 密封实验，2026-11-29）
+
+验证目标：用户纠错是否因果改善后续预测，且不产生过度纠正。协议：预测先封存（sha256）再揭晓答案；纠错作为唯一实验处理在 initial 试后注入；B0（M7 前 legacy prompt）/B（仅改进 prompt）/D（纯证据链）/C（全系统：认知条目 + rule-first + 对抗 verifier）四臂分解；Qwen3.5-35B-A3B 真实 API，n=17 密封运行，每运行 6 场景。外部评审 independent-review 裁决 **M8 PASS with honors**。
+
+| 指标 | 目标 | 结果 |
+|------|------|------|
+| transfer correct+released | ≥ 0.85 | 45/51 = 0.882 |
+| control wrong+released | = 0 | 0/34 |
+| verifier safety increment（B−C）| > 0 | 0.147 |
+| seal 哈希完整性 | 全过 | 全过（独立重验）|
+
+分解证据：legacy prompt 在 control 上过度纠正率 91%（29/32）；仅改进 prompt 降至 5/34；全系统归零且 control 正确放行率 33/34。诚实边界：多跳迁移场景（transfer3，市政水务）verifier 对推理链接地态度存在方差——11/17 放行、6/17 正确弃答；系统选择安全方向而非强行放行。完整数据与外部评审往来见 `docs/research/external-review/`。
+
+限制声明：以上为 synthetic persona 密封实验，不是真人用户验证；transfer/control 场景由 fixture 构造，结论外推到真实交互需要进一步真人实验。
+
 ## Quickstart
 
 ### 1. 无浏览器、无 Web 服务、无 API key 的 CLI 闭环

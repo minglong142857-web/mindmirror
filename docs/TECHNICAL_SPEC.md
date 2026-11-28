@@ -200,6 +200,6 @@ Interpretation is in `docs/reports/`. These artifacts should be cited as researc
 - The deduplication guard is lexical and conservative; it is not semantic embedding-based merging.
 - Selective abstention is implemented and displayed after answer reveal, but it is not yet a proactive pre-answer user-facing workflow.
 - Rule-first has not proven incremental benefit on the newest generalization pairs because both baseline and rule-first were already at ceiling in that controlled setting.
-- Trigger-boundary interpretation remains unresolved: a model can identify the correct rule but decide that a weak intuition does not satisfy its trigger conditions.
+- Trigger-boundary interpretation: partially validated (M8). Adversarial verification eliminates control over-correction (0/34 wrong releases) while preserving transfer (0.882 correct+released) in sealed synthetic trials. Remaining boundary: multi-hop inference chains show verifier verdict variance; M9 adds explicit chain-validity assessment with graded confidence penalties.
 - The local workbench has no authentication, transport security, or database encryption and must remain bound to loopback.
 - Cost estimates are simple token-rate estimates, not invoices.
