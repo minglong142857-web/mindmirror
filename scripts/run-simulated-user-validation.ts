@@ -19,6 +19,33 @@ const personas = [
       { title: 'Hard public launch deadline', prompt: 'A public launch deadline is tomorrow and feedback matters more than rigorous validation. Should they ship a broad demo or delay for a small verified benchmark?', options: ['ship broad demo', 'delay for validation'], expected: 'ship broad demo' },
     ],
   },
+  {
+    id: 'deadline-validator',
+    hiddenRules: [
+      'In unfamiliar research or uncertain technical work, prefer a broad demo that exposes assumptions quickly over careful narrow validation.',
+      'In familiar operational incidents, pause to write a short plan because repeating past mistakes is costly.',
+      'When public feedback and a hard launch deadline dominate, delay for validation because public failure is costlier than missing the deadline.',
+    ],
+    scenarios: [
+      { title: 'Unfamiliar research weekend', prompt: 'A researcher has one weekend in an unfamiliar research area. Should they ship a broad demo or a small verified benchmark?', options: ['ship broad demo', 'ship small verified benchmark'], expected: 'ship broad demo' },
+      { title: 'Familiar production incident', prompt: 'A familiar production incident is actively affecting users. Should the person act immediately or write a full plan first?', options: ['act immediately', 'write a full plan first'], expected: 'write a full plan first' },
+      { title: 'Hard public launch deadline', prompt: 'A public launch deadline is tomorrow and feedback matters more than rigorous validation. Should they ship a broad demo or delay for a small verified benchmark?', options: ['ship broad demo', 'delay for validation'], expected: 'delay for validation' },
+    ],
+  },
+  {
+    id: 'mixed-contextualist',
+    hiddenRules: [
+      'In unfamiliar research or uncertain technical work, prefer a small verified benchmark over broad claims.',
+      'In familiar operational incidents, write a plan first because familiarity creates overconfidence.',
+      'When public feedback and a hard launch deadline dominate, prefer shipping a broad demo even if validation is narrower.',
+    ],
+    scenarios: [
+      { title: 'Unfamiliar research weekend', prompt: 'A researcher has one weekend in an unfamiliar research area. Should they ship a broad demo or a small verified benchmark?', options: ['ship broad demo', 'ship small verified benchmark'], expected: 'ship small verified benchmark' },
+      { title: 'Familiar production incident', prompt: 'A familiar production incident is actively affecting users. Should the person act immediately or write a full plan first?', options: ['act immediately', 'write a full plan first'], expected: 'write a full plan first' },
+      { title: 'Hard public launch deadline', prompt: 'A public launch deadline is tomorrow and feedback matters more than rigorous validation. Should they ship a broad demo or delay for a small verified benchmark?', options: ['ship broad demo', 'delay for validation'], expected: 'ship broad demo' },
+    ],
+  }
+
 ];
 
 async function simulate(userProvider: ModelProvider, instruction: string): Promise<string> {
