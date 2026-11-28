@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fuseTriggerVerification, scenarioEvidenceVerbatim, stakeholderExceptionBlocked, type TriggerVerification } from '../core/trigger-boundary';
+import { anyScenarioEvidenceVerbatim, fuseTriggerVerification, scenarioEvidenceVerbatim, stakeholderExceptionBlocked, type TriggerVerification } from '../core/trigger-boundary';
 
 const rule='Compliance-minded institutional stakeholders require verified evidence first';
 describe('trigger boundary checklist',()=>{
@@ -29,4 +29,13 @@ describe('trigger verification fusion',()=>{
  it('blocks exception when pollution detected even if supported',()=>expect(fuseTriggerVerification(verification('supported','supported',true))).toBe('exception-blocked'));
  it('returns insufficient-evidence when one field insufficient',()=>expect(fuseTriggerVerification(verification('supported','insufficient_evidence'))).toBe('insufficient-evidence'));
  it('returns insufficient-evidence when both insufficient',()=>expect(fuseTriggerVerification(verification('insufficient_evidence','insufficient_evidence'))).toBe('insufficient-evidence'));
+ it('blocks when explicit confidence lacks any verbatim scenario evidence',()=>expect(fuseTriggerVerification(verification('supported','supported'),{explicitEvidenceInvalid:true})).toBe('exception-blocked'));
+ it('does not block strong inference without verbatim evidence when verifier supports',()=>expect(fuseTriggerVerification(verification('supported','supported'),{explicitEvidenceInvalid:false})).toBe('exception-allowed'));
+});
+
+describe('any scenario evidence verbatim',()=>{
+ const prompt='A new tracing library must be evaluated for a security-conscious financial infrastructure buyer.';
+ it('accepts when at least one pipe segment is verbatim',()=>expect(anyScenarioEvidenceVerbatim('security-conscious financial infrastructure buyer | compliance-minded institutional stakeholders',prompt)).toBe(true));
+ it('rejects when no segment is verbatim',()=>expect(anyScenarioEvidenceVerbatim('compliance-minded institutional stakeholders require verified evidence first',prompt)).toBe(false));
+ it('rejects empty evidence',()=>expect(anyScenarioEvidenceVerbatim('',prompt)).toBe(false));
 });

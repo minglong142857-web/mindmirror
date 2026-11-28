@@ -29,9 +29,13 @@ export interface TriggerVerification {
 }
 export type TriggerFusionOutcome = 'not-applicable' | 'exception-allowed' | 'exception-blocked' | 'insufficient-evidence';
 
-export function fuseTriggerVerification(verification: TriggerVerification): TriggerFusionOutcome {
-  if (verification.pollutionDetected) return 'exception-blocked';
+export function fuseTriggerVerification(verification: TriggerVerification, options: { explicitEvidenceInvalid?: boolean } = {}): TriggerFusionOutcome {
+  if (verification.pollutionDetected || options.explicitEvidenceInvalid) return 'exception-blocked';
   if (verification.affectedParty.verdict === 'contradicted' || verification.complianceInterest.verdict === 'contradicted') return 'exception-blocked';
   if (verification.affectedParty.verdict === 'supported' && verification.complianceInterest.verdict === 'supported') return 'exception-allowed';
   return 'insufficient-evidence';
+}
+
+export function anyScenarioEvidenceVerbatim(evidence: string, scenarioPrompt: string): boolean {
+  return evidence.split('|').map((part) => part.trim()).some((part) => part.length > 0 && scenarioPrompt.includes(part));
 }
