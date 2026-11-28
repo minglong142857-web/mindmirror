@@ -1,0 +1,18 @@
+{
+  "createdAt": "2026-11-28T15:45:00+08:00",
+  "note": "Frozen fixture comparison; same evidence statements across engines; single run.",
+  "schoolQwen35": {
+    "accuracy": 0.7777777777777777,
+    "groundedAccuracy": 0.5555555555555555,
+    "evidenceCitationRate": 0.7777777777777777,
+    "correctionAdoptionRate": 1,
+    "correctionRate": 0.2222222222222222
+  },
+  "sol": {
+    "accuracy": 0.7777777777777777,
+    "groundedAccuracy": 0.7777777777777777,
+    "evidenceCitationRate": 1,
+    "correctionAdoptionRate": 1,
+    "correctionRate": 0.2222222222222222
+  }
+}
