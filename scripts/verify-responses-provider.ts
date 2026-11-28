@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { z } from 'zod';

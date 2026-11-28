@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { extractTokenUsage, estimateTextCost } from '../core/cost';
 import { prisma } from '../src/lib/db/prisma';
 

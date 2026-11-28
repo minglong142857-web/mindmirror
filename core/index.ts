@@ -5,3 +5,4 @@ export * from './confidence-policy';
 export * from './cost';
 export * from './context-budget';
 export * from './confidence-calibration';
+export * from './hypothesis-dedupe';

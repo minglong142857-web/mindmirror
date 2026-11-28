@@ -3,6 +3,7 @@ import { prisma } from '../db/prisma';
 import { chooseProbe } from '../../../core/active-probe';
 import { selectContextEvidence } from '../../../core/context-budget';
 import { capConfidence, maxConfidenceForEvidenceCount } from '../../../core/confidence-policy';
+import { findDuplicateHypothesis } from '../../../core/hypothesis-dedupe';
 import { buildModelContext } from '../llm/context';
 import { extractionSchema, hypothesisUpdateSchema, probeDesignSchema } from '../llm/schemas';
 import { getProviderTelemetry } from '../llm/types';
@@ -58,6 +59,10 @@ export async function submitInterview(userId: string, text: string, context: unk
   };
   const probeDecision = chooseProbe({ hypotheses: scoringHypotheses, candidates: [candidateProbe], minScore: 0.08 });
   const probe = probeDecision.decision === 'probe' ? rawProbe : null;
+  const duplicateHypothesis = hypothesis ? findDuplicateHypothesis(
+    { title: hypothesis.claim, statement: hypothesis.claim },
+    openItems.map((item) => ({ id: item.id, title: item.title, statement: item.description })),
+  ) : null;
 
   const providerRun = getProviderTelemetry(provider);
   const providerRunJson = providerRun ? JSON.parse(JSON.stringify(providerRun)) : undefined;
@@ -82,11 +87,26 @@ export async function submitInterview(userId: string, text: string, context: unk
     }
     let savedHypothesis = null;
     if (hypothesis) {
-      const item = await tx.cognitiveItem.create({ data: { userId, title: hypothesis.claim, description: `Candidate assumption: ${hypothesis.claim}`, category: hypothesis.category, scope: hypothesis.scope || parsedContext.scope, status: 'hypothesis', confidence: Math.max(0, Math.min(1, hypothesis.confidence)) } });
-      await tx.cognitiveItemEvidence.create({ data: { userId, cognitiveItemId: item.id, evidenceId: evidence.id, polarity: hypothesis.polarity, note: hypothesis.evidenceQuote.slice(0, 500) } });
-      savedHypothesis = item;
+      if (duplicateHypothesis) {
+        const existingItem = openItems.find((item) => item.id === duplicateHypothesis.item.id);
+        if (!existingItem) throw new Error('Duplicate hypothesis target disappeared.');
+        const evidenceCount = existingItem.evidence.length + 1;
+        const cappedConfidence = capConfidence(hypothesis.confidence, evidenceCount);
+        const nextConfidence = hypothesis.polarity === 'counter' ? Math.min(existingItem.confidence, cappedConfidence) : hypothesis.polarity === 'support' ? Math.max(existingItem.confidence, cappedConfidence) : existingItem.confidence;
+        const item = await tx.cognitiveItem.update({ where: { id: existingItem.id }, data: { confidence: nextConfidence } });
+        await tx.cognitiveItemEvidence.upsert({
+          where: { cognitiveItemId_evidenceId: { cognitiveItemId: item.id, evidenceId: evidence.id } },
+          update: {},
+          create: { userId, cognitiveItemId: item.id, evidenceId: evidence.id, polarity: hypothesis.polarity, note: hypothesis.evidenceQuote.slice(0, 500) },
+        });
+        savedHypothesis = item;
+      } else {
+        const item = await tx.cognitiveItem.create({ data: { userId, title: hypothesis.claim, description: `Candidate assumption: ${hypothesis.claim}`, category: hypothesis.category, scope: hypothesis.scope || parsedContext.scope, status: 'hypothesis', confidence: Math.max(0, Math.min(1, hypothesis.confidence)) } });
+        await tx.cognitiveItemEvidence.create({ data: { userId, cognitiveItemId: item.id, evidenceId: evidence.id, polarity: hypothesis.polarity, note: hypothesis.evidenceQuote.slice(0, 500) } });
+        savedHypothesis = item;
+      }
     }
-    await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, updateCount: update.updates.length, bestProbe: probe?.bestProbe.trim() || null, probeDecision: probeDecision.decision, probeScore: probeDecision.best?.score.score ?? null, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
+    await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, duplicateHypothesisMerged: Boolean(duplicateHypothesis), duplicateHypothesisSimilarity: duplicateHypothesis?.similarity ?? null, updateCount: update.updates.length, bestProbe: probe?.bestProbe.trim() || null, probeDecision: probeDecision.decision, probeScore: probeDecision.best?.score.score ?? null, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
     return { conversationId: conversation.id, messageId: message.id, evidence, hypothesis: savedHypothesis, bestProbe: probe?.bestProbe.trim() || null, localOnly: false };
   });
 }

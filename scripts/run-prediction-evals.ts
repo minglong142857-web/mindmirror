@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { summarizeByProvenance, summarizePredictionQuality } from '../core/prediction-quality';

@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { writeFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { prisma } from '../src/lib/db/prisma';

@@ -114,3 +114,26 @@ describe('interview persistence workflow', () => {
     expect(attempts).toBe(1);
   });
 });
+
+it('merges duplicate candidate hypotheses into an existing cognitive item', async () => {
+  const user = await prisma.user.create({ data: { email: `dedupe-${Date.now()}@example.invalid`, name: 'Dedupe Test' } });
+  try {
+    const statement = 'The speaker writes down knowns and unknowns when work is unfamiliar or uncertain.';
+    const existing = await prisma.cognitiveItem.create({ data: { userId: user.id, title: statement, description: statement, category: 'decision', status: 'hypothesis', confidence: 0.6 } });
+    const provider: ModelProvider = {
+      label: 'Dedupe provider',
+      async run<T>(purpose: ModelPurpose): Promise<T> {
+        if (purpose === 'extraction') return { hypotheses: [{ claim: statement, category: 'decision', scope: 'work', confidence: 0.65, evidenceQuote: 'knowns and unknowns', polarity: 'support' }] } as T;
+        if (purpose === 'hypothesis_update') return { updates: [] } as T;
+        if (purpose === 'probe_design') return { bestProbe: '', why: 'duplicate already explains evidence', targetItemIds: [], expectedSignal: '' } as T;
+        throw new Error('Unexpected provider purpose');
+      },
+    };
+    const result = await submitInterview(user.id, 'When work is unfamiliar, I write down knowns and unknowns first.', {}, { provider });
+    expect(result.hypothesis?.id).toBe(existing.id);
+    expect(await prisma.cognitiveItem.count({ where: { userId: user.id } })).toBe(1);
+    expect(await prisma.cognitiveItemEvidence.count({ where: { cognitiveItemId: existing.id } })).toBe(1);
+  } finally {
+    await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined);
+  }
+});
