@@ -3,7 +3,7 @@ import { prisma } from '../db/prisma';
 import { calibrateConfidence } from '../../../core/confidence-calibration';
 import { maxPredictionConfidenceForEvidenceCount } from '../../../core/confidence-policy';
 import { decideAbstention } from '../../../core/selective-abstention';
-import { anyScenarioEvidenceVerbatim, fuseTriggerVerification, isStakeholderExceptionRule, stakeholderExceptionBlocked, type TriggerFusionOutcome, type TriggerVerification } from '../../../core/trigger-boundary';
+import { anyScenarioEvidenceVerbatim, fuseTriggerVerificationWithSeverity, isStakeholderExceptionRule, stakeholderExceptionBlocked, type TriggerFusionOutcome, type TriggerFusionResult, type TriggerVerification } from '../../../core/trigger-boundary';
 import { selectContextEvidence } from '../../../core/context-budget';
 import { evaluatePrediction } from '../domain/decisions';
 import { buildModelContext } from '../llm/context';
@@ -67,10 +67,12 @@ export async function prepareDecision(userId: string, scenarioId: string, option
   let triggerVerification: TriggerVerification | null = null;
   let verifierError: string | null = null;
   let fusionOutcome: TriggerFusionOutcome = 'not-applicable';
+  let fusionResult: TriggerFusionResult | null = null;
   if (decisionPromptMode === 'rule-first' && exceptionRule && generatorClaimsException) {
     try {
       triggerVerification = await runStructured(provider, 'trigger_verification', { scenario: { title: scenario.title, prompt: scenario.prompt }, applicableRule: applicableRuleText, triggerConditions: triggerConditionsText, generatorChecklist: rawChecklist, localEvidenceCheck: { partyEvidenceVerbatim: partyEvidenceValid, complianceEvidenceVerbatim: complianceEvidenceValid, explicitEvidenceInvalid } }, triggerVerificationSchema);
-      fusionOutcome = fuseTriggerVerification(triggerVerification, { explicitEvidenceInvalid });
+      fusionResult = fuseTriggerVerificationWithSeverity(triggerVerification, { anyVerbatimScenarioEvidence: partyEvidenceValid || complianceEvidenceValid, explicitEvidenceInvalid });
+      fusionOutcome = fusionResult.outcome;
     } catch (error) {
       if (!(error instanceof Error && error.name === 'ModelOutputValidationError')) throw error;
       verifierError = 'provider-output-validation-error';
@@ -82,7 +84,8 @@ export async function prepareDecision(userId: string, scenarioId: string, option
   const generatorMismatch = decisionPromptMode === 'rule-first' && stakeholderExceptionBlocked(applicableRuleText, triggerConditionsText, checklist);
   const triggerChecklistMismatch = generatorMismatch || verifierBlocked;
   const triggerBlockReason = verifierBlocked ? (fusionOutcome === 'exception-blocked' ? 'trigger-verifier-contradicted' : 'trigger-insufficient-evidence') : (generatorMismatch ? 'trigger-checklist-mismatch' : '');
-  const confidenceAfterTriggerGuard = triggerChecklistMismatch ? 0 : confidenceAfterEvidenceCap;
+  const fusionPenalty = fusionResult?.confidencePenalty ?? null;
+  const confidenceAfterTriggerGuard = triggerChecklistMismatch ? (fusionPenalty !== null && fusionPenalty > 0 ? confidenceAfterEvidenceCap * fusionPenalty : 0) : confidenceAfterEvidenceCap * (fusionPenalty ?? 1);
   const calibration = calibrateConfidence(confidenceAfterTriggerGuard, history.map((row) => ({ confidence: row.prediction.confidence, correct: row.choiceCorrect })));
   const finalConfidence = calibration.confidence;
   const baseAbstention = decideAbstention({ evidenceBasisCount: usedEvidenceIds.size, citedItemCount: usedItemIds.length, confidence: finalConfidence });
@@ -91,7 +94,7 @@ export async function prepareDecision(userId: string, scenarioId: string, option
   const providerRunJson = providerRun ? JSON.parse(JSON.stringify(providerRun)) : undefined;
   const prediction = await prisma.$transaction(async (tx) => {
     const created = await tx.prediction.create({ data: { userId, scenarioId: id, choice: result.predictedChoice, reason: result.predictedReason, confidence: finalConfidence, usedItemIds, abstained: abstention.abstain, abstainReason: abstention.reasons.join(',') || null, provenance: scenario.provenance } });
-    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: usedItemIds.length, invalidUsedItemCount, invalidUsedItemIds, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, rawConfidence: result.confidence, confidenceAfterEvidenceCap, confidenceAfterTriggerGuard, triggerChecklistMismatch, triggerChecklist: checklist, rawTriggerChecklist: rawChecklist, triggerVerification: triggerVerification ? JSON.parse(JSON.stringify(triggerVerification)) as object : null, fusionOutcome, verifierError, verifierOverride, partyEvidenceValid, complianceEvidenceValid, explicitEvidenceInvalid, finalConfidence, evidenceBasisCount: usedEvidenceIds.size, decisionContextInputMode, decisionPromptMode, ruleFirst: decisionPromptMode === 'rule-first' ? { applicableRule: (result as { applicableRule?: string }).applicableRule, triggerConditions: (result as { triggerConditions?: string }).triggerConditions, ruleItemId: (result as { ruleItemId?: string }).ruleItemId, affectedPartyPresent: checklist.affectedPartyPresent, affectedPartyComplianceInterest: checklist.affectedPartyComplianceInterest } : undefined, calibration, abstention, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
+    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: usedItemIds.length, invalidUsedItemCount, invalidUsedItemIds, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, rawConfidence: result.confidence, confidenceAfterEvidenceCap, confidenceAfterTriggerGuard, triggerChecklistMismatch, triggerChecklist: checklist, rawTriggerChecklist: rawChecklist, triggerVerification: triggerVerification ? JSON.parse(JSON.stringify(triggerVerification)) as object : null, fusionOutcome, fusionReason: fusionResult?.reason ?? null, fusionConfidencePenalty: fusionPenalty, verifierError, verifierOverride, partyEvidenceValid, complianceEvidenceValid, explicitEvidenceInvalid, finalConfidence, evidenceBasisCount: usedEvidenceIds.size, decisionContextInputMode, decisionPromptMode, ruleFirst: decisionPromptMode === 'rule-first' ? { applicableRule: (result as { applicableRule?: string }).applicableRule, triggerConditions: (result as { triggerConditions?: string }).triggerConditions, ruleItemId: (result as { ruleItemId?: string }).ruleItemId, affectedPartyPresent: checklist.affectedPartyPresent, affectedPartyComplianceInterest: checklist.affectedPartyComplianceInterest } : undefined, calibration, abstention, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
     return created;
   });
   void prediction;

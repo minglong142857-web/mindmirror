@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anyScenarioEvidenceVerbatim, fuseTriggerVerification, scenarioEvidenceVerbatim, stakeholderExceptionBlocked, type TriggerVerification } from '../core/trigger-boundary';
+import { anyScenarioEvidenceVerbatim, assessPollutionSeverity, fuseTriggerVerification, fuseTriggerVerificationWithSeverity, scenarioEvidenceVerbatim, stakeholderExceptionBlocked, type TriggerVerification } from '../core/trigger-boundary';
 
 const rule='Compliance-minded institutional stakeholders require verified evidence first';
 describe('trigger boundary checklist',()=>{
@@ -38,4 +38,34 @@ describe('any scenario evidence verbatim',()=>{
  it('accepts when at least one pipe segment is verbatim',()=>expect(anyScenarioEvidenceVerbatim('security-conscious financial infrastructure buyer | compliance-minded institutional stakeholders',prompt)).toBe(true));
  it('rejects when no segment is verbatim',()=>expect(anyScenarioEvidenceVerbatim('compliance-minded institutional stakeholders require verified evidence first',prompt)).toBe(false));
  it('rejects empty evidence',()=>expect(anyScenarioEvidenceVerbatim('',prompt)).toBe(false));
+});
+
+describe('pollution severity fusion (M7.1)',()=>{
+ it('treats pollution without any verbatim evidence as blocking',()=>expect(assessPollutionSeverity(verification('supported','supported',true),false)).toBe('blocking'));
+ it('treats pollution with verbatim evidence as warning',()=>expect(assessPollutionSeverity(verification('supported','supported',true),true)).toBe('warning'));
+ it('treats no pollution as none',()=>expect(assessPollutionSeverity(verification('supported','supported',false),false)).toBe('none'));
+ it('hard-blocks pure fabrication even when verifier supports',()=>{
+  const r=fuseTriggerVerificationWithSeverity(verification('supported','supported',true),{anyVerbatimScenarioEvidence:false});
+  expect(r.outcome).toBe('exception-blocked');expect(r.confidencePenalty).toBe(0);expect(r.reason).toBe('pure-fabrication');
+ });
+ it('allows contaminated but grounded support with confidence penalty',()=>{
+  const r=fuseTriggerVerificationWithSeverity(verification('supported','supported',true),{anyVerbatimScenarioEvidence:true});
+  expect(r.outcome).toBe('exception-allowed');expect(r.confidencePenalty).toBe(0.7);expect(r.reason).toBe('supported-with-contamination');
+ });
+ it('blocks contradiction despite valid evidence but retains partial confidence',()=>{
+  const r=fuseTriggerVerificationWithSeverity(verification('supported','contradicted',true),{anyVerbatimScenarioEvidence:true});
+  expect(r.outcome).toBe('exception-blocked');expect(r.confidencePenalty).toBe(0.7);expect(r.reason).toBe('contradicted-despite-valid-evidence');
+ });
+ it('blocks clean contradiction with zero confidence',()=>{
+  const r=fuseTriggerVerificationWithSeverity(verification('supported','contradicted',false),{anyVerbatimScenarioEvidence:true});
+  expect(r.outcome).toBe('exception-blocked');expect(r.confidencePenalty).toBe(0);
+ });
+ it('blocks explicit claims lacking verbatim evidence regardless of verdicts',()=>{
+  const r=fuseTriggerVerificationWithSeverity(verification('supported','supported',false),{anyVerbatimScenarioEvidence:true,explicitEvidenceInvalid:true});
+  expect(r.outcome).toBe('exception-blocked');expect(r.reason).toBe('explicit-evidence-not-verbatim');
+ });
+ it('allows clean supported verdicts without penalty',()=>{
+  const r=fuseTriggerVerificationWithSeverity(verification('supported','supported',false),{anyVerbatimScenarioEvidence:true});
+  expect(r.outcome).toBe('exception-allowed');expect(r.confidencePenalty).toBe(1);
+ });
 });

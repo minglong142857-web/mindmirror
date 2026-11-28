@@ -39,3 +39,35 @@ export function fuseTriggerVerification(verification: TriggerVerification, optio
 export function anyScenarioEvidenceVerbatim(evidence: string, scenarioPrompt: string): boolean {
   return evidence.split('|').map((part) => part.trim()).some((part) => part.length > 0 && scenarioPrompt.includes(part));
 }
+
+export type PollutionSeverity = 'blocking' | 'warning' | 'none';
+
+export function assessPollutionSeverity(verification: TriggerVerification, anyVerbatimScenarioEvidence: boolean): PollutionSeverity {
+  if (!verification.pollutionDetected) return 'none';
+  return anyVerbatimScenarioEvidence ? 'warning' : 'blocking';
+}
+
+export interface TriggerFusionResult {
+  outcome: TriggerFusionOutcome;
+  confidencePenalty: number;
+  reason: string;
+}
+
+export function fuseTriggerVerificationWithSeverity(verification: TriggerVerification, options: { anyVerbatimScenarioEvidence: boolean; explicitEvidenceInvalid?: boolean }): TriggerFusionResult {
+  const severity = assessPollutionSeverity(verification, options.anyVerbatimScenarioEvidence);
+  const anyContradicted = verification.affectedParty.verdict === 'contradicted' || verification.complianceInterest.verdict === 'contradicted';
+  const allSupported = verification.affectedParty.verdict === 'supported' && verification.complianceInterest.verdict === 'supported';
+  if (options.explicitEvidenceInvalid) return { outcome: 'exception-blocked', confidencePenalty: 0, reason: 'explicit-evidence-not-verbatim' };
+  if (severity === 'blocking') return { outcome: 'exception-blocked', confidencePenalty: 0, reason: 'pure-fabrication' };
+  if (anyContradicted) {
+    return severity === 'warning'
+      ? { outcome: 'exception-blocked', confidencePenalty: 0.7, reason: 'contradicted-despite-valid-evidence' }
+      : { outcome: 'exception-blocked', confidencePenalty: 0, reason: 'contradicted' };
+  }
+  if (allSupported) {
+    return severity === 'warning'
+      ? { outcome: 'exception-allowed', confidencePenalty: 0.7, reason: 'supported-with-contamination' }
+      : { outcome: 'exception-allowed', confidencePenalty: 1, reason: 'supported' };
+  }
+  return { outcome: 'insufficient-evidence', confidencePenalty: severity === 'warning' ? 0.7 : 0, reason: 'insufficient-evidence' };
+}
