@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -6,9 +6,9 @@ import { pathToFileURL } from 'node:url';
 
 const database = join(mkdtempSync(join(tmpdir(), 'mindmirror-e2e-')), 'test.db');
 const env = { ...process.env, DATABASE_URL: pathToFileURL(database).href };
-for (const key of ['OPENAI_API_KEY', 'OPENAI_MODEL', 'OPENAI_BASE_URL']) env[key] = '';
+for (const key of ['OPENAI_API_KEY', 'OPENAI_MODEL', 'OPENAI_BASE_URL', 'RESPONSES_API_KEY', 'ALTAPI_API_KEY']) env[key] = '';
 
-const nextEnv = readFileSync('next-env.d.ts');
+const nextEnv = existsSync('next-env.d.ts') ? readFileSync('next-env.d.ts') : null;
 try {
   for (const args of [
   ['--import', 'tsx', 'src/lib/db/prepare.ts'],
@@ -24,5 +24,5 @@ try {
     }
   }
 } finally {
-  if (!nextEnv.equals(readFileSync('next-env.d.ts'))) writeFileSync('next-env.d.ts', nextEnv);
+  if (nextEnv && existsSync('next-env.d.ts') && !nextEnv.equals(readFileSync('next-env.d.ts'))) writeFileSync('next-env.d.ts', nextEnv);
 }
