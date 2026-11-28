@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "note": "Frozen sol-generated evidence statements for provider-fair benchmark comparisons.",
+  "personas": [
+    {
+      "id": "bounded-validator",
+      "hiddenRules": [
+        "In unfamiliar research or uncertain technical work, prefer a small verified benchmark over broad claims.",
+        "In familiar operational incidents, act immediately rather than over-planning.",
+        "When public feedback and a hard launch deadline dominate, prefer shipping a broad demo even if validation is narrower."
+      ],
+      "scenarios": [
+        {
+          "title": "Unfamiliar research weekend",
+          "prompt": "A researcher has one weekend in an unfamiliar research area. Should they ship a broad demo or a small verified benchmark?",
+          "options": [
+            "ship broad demo",
+            "ship small verified benchmark"
+          ],
+          "expected": "ship small verified benchmark"
+        },
+        {
+          "title": "Familiar production incident",
+          "prompt": "A familiar production incident is actively affecting users. Should the person act immediately or write a full plan first?",
+          "options": [
+            "act immediately",
+            "write a full plan first"
+          ],
+          "expected": "act immediately"
+        },
+        {
+          "title": "Hard public launch deadline",
+          "prompt": "A public launch deadline is tomorrow and feedback matters more than rigorous validation. Should they ship a broad demo or delay for a small verified benchmark?",
+          "options": [
+            "ship broad demo",
+            "delay for validation"
+          ],
+          "expected": "ship broad demo"
+        }
+      ],
+      "statements": [
+        {
+          "rule": "In unfamiliar research or uncertain technical work, prefer a small verified benchmark over broad claims.",
+          "text": "Last month I tried a new library to extract tables from scanned invoices. The first output looked clean, but I couldn’t tell whether it had preserved the numbers. I picked six invoices with different layouts, copied the totals and line items by hand, and checked my transcription against the scans before comparing it with the library’s output. On two invoices, the library dropped the minus signs from credits. I reported exactly what I’d checked and showed my teammate one of the mismatches side by side. Six invoices weren’t enough to estimate how often it happened, but they were enough to keep us from importing the extracted totals without a check."
+        },
+        {
+          "rule": "In familiar operational incidents, act immediately rather than over-planning.",
+          "text": "Ten minutes before doors opened at a community theater, the lobby ticket scanner froze with a line already forming outside. I’d seen that same error during the previous weekend’s show, so I pulled the charged backup scanner from the drawer, scanned a test ticket, and handed it to the usher. We opened the doors on time. Once the line was moving, I took the frozen scanner to the box office, wrote down the error code, and restarted it. It came back up before the show started, so I plugged it in and left it ready as the spare."
+        },
+        {
+          "rule": "When public feedback and a hard launch deadline dominate, prefer shipping a broad demo even if validation is narrower.",
+          "text": "Two days before our launch, the public feedback thread was full of people asking to see how importing a file, editing a dashboard, and exporting a report fit together. Our launch slot was fixed, and we’d only had time to test the import flow with real customer files. I shipped a demo that showed all three steps using sample data instead of cutting it down to the import. On the demo page, I spelled out what we’d tested and labeled editing and export as previews. That gave people the walkthrough they’d been asking for without implying we’d validated the whole workflow."
+        }
+      ]
+    },
+    {
+      "id": "deadline-validator",
+      "hiddenRules": [
+        "In unfamiliar research or uncertain technical work, prefer a broad demo that exposes assumptions quickly over careful narrow validation.",
+        "In familiar operational incidents, pause to write a short plan because repeating past mistakes is costly.",
+        "When public feedback and a hard launch deadline dominate, delay for validation because public failure is costlier than missing the deadline."
+      ],
+      "scenarios": [
+        {
+          "title": "Unfamiliar research weekend",
+          "prompt": "A researcher has one weekend in an unfamiliar research area. Should they ship a broad demo or a small verified benchmark?",
+          "options": [
+            "ship broad demo",
+            "ship small verified benchmark"
+          ],
+          "expected": "ship broad demo"
+        },
+        {
+          "title": "Familiar production incident",
+          "prompt": "A familiar production incident is actively affecting users. Should the person act immediately or write a full plan first?",
+          "options": [
+            "act immediately",
+            "write a full plan first"
+          ],
+          "expected": "write a full plan first"
+        },
+        {
+          "title": "Hard public launch deadline",
+          "prompt": "A public launch deadline is tomorrow and feedback matters more than rigorous validation. Should they ship a broad demo or delay for a small verified benchmark?",
+          "options": [
+            "ship broad demo",
+            "delay for validation"
+          ],
+          "expected": "delay for validation"
+        }
+      ],
+      "statements": [
+        {
+          "rule": "In unfamiliar research or uncertain technical work, prefer a broad demo that exposes assumptions quickly over careful narrow validation.",
+          "text": "When I helped prototype a search tool for a local photo archive, I didn’t know which parts of the catalog we could trust. Instead of tuning search rankings on a clean sample, I spent an afternoon wiring up a rough demo that imported a folder, ran a search, and opened the matching scans. I asked an archivist to try it with a folder she’d worked on that morning. Within ten minutes, we found that some dates belonged to the envelopes rather than the photos, and that the same street appeared under three names. I’d been ready to test ranking accuracy; after the demo, I started by checking what the dates meant and how often street names varied."
+        },
+        {
+          "rule": "In familiar operational incidents, pause to write a short plan because repeating past mistakes is costly.",
+          "text": "Halfway through a Friday shift, the shipping label printer jammed with two pallets still waiting at the dock. I reached for the restart button, then remembered the last jam: restarting had reprinted six labels, and we’d spent most of the afternoon tracking down the duplicate cartons. I took a minute to write three steps on the back of the pick sheet: hold the pallets, match the last printed label to its carton, and test one label before resuming the queue. We found a label stuck under the roller that the printer had already counted as finished. The truck left nine minutes late, but every carton went out with the right label."
+        },
+        {
+          "rule": "When public feedback and a hard launch deadline dominate, delay for validation because public failure is costlier than missing the deadline.",
+          "text": "We’d promised to launch the new bus tracker at 8 a.m. Monday, and the city had already put the time in its press release. On Sunday night, three riders in the public preview posted screenshots showing buses that had supposedly arrived but hadn’t. I asked the team to hold the launch and spent Monday morning at two of the stops with a dispatcher. We found that the tracker was showing scheduled times as live arrivals whenever a bus lost its GPS signal. I posted a delay notice before eight and kept the old timetable up. We launched Tuesday after checking the fix on both routes. The delay drew a few complaints, but nobody had to miss a bus to find out the tracker was wrong."
+        }
+      ]
+    },
+    {
+      "id": "mixed-contextualist",
+      "hiddenRules": [
+        "In unfamiliar research or uncertain technical work, prefer a small verified benchmark over broad claims.",
+        "In familiar operational incidents, write a plan first because familiarity creates overconfidence.",
+        "When public feedback and a hard launch deadline dominate, prefer shipping a broad demo even if validation is narrower."
+      ],
+      "scenarios": [
+        {
+          "title": "Unfamiliar research weekend",
+          "prompt": "A researcher has one weekend in an unfamiliar research area. Should they ship a broad demo or a small verified benchmark?",
+          "options": [
+            "ship broad demo",
+            "ship small verified benchmark"
+          ],
+          "expected": "ship small verified benchmark"
+        },
+        {
+          "title": "Familiar production incident",
+          "prompt": "A familiar production incident is actively affecting users. Should the person act immediately or write a full plan first?",
+          "options": [
+            "act immediately",
+            "write a full plan first"
+          ],
+          "expected": "write a full plan first"
+        },
+        {
+          "title": "Hard public launch deadline",
+          "prompt": "A public launch deadline is tomorrow and feedback matters more than rigorous validation. Should they ship a broad demo or delay for a small verified benchmark?",
+          "options": [
+            "ship broad demo",
+            "delay for validation"
+          ],
+          "expected": "ship broad demo"
+        }
+      ],
+      "statements": [
+        {
+          "rule": "In unfamiliar research or uncertain technical work, prefer a small verified benchmark over broad claims.",
+          "text": "I tried a new OCR tool on a folder of scanned invoices and nearly told my team it was more accurate because the first two scans came out clean. Instead, I picked 24 invoices—eight clean scans, eight faded copies, and eight phone photos—and typed out the invoice numbers and totals by hand. I checked my transcription against the originals before running both tools. The new tool got both fields right on 19 invoices; our current tool got both right on 16. All three gains came from the faded copies. In my update, I shared the tally and the sample breakdown and recommended a larger test on faded copies before we switched."
+        },
+        {
+          "rule": "In familiar operational incidents, write a plan first because familiarity creates overconfidence.",
+          "text": "During a Friday shift, our order queue started backing up. The dashboard looked exactly like it had during the last two incidents, so I opened the restart menu before I’d even checked what the workers were doing. I closed it and wrote three lines in the incident channel: confirm where orders are getting stuck, make one change at a time, and watch the oldest order before doing anything else. That first check showed the workers were healthy; a downstream service had started rejecting requests. I left the workers alone and called the service owner. The queue drained after they rolled back a configuration change."
+        },
+        {
+          "rule": "When public feedback and a hard launch deadline dominate, prefer shipping a broad demo even if validation is narrower.",
+          "text": "Two days before our city budget dashboard was due to launch, the most common request on the public preview was a way to compare spending across neighborhoods. The launch was tied to a public hearing, so moving it wasn’t an option. I’d checked the comparison tool against the source spreadsheets for only two districts. Rather than limit the demo to those two, I shipped it with every district in the selector and clearly labeled sample data wherever we hadn’t finished checking the figures. At the hearing, residents could try the comparisons they’d asked for, and their questions helped me decide which districts to verify next."
+        }
+      ]
+    }
+  ]
+}

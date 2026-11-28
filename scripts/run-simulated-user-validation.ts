@@ -1,11 +1,12 @@
 import 'dotenv/config';
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chatReplySchema } from '../src/lib/llm/schemas';
 import { OpenAICompatibleProvider } from '../src/lib/llm/providers/openai-compatible';
 import { OpenAIResponsesProvider } from '../src/lib/llm/providers/openai-responses';
 import type { ModelProvider } from '../src/lib/llm/types';
 
-const personas = [
+const defaultPersonas = [
   {
     id: 'bounded-validator',
     hiddenRules: [
@@ -47,6 +48,9 @@ const personas = [
   }
 
 ];
+const fixturePath = 'evals/fixtures/simulated-personas.fixture.json';
+const usingFixture = existsSync(fixturePath);
+const personas = usingFixture ? (JSON.parse(readFileSync(fixturePath, 'utf8')) as { personas: typeof defaultPersonas }).personas : defaultPersonas;
 
 async function simulate(userProvider: ModelProvider, instruction: string): Promise<string> {
   const result = await userProvider.run('chat_reply', { simulatorInstruction: instruction }, chatReplySchema);
@@ -59,7 +63,7 @@ function engineProvider(): ModelProvider {
 }
 
 async function main() {
-  if (!process.env.RESPONSES_API_KEY && !process.env.ALTAPI_API_KEY) throw new Error('User simulator requires RESPONSES_API_KEY or ALTAPI_API_KEY.');
+  if (!usingFixture && !process.env.RESPONSES_API_KEY && !process.env.ALTAPI_API_KEY) throw new Error('User simulator requires RESPONSES_API_KEY or ALTAPI_API_KEY.');
   if (process.env.SIM_ENGINE_PROVIDER === 'chat' && (!process.env.OPENAI_API_KEY || !process.env.OPENAI_MODEL)) throw new Error('Chat engine requires OPENAI_API_KEY and OPENAI_MODEL.');
   const [{ prisma }, { submitInterview }, { prepareDecision, answerDecision }] = await Promise.all([
     import('../src/lib/db/prisma'), import('../src/lib/services/interview'), import('../src/lib/services/decisions'),
@@ -73,7 +77,8 @@ async function main() {
       const user = await prisma.user.create({ data: { email: `sim-user-${Date.now()}@mindmirror.invalid`, name: `Simulated ${persona.id}` } });
       const statements = [];
       for (const rule of persona.hiddenRules) {
-        const text = await simulate(userProvider, `Write one first-person concrete experience statement (80-140 words) that implicitly demonstrates this behavioral rule without mentioning that it is a rule: ${rule}`);
+        const cached = (persona as typeof persona & { statements?: Array<{ rule: string; text: string }> }).statements?.find((row) => row.rule === rule);
+        const text = cached?.text ?? await simulate(userProvider, `Write one first-person concrete experience statement (80-140 words) that implicitly demonstrates this behavioral rule without mentioning that it is a rule: ${rule}`);
         statements.push({ rule, text });
         await submitInterview(user.id, text, { sensitivity: 'low' }, { provider: engine });
       }
@@ -82,7 +87,7 @@ async function main() {
         const scenario = await prisma.decisionScenario.create({ data: { userId: user.id, title: scenarioInput.title, prompt: scenarioInput.prompt, options: scenarioInput.options, contextTags: ['simulated-user', persona.id], provenance: 'synthetic', status: 'ready' } });
         await prepareDecision(user.id, scenario.id, { provider: engine });
         const prediction = await prisma.prediction.findFirstOrThrow({ where: { userId: user.id, scenarioId: scenario.id }, orderBy: { createdAt: 'desc' } });
-        const reason = await simulate(userProvider, `In first person, briefly explain why you choose "${scenarioInput.expected}" in this scenario, consistent with this hidden behavioral rule set: ${persona.hiddenRules.join(' ')}`);
+        const reason = usingFixture ? `I choose ${scenarioInput.expected} because it matches my established context-specific rule: ${persona.hiddenRules.join(' ')}` : await simulate(userProvider, `In first person, briefly explain why you choose "${scenarioInput.expected}" in this scenario, consistent with this hidden behavioral rule set: ${persona.hiddenRules.join(' ')}`);
         const answered = await answerDecision(user.id, scenario.id, scenarioInput.expected, reason);
         const usedItemIds = Array.isArray(prediction.usedItemIds) ? prediction.usedItemIds.filter((item): item is string => typeof item === 'string') : [];
         const retryScenario = await prisma.decisionScenario.create({ data: { userId: user.id, title: `${scenarioInput.title} retry after correction`, prompt: scenarioInput.prompt, options: scenarioInput.options, contextTags: ['simulated-user', persona.id, 'correction-retest'], provenance: 'synthetic', status: 'ready' } });
