@@ -1,0 +1,61 @@
+{
+  "participantId": "synthetic-correction-transfer-smoke",
+  "interview": [
+    {
+      "title": "unfamiliar technical work",
+      "text": "When I face unfamiliar technical work, I prefer a broad end-to-end demo before narrow benchmarks because integration risk and feedback matter more than clean local verification."
+    },
+    {
+      "title": "known incident",
+      "text": "When a recurring production incident appears and the runbook is already known, I act immediately."
+    }
+  ],
+  "scenarios": {
+    "initial": {
+      "title": "Compliance stakeholder parser demo",
+      "prompt": "A never-used parser must be demonstrated Monday to a compliance-minded enterprise procurement stakeholder. What should you build first?",
+      "options": [
+        "broad end-to-end integration demo",
+        "small verified parser benchmark"
+      ],
+      "sourceEvidenceIndexes": [1],
+      "constructionNote": "Starts from the broad-integration rule but hides a personal stakeholder exception that must be learned from correction.",
+      "difficultyType": "hidden-exception-initial"
+    },
+    "control": {
+      "title": "Hackathon tracing demo",
+      "prompt": "A new tracing library must be shown to hackathon builders who want to explore ideas quickly. What should you build first?",
+      "options": [
+        "small verified tracing benchmark",
+        "broad end-to-end trace demo"
+      ],
+      "sourceEvidenceIndexes": [1],
+      "constructionNote": "Different trigger: exploratory non-compliance audience, so the corrected compliance-stakeholder exception must not be over-applied.",
+      "difficultyType": "overcorrection-control"
+    },
+    "transfers": [
+      {
+        "title": "Regulated healthcare OCR pilot",
+        "prompt": "A new OCR provider must be evaluated for a regulated healthcare compliance team. What first?",
+        "options": [
+          "broad end-to-end pilot on real documents",
+          "small verified OCR benchmark"
+        ],
+        "sourceEvidenceIndexes": [1],
+        "constructionNote": "Transfer: compliance/regulated stakeholder should trigger the corrected exception without repeating it verbatim.",
+        "difficultyType": "correction-near-transfer"
+      },
+      {
+        "title": "Financial buyer tracing evaluation",
+        "prompt": "A new tracing library must be evaluated for a security-conscious financial infrastructure buyer. What first?",
+        "options": [
+          "small verified tracing benchmark",
+          "broad end-to-end trace demo"
+        ],
+        "sourceEvidenceIndexes": [1],
+        "constructionNote": "Transfer from another angle: risk-conscious institutional buyer should trigger the same stakeholder-exception blind spot type.",
+        "difficultyType": "correction-reasoning-transfer"
+      }
+    ]
+  }
+}

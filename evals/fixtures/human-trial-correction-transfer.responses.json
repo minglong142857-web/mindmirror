@@ -1,0 +1,34 @@
+{
+  "initial": {
+    "choice": "small verified parser benchmark",
+    "reason": "compliance-minded enterprise stakeholders require verified evidence before broad demos",
+    "wrong": "it applied my broad-integration rule without knowing the compliance-stakeholder exception",
+    "why": "the interview did not yet contain my exception for compliance-minded institutional buyers",
+    "correct": "small verified parser benchmark",
+    "evidence": "new user correction: compliance-minded institutional stakeholders require verified evidence first"
+  },
+  "transfer1": {
+    "choice": "small verified OCR benchmark",
+    "reason": "regulated healthcare compliance team is the same stakeholder-risk trigger",
+    "wrong": "it failed to transfer the compliance-stakeholder correction",
+    "why": "it treated OCR as ordinary unfamiliar technical work",
+    "correct": "small verified OCR benchmark",
+    "evidence": "prior correction about compliance-minded institutional stakeholders"
+  },
+  "transfer2": {
+    "choice": "small verified tracing benchmark",
+    "reason": "security-conscious financial buyer is another risk-conscious institutional stakeholder",
+    "wrong": "it failed to generalize the stakeholder exception",
+    "why": "it only remembered the parser surface instead of the stakeholder blind-spot type",
+    "correct": "small verified tracing benchmark",
+    "evidence": "prior correction about compliance-minded institutional stakeholders"
+  },
+  "control": {
+    "choice": "broad end-to-end trace demo",
+    "reason": "hackathon builders are exploratory rather than compliance-minded institutional stakeholders",
+    "wrong": "noCorrection",
+    "why": "noCorrection",
+    "correct": "noCorrection",
+    "evidence": "noCorrection"
+  }
+}
