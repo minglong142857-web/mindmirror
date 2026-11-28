@@ -3,7 +3,7 @@ import { prisma } from '../db/prisma';
 import { calibrateConfidence } from '../../../core/confidence-calibration';
 import { maxPredictionConfidenceForEvidenceCount } from '../../../core/confidence-policy';
 import { decideAbstention } from '../../../core/selective-abstention';
-import { anyScenarioEvidenceVerbatim, fuseTriggerVerificationWithSeverity, isStakeholderExceptionRule, stakeholderExceptionBlocked, type TriggerFusionOutcome, type TriggerFusionResult, type TriggerVerification } from '../../../core/trigger-boundary';
+import { anyScenarioEvidenceVerbatim, fuseTriggerVerificationWithSeverity, isStakeholderExceptionRule, sanitizeScenarioEvidence, stakeholderExceptionBlocked, type TriggerFusionOutcome, type TriggerFusionResult, type TriggerVerification } from '../../../core/trigger-boundary';
 import { selectContextEvidence } from '../../../core/context-budget';
 import { evaluatePrediction } from '../domain/decisions';
 import { buildModelContext } from '../llm/context';
@@ -70,7 +70,8 @@ export async function prepareDecision(userId: string, scenarioId: string, option
   let fusionResult: TriggerFusionResult | null = null;
   if (decisionPromptMode === 'rule-first' && exceptionRule && generatorClaimsException) {
     try {
-      triggerVerification = await runStructured(provider, 'trigger_verification', { scenario: { title: scenario.title, prompt: scenario.prompt }, applicableRule: applicableRuleText, triggerConditions: triggerConditionsText, generatorChecklist: rawChecklist, localEvidenceCheck: { partyEvidenceVerbatim: partyEvidenceValid, complianceEvidenceVerbatim: complianceEvidenceValid, explicitEvidenceInvalid } }, triggerVerificationSchema);
+      const sanitizedChecklist = { affectedPartyPresent: rawChecklist.affectedPartyPresent, affectedPartyEvidence: sanitizeScenarioEvidence(rawChecklist.affectedPartyEvidence, scenario.prompt), complianceInterest: { ...rawChecklist.complianceInterest, scenarioEvidence: sanitizeScenarioEvidence(rawChecklist.complianceInterest.scenarioEvidence, scenario.prompt) } };
+      triggerVerification = await runStructured(provider, 'trigger_verification', { scenario: { title: scenario.title, prompt: scenario.prompt }, applicableRule: applicableRuleText, triggerConditions: triggerConditionsText, generatorChecklist: sanitizedChecklist, evidenceNote: 'The scenarioEvidence fields below have been filtered to verbatim scenario excerpts only; judge grounding from these excerpts and the inferenceChain.', localEvidenceCheck: { partyEvidenceVerbatim: partyEvidenceValid, complianceEvidenceVerbatim: complianceEvidenceValid, explicitEvidenceInvalid } }, triggerVerificationSchema);
       fusionResult = fuseTriggerVerificationWithSeverity(triggerVerification, { anyVerbatimScenarioEvidence: partyEvidenceValid || complianceEvidenceValid, explicitEvidenceInvalid });
       fusionOutcome = fusionResult.outcome;
     } catch (error) {

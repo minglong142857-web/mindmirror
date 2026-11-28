@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anyScenarioEvidenceVerbatim, assessPollutionSeverity, fuseTriggerVerification, fuseTriggerVerificationWithSeverity, scenarioEvidenceVerbatim, stakeholderExceptionBlocked, type TriggerVerification } from '../core/trigger-boundary';
+import { anyScenarioEvidenceVerbatim, assessPollutionSeverity, fuseTriggerVerification, fuseTriggerVerificationWithSeverity, sanitizeScenarioEvidence, scenarioEvidenceVerbatim, stakeholderExceptionBlocked, type TriggerVerification } from '../core/trigger-boundary';
 
 const rule='Compliance-minded institutional stakeholders require verified evidence first';
 describe('trigger boundary checklist',()=>{
@@ -68,4 +68,11 @@ describe('pollution severity fusion (M7.1)',()=>{
   const r=fuseTriggerVerificationWithSeverity(verification('supported','supported',false),{anyVerbatimScenarioEvidence:true});
   expect(r.outcome).toBe('exception-allowed');expect(r.confidencePenalty).toBe(1);
  });
+});
+
+describe('sanitize scenario evidence',()=>{
+ const prompt='A new tracing library must be evaluated for a security-conscious financial infrastructure buyer.';
+ it('keeps verbatim segments and drops rule-text contamination',()=>expect(sanitizeScenarioEvidence('security-conscious financial infrastructure buyer | compliance-minded institutional stakeholders require verified evidence first',prompt)).toBe('security-conscious financial infrastructure buyer'));
+ it('returns empty string when nothing is verbatim',()=>expect(sanitizeScenarioEvidence('compliance-minded institutional stakeholders',prompt)).toBe(''));
+ it('keeps multiple verbatim segments',()=>expect(sanitizeScenarioEvidence('security-conscious financial infrastructure buyer | A new tracing library',prompt)).toBe('security-conscious financial infrastructure buyer | A new tracing library'));
 });

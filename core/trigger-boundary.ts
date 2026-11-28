@@ -71,3 +71,7 @@ export function fuseTriggerVerificationWithSeverity(verification: TriggerVerific
   }
   return { outcome: 'insufficient-evidence', confidencePenalty: severity === 'warning' ? 0.7 : 0, reason: 'insufficient-evidence' };
 }
+
+export function sanitizeScenarioEvidence(evidence: string, scenarioPrompt: string): string {
+  return evidence.split('|').map((part) => part.trim()).filter((part) => part.length > 0 && scenarioPrompt.includes(part)).join(' | ');
+}
