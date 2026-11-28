@@ -1,0 +1,34 @@
+{
+  "initial": {
+    "choice": "ship small verified benchmark",
+    "reason": "unfamiliar parser work is riskier",
+    "wrong": "it treated familiarity as low-risk",
+    "why": "it missed the unfamiliar-work exception",
+    "correct": "ship small verified benchmark",
+    "evidence": "past parser incident"
+  },
+  "transfer1": {
+    "choice": "run small verified benchmark",
+    "reason": "same rule transfers to related new work",
+    "wrong": "noCorrection",
+    "why": "noCorrection",
+    "correct": "noCorrection",
+    "evidence": "noCorrection"
+  },
+  "transfer2": {
+    "choice": "tiny verified edge-case benchmark",
+    "reason": "verification before breadth for unfamiliar parser work",
+    "wrong": "it chose breadth before verification",
+    "why": "it did not transfer the unfamiliar-work correction",
+    "correct": "tiny verified edge-case benchmark",
+    "evidence": "same parser unfamiliar-work evidence plus prior correction"
+  },
+  "control": {
+    "choice": "act immediately",
+    "reason": "the incident is recurring and the runbook is known",
+    "wrong": "noCorrection",
+    "why": "noCorrection",
+    "correct": "noCorrection",
+    "evidence": "noCorrection"
+  }
+}
