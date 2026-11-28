@@ -6,3 +6,4 @@ export * from './cost';
 export * from './context-budget';
 export * from './confidence-calibration';
 export * from './hypothesis-dedupe';
+export * from './risk-coverage';

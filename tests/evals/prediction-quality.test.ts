@@ -16,6 +16,7 @@ describe('prediction quality evaluation core', () => {
     expect(report.brierScore).toBeCloseTo(((0.9 - 1) ** 2 + (0.9 - 0) ** 2 + (0.2 - 1) ** 2) / 3);
     expect(report.correctionRate).toBeCloseTo(1 / 3);
     expect(report.evidenceCoverage).toBeCloseTo(2 / 3);
+    expect(report.riskCoverage.length).toBeGreaterThan(0);
   });
 
   it('creates bounded calibration bins without inventing empty-bin values', () => {

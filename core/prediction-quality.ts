@@ -1,3 +1,4 @@
+import { riskCoverageCurve, type RiskCoveragePoint } from './risk-coverage';
 export type PredictionProvenance = 'real' | 'seed' | 'mock' | 'synthetic' | string;
 
 export interface PredictionObservation {
@@ -30,6 +31,7 @@ export interface PredictionQualityMetrics {
   evidenceCoverage: number | null;
   meanEvidenceCount: number | null;
   calibrationBins: CalibrationBin[];
+  riskCoverage: RiskCoveragePoint[];
 }
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
@@ -99,6 +101,7 @@ export function summarizePredictionQuality(rows: PredictionObservation[], binCou
     evidenceCoverage: round(average(evidenceCounts.map((count) => Number(count > 0)))),
     meanEvidenceCount: round(average(evidenceCounts)),
     calibrationBins: calibrationBins(normalized, binCount),
+    riskCoverage: riskCoverageCurve(normalized.map((row) => ({ confidence: row.confidence, correct: row.predictedChoice === row.actualChoice }))),
   };
 }
 
