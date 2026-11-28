@@ -74,6 +74,12 @@ npm run verify:technical         # lint, typecheck, tests, evals, build
 
 Live provider commands require user-supplied credentials in `.env` or the process environment. Their synthetic reports are written to gitignored `evals/results/`.
 
+## Simulated-user validation
+
+`npm run experiment:simulated-user` runs a first simulated-user validation harness. A user-simulator model generates first-person evidence from hidden behavioral rules; the engine under test only sees the generated evidence, not the hidden rules. The harness then creates decision scenarios with known expected choices and measures prediction accuracy, confidence, correction creation, item count, and evidence count. `SIM_ENGINE_PROVIDER=chat` selects the OpenAI-compatible school/free endpoint as the engine; the default uses the Responses provider for both simulator and engine.
+
+This is stronger than fixed synthetic fixtures because the engine must infer behavior from naturalistic evidence, but it is still not real-user validation. Reports must inspect statement directness: if simulator statements state the rule too explicitly, high accuracy is evidence of extraction rather than deep modeling.
+
 ## Known limits
 
 - No real-user validation has been performed.

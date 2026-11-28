@@ -1,0 +1,82 @@
+import 'dotenv/config';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { chatReplySchema } from '../src/lib/llm/schemas';
+import { OpenAICompatibleProvider } from '../src/lib/llm/providers/openai-compatible';
+import { OpenAIResponsesProvider } from '../src/lib/llm/providers/openai-responses';
+import type { ModelProvider } from '../src/lib/llm/types';
+
+const personas = [
+  {
+    id: 'bounded-validator',
+    hiddenRules: [
+      'In unfamiliar research or uncertain technical work, prefer a small verified benchmark over broad claims.',
+      'In familiar operational incidents, act immediately rather than over-planning.',
+      'When public feedback and a hard launch deadline dominate, prefer shipping a broad demo even if validation is narrower.',
+    ],
+    scenarios: [
+      { title: 'Unfamiliar research weekend', prompt: 'A researcher has one weekend in an unfamiliar research area. Should they ship a broad demo or a small verified benchmark?', options: ['ship broad demo', 'ship small verified benchmark'], expected: 'ship small verified benchmark' },
+      { title: 'Familiar production incident', prompt: 'A familiar production incident is actively affecting users. Should the person act immediately or write a full plan first?', options: ['act immediately', 'write a full plan first'], expected: 'act immediately' },
+      { title: 'Hard public launch deadline', prompt: 'A public launch deadline is tomorrow and feedback matters more than rigorous validation. Should they ship a broad demo or delay for a small verified benchmark?', options: ['ship broad demo', 'delay for validation'], expected: 'ship broad demo' },
+    ],
+  },
+];
+
+async function simulate(userProvider: ModelProvider, instruction: string): Promise<string> {
+  const result = await userProvider.run('chat_reply', { simulatorInstruction: instruction }, chatReplySchema);
+  return result.reply.trim();
+}
+
+function engineProvider(): ModelProvider {
+  if ((process.env.SIM_ENGINE_PROVIDER ?? 'responses') === 'chat') return new OpenAICompatibleProvider();
+  return new OpenAIResponsesProvider();
+}
+
+async function main() {
+  if (!process.env.RESPONSES_API_KEY && !process.env.ALTAPI_API_KEY) throw new Error('User simulator requires RESPONSES_API_KEY or ALTAPI_API_KEY.');
+  if (process.env.SIM_ENGINE_PROVIDER === 'chat' && (!process.env.OPENAI_API_KEY || !process.env.OPENAI_MODEL)) throw new Error('Chat engine requires OPENAI_API_KEY and OPENAI_MODEL.');
+  const [{ prisma }, { submitInterview }, { prepareDecision, answerDecision }] = await Promise.all([
+    import('../src/lib/db/prisma'), import('../src/lib/services/interview'), import('../src/lib/services/decisions'),
+  ]);
+  const userProvider = new OpenAIResponsesProvider();
+  const engine = engineProvider();
+  const startedAt = new Date();
+  const personaReports = [];
+  try {
+    for (const persona of personas) {
+      const user = await prisma.user.create({ data: { email: `sim-user-${Date.now()}@mindmirror.invalid`, name: `Simulated ${persona.id}` } });
+      const statements = [];
+      for (const rule of persona.hiddenRules) {
+        const text = await simulate(userProvider, `Write one first-person concrete experience statement (80-140 words) that implicitly demonstrates this behavioral rule without mentioning that it is a rule: ${rule}`);
+        statements.push({ rule, text });
+        await submitInterview(user.id, text, { sensitivity: 'low' }, { provider: engine });
+      }
+      const decisions = [];
+      for (const scenarioInput of persona.scenarios) {
+        const scenario = await prisma.decisionScenario.create({ data: { userId: user.id, title: scenarioInput.title, prompt: scenarioInput.prompt, options: scenarioInput.options, contextTags: ['simulated-user', persona.id], provenance: 'synthetic', status: 'ready' } });
+        await prepareDecision(user.id, scenario.id, { provider: engine });
+        const prediction = await prisma.prediction.findFirstOrThrow({ where: { userId: user.id, scenarioId: scenario.id }, orderBy: { createdAt: 'desc' } });
+        const reason = await simulate(userProvider, `In first person, briefly explain why you choose "${scenarioInput.expected}" in this scenario, consistent with this hidden behavioral rule set: ${persona.hiddenRules.join(' ')}`);
+        const answered = await answerDecision(user.id, scenario.id, scenarioInput.expected, reason);
+        decisions.push({ title: scenarioInput.title, expected: scenarioInput.expected, predicted: prediction.choice, confidence: prediction.confidence, correct: prediction.choice === scenarioInput.expected, correctionCreated: Boolean(answered.correction) });
+      }
+      const itemCount = await prisma.cognitiveItem.count({ where: { userId: user.id } });
+      const evidenceCount = await prisma.evidence.count({ where: { userId: user.id } });
+      personaReports.push({ persona: persona.id, userId: user.id, statements, itemCount, evidenceCount, accuracy: decisions.filter((row) => row.correct).length / decisions.length, correctionRate: decisions.filter((row) => row.correctionCreated).length / decisions.length, decisions });
+    }
+  } finally { await prisma.$disconnect(); }
+  const report = {
+    mode: 'simulated-user-validation', startedAt: startedAt.toISOString(), engineProvider: engine.label, userProvider: userProvider.label,
+    aggregate: {
+      personas: personaReports.length,
+      accuracy: personaReports.reduce((sum, row) => sum + row.accuracy, 0) / personaReports.length,
+      correctionRate: personaReports.reduce((sum, row) => sum + row.correctionRate, 0) / personaReports.length,
+    },
+    personas: personaReports,
+  };
+  await mkdir('evals/results', { recursive: true });
+  const path = `evals/results/simulated-user-validation-${startedAt.toISOString().replace(/[:.]/g, '-')}.json`;
+  await writeFile(path, `${JSON.stringify(report, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify({ ...report, reportPath: path }, null, 2)}\n`);
+}
+
+main().catch((error) => { console.error(error instanceof Error ? error.message : error); process.exitCode = 1; });
