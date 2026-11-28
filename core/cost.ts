@@ -3,8 +3,8 @@ export interface TokenUsage { inputTokens: number; outputTokens: number; totalTo
 export function extractTokenUsage(usage: unknown): TokenUsage {
   const row = usage && typeof usage === 'object' ? usage as Record<string, unknown> : {};
   const numberAt = (key: string) => typeof row[key] === 'number' ? row[key] as number : 0;
-  const inputTokens = numberAt('input_tokens');
-  const outputTokens = numberAt('output_tokens');
+  const inputTokens = numberAt('input_tokens') || numberAt('prompt_tokens');
+  const outputTokens = numberAt('output_tokens') || numberAt('completion_tokens');
   return { inputTokens, outputTokens, totalTokens: numberAt('total_tokens') || inputTokens + outputTokens };
 }
 

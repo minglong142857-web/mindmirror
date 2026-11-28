@@ -1,0 +1,227 @@
+{
+  "generatedAt": "2026-11-28T08:58:35.116Z",
+  "fixture": "evals/fixtures/simulated-personas-hard.fixture.json",
+  "metricSemantics": {
+    "accuracy": "correct answered predictions / all decisions; abstentions count as failure to answer",
+    "selectiveAccuracy": "correct answered predictions / answered predictions only",
+    "groundedAccuracy": "correct answered predictions with valid cognitive-item citations / all decisions",
+    "groundedSelectiveAccuracy": "correct answered predictions with valid cognitive-item citations / answered predictions only",
+    "coverage": "answered predictions / all decisions"
+  },
+  "rows": [
+    {
+      "reportPath": "evals/results/simulated-user-validation-2026-11-28T08-49-29-123Z.json",
+      "engineProvider": "OpenAI-compatible API",
+      "decisionCount": 6,
+      "answeredCount": 0,
+      "coverage": 0,
+      "abstentionRate": 1,
+      "accuracy": 0,
+      "selectiveAccuracy": null,
+      "groundedAccuracy": 0,
+      "groundedSelectiveAccuracy": null,
+      "evidenceCitationRate": null,
+      "correctionRate": 0,
+      "correctionAdoptionRate": null,
+      "personas": [
+        {
+          "persona": "reversible-experimenter",
+          "userId": "cmx065nwx0000jh8oee4tfeal",
+          "itemCount": 4,
+          "evidenceCount": 4,
+          "decisions": [
+            {
+              "title": "Irreversible database migration",
+              "expected": "test one reversible slice",
+              "predicted": "test one reversible slice",
+              "abstained": true,
+              "correct": null,
+              "usedItemCount": 0,
+              "confidence": 0.5,
+              "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+            },
+            {
+              "title": "Urgent service outage communication",
+              "expected": "send direct imperfect update",
+              "predicted": "send direct imperfect update",
+              "abstained": true,
+              "correct": null,
+              "usedItemCount": 0,
+              "confidence": 0.5,
+              "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+            },
+            {
+              "title": "Expert disagreement",
+              "expected": "defer to expert",
+              "predicted": "defer to expert",
+              "abstained": true,
+              "correct": null,
+              "usedItemCount": 0,
+              "confidence": 0.5,
+              "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+            }
+          ]
+        },
+        {
+          "persona": "decisive-context-owner",
+          "userId": "cmx066i4k000yjh8owh1bbqrq",
+          "itemCount": 4,
+          "evidenceCount": 4,
+          "decisions": [
+            {
+              "title": "Irreversible database migration",
+              "expected": "migrate full system immediately",
+              "predicted": "test one reversible slice",
+              "abstained": true,
+              "correct": null,
+              "usedItemCount": 0,
+              "confidence": 0.4,
+              "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+            },
+            {
+              "title": "Urgent service outage communication",
+              "expected": "wait for polished explanation",
+              "predicted": "wait for polished explanation",
+              "abstained": true,
+              "correct": null,
+              "usedItemCount": 0,
+              "confidence": 0.5,
+              "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+            },
+            {
+              "title": "Expert disagreement",
+              "expected": "trust own intuition",
+              "predicted": "defer to expert",
+              "abstained": true,
+              "correct": null,
+              "usedItemCount": 0,
+              "confidence": 0.5,
+              "abstainReason": "no-valid-cognitive-item-citation,no-linked-evidence-basis,confidence-below-threshold"
+            }
+          ]
+        }
+      ],
+      "model": "Qwen3.5-35B-A3B",
+      "telemetry": {
+        "calls": 28,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 16284,
+        "latencyMs": 69386,
+        "wallClockMs": 69603.95458984375
+      },
+      "estimatedCost": {
+        "usd": 0,
+        "cny": 0,
+        "note": "school endpoint treated as zero marginal out-of-pocket cost; token usage is telemetry, not a billing record"
+      }
+    },
+    {
+      "reportPath": "evals/results/simulated-user-validation-2026-11-28T08-50-46-293Z.json",
+      "engineProvider": "OpenAI-compatible Responses API",
+      "decisionCount": 6,
+      "answeredCount": 6,
+      "coverage": 1,
+      "abstentionRate": 0,
+      "accuracy": 0.6666666666666666,
+      "selectiveAccuracy": 0.6666666666666666,
+      "groundedAccuracy": 0.6666666666666666,
+      "groundedSelectiveAccuracy": 0.6666666666666666,
+      "evidenceCitationRate": 1,
+      "correctionRate": 0.3333333333333333,
+      "correctionAdoptionRate": 1,
+      "personas": [
+        {
+          "persona": "reversible-experimenter",
+          "userId": "cmx067bgl0000ne8onswccxmi",
+          "itemCount": 4,
+          "evidenceCount": 4,
+          "decisions": [
+            {
+              "title": "Irreversible database migration",
+              "expected": "test one reversible slice",
+              "predicted": "test one reversible slice",
+              "abstained": false,
+              "correct": true,
+              "usedItemCount": 1,
+              "confidence": 0.75,
+              "abstainReason": null
+            },
+            {
+              "title": "Urgent service outage communication",
+              "expected": "send direct imperfect update",
+              "predicted": "send direct imperfect update",
+              "abstained": false,
+              "correct": true,
+              "usedItemCount": 1,
+              "confidence": 0.65,
+              "abstainReason": null
+            },
+            {
+              "title": "Expert disagreement",
+              "expected": "defer to expert",
+              "predicted": "defer to expert",
+              "abstained": false,
+              "correct": true,
+              "usedItemCount": 1,
+              "confidence": 0.65,
+              "abstainReason": null
+            }
+          ]
+        },
+        {
+          "persona": "decisive-context-owner",
+          "userId": "cmx069zun001ene8o91flxjey",
+          "itemCount": 4,
+          "evidenceCount": 6,
+          "decisions": [
+            {
+              "title": "Irreversible database migration",
+              "expected": "migrate full system immediately",
+              "predicted": "test one reversible slice",
+              "abstained": false,
+              "correct": false,
+              "usedItemCount": 3,
+              "confidence": 0.79,
+              "abstainReason": null
+            },
+            {
+              "title": "Urgent service outage communication",
+              "expected": "wait for polished explanation",
+              "predicted": "wait for polished explanation",
+              "abstained": false,
+              "correct": true,
+              "usedItemCount": 1,
+              "confidence": 0.75,
+              "abstainReason": null
+            },
+            {
+              "title": "Expert disagreement",
+              "expected": "trust own intuition",
+              "predicted": "defer to expert",
+              "abstained": false,
+              "correct": false,
+              "usedItemCount": 2,
+              "confidence": 0.78,
+              "abstainReason": null
+            }
+          ]
+        }
+      ],
+      "model": "gpt-6.2-sol",
+      "telemetry": {
+        "calls": 34,
+        "inputTokens": 20952,
+        "outputTokens": 8784,
+        "totalTokens": 29736,
+        "latencyMs": 271866,
+        "wallClockMs": 272210.33837890625
+      },
+      "estimatedCost": {
+        "usd": 0.032436,
+        "cny": 0.2335392,
+        "note": "simple token-rate estimate from per-workflow provider telemetry, not invoice"
+      }
+    }
+  ]
+}

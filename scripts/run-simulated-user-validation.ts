@@ -110,16 +110,26 @@ async function main() {
       personaReports.push({ persona: persona.id, userId: user.id, statements, itemCount, evidenceCount, accuracy: decisions.filter((row) => !row.abstained).length ? decisions.filter((row) => row.correct === true).length / decisions.filter((row) => !row.abstained).length : null, groundedAccuracy: decisions.filter((row) => !row.abstained).length ? decisions.filter((row) => row.correct === true && row.usedItemIds.length > 0).length / decisions.filter((row) => !row.abstained).length : null, abstentionRate: decisions.filter((row) => row.abstained).length / decisions.length, evidenceCitationRate: decisions.filter((row) => !row.abstained).length ? decisions.filter((row) => !row.abstained && row.usedItemIds.length > 0).length / decisions.filter((row) => !row.abstained).length : null, correctionAdoptionRate: decisions.filter((row) => row.correctionCreated).length ? decisions.filter((row) => row.correctionCreated && row.correctionAdopted).length / decisions.filter((row) => row.correctionCreated).length : null, correctionRate: decisions.filter((row) => row.correctionCreated).length / decisions.length, decisions });
     }
   } finally { await prisma.$disconnect(); }
+  const allDecisions = personaReports.flatMap((row) => row.decisions);
+  const answeredDecisions = allDecisions.filter((row) => !row.abstained);
+  const correctDecisions = answeredDecisions.filter((row) => row.correct === true);
+  const groundedCorrectDecisions = correctDecisions.filter((row) => row.usedItemIds.length > 0);
+  const correctionDecisions = allDecisions.filter((row) => row.correctionCreated);
   const report = {
     mode: 'simulated-user-validation', startedAt: startedAt.toISOString(), engineProvider: engine.label, userProvider: userProvider.label,
     aggregate: {
       personas: personaReports.length,
-      accuracy: personaReports.reduce((sum, row) => sum + (row.accuracy ?? 0), 0) / personaReports.length,
-      groundedAccuracy: personaReports.reduce((sum, row) => sum + (row.groundedAccuracy ?? 0), 0) / personaReports.length,
-      abstentionRate: personaReports.reduce((sum, row) => sum + row.abstentionRate, 0) / personaReports.length,
-      evidenceCitationRate: personaReports.reduce((sum, row) => sum + (row.evidenceCitationRate ?? 0), 0) / personaReports.length,
-      correctionAdoptionRate: personaReports.flatMap((row) => row.decisions).filter((row) => row.correctionCreated).length ? personaReports.flatMap((row) => row.decisions).filter((row) => row.correctionCreated && row.correctionAdopted).length / personaReports.flatMap((row) => row.decisions).filter((row) => row.correctionCreated).length : null,
-      correctionRate: personaReports.reduce((sum, row) => sum + row.correctionRate, 0) / personaReports.length,
+      decisionCount: allDecisions.length,
+      answeredCount: answeredDecisions.length,
+      coverage: allDecisions.length ? answeredDecisions.length / allDecisions.length : null,
+      accuracy: allDecisions.length ? correctDecisions.length / allDecisions.length : null,
+      groundedAccuracy: allDecisions.length ? groundedCorrectDecisions.length / allDecisions.length : null,
+      selectiveAccuracy: answeredDecisions.length ? correctDecisions.length / answeredDecisions.length : null,
+      groundedSelectiveAccuracy: answeredDecisions.length ? groundedCorrectDecisions.length / answeredDecisions.length : null,
+      abstentionRate: allDecisions.length ? (allDecisions.length - answeredDecisions.length) / allDecisions.length : null,
+      evidenceCitationRate: answeredDecisions.length ? answeredDecisions.filter((row) => row.usedItemIds.length > 0).length / answeredDecisions.length : null,
+      correctionAdoptionRate: correctionDecisions.length ? correctionDecisions.filter((row) => row.correctionAdopted).length / correctionDecisions.length : null,
+      correctionRate: allDecisions.length ? correctionDecisions.length / allDecisions.length : null,
     },
     personas: personaReports,
   };
