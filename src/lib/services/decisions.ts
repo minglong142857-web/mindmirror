@@ -3,6 +3,7 @@ import { prisma } from '../db/prisma';
 import { calibrateConfidence } from '../../../core/confidence-calibration';
 import { maxPredictionConfidenceForEvidenceCount } from '../../../core/confidence-policy';
 import { decideAbstention } from '../../../core/selective-abstention';
+import { stakeholderExceptionBlocked } from '../../../core/trigger-boundary';
 import { selectContextEvidence } from '../../../core/context-budget';
 import { evaluatePrediction } from '../domain/decisions';
 import { buildModelContext } from '../llm/context';
@@ -41,14 +42,18 @@ export async function prepareDecision(userId: string, scenarioId: string, option
     where: { userId }, orderBy: { createdAt: 'desc' }, take: 20, include: { prediction: true },
   });
   const confidenceAfterEvidenceCap = Math.min(Math.max(0, Math.min(1, result.confidence)), evidenceCap);
-  const calibration = calibrateConfidence(confidenceAfterEvidenceCap, history.map((row) => ({ confidence: row.prediction.confidence, correct: row.choiceCorrect })));
+  const checklist = { affectedPartyPresent: (result as { affectedPartyPresent?: boolean }).affectedPartyPresent === true, affectedPartyComplianceInterest: (result as { affectedPartyComplianceInterest?: boolean }).affectedPartyComplianceInterest === true };
+  const triggerChecklistMismatch = decisionPromptMode === 'rule-first' && stakeholderExceptionBlocked(String((result as { applicableRule?: string }).applicableRule ?? ''), String((result as { triggerConditions?: string }).triggerConditions ?? ''), checklist);
+  const confidenceAfterTriggerGuard = triggerChecklistMismatch ? 0 : confidenceAfterEvidenceCap;
+  const calibration = calibrateConfidence(confidenceAfterTriggerGuard, history.map((row) => ({ confidence: row.prediction.confidence, correct: row.choiceCorrect })));
   const finalConfidence = calibration.confidence;
-  const abstention = decideAbstention({ evidenceBasisCount: usedEvidenceIds.size, citedItemCount: usedItemIds.length, confidence: finalConfidence });
+  const baseAbstention = decideAbstention({ evidenceBasisCount: usedEvidenceIds.size, citedItemCount: usedItemIds.length, confidence: finalConfidence });
+  const abstention = { abstain: baseAbstention.abstain || triggerChecklistMismatch, reasons: [...baseAbstention.reasons, ...(triggerChecklistMismatch ? ['trigger-checklist-mismatch'] : [])] };
   const providerRun = getProviderTelemetry(provider);
   const providerRunJson = providerRun ? JSON.parse(JSON.stringify(providerRun)) : undefined;
   const prediction = await prisma.$transaction(async (tx) => {
     const created = await tx.prediction.create({ data: { userId, scenarioId: id, choice: result.predictedChoice, reason: result.predictedReason, confidence: finalConfidence, usedItemIds, abstained: abstention.abstain, abstainReason: abstention.reasons.join(',') || null, provenance: scenario.provenance } });
-    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: usedItemIds.length, invalidUsedItemCount, invalidUsedItemIds, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, rawConfidence: result.confidence, confidenceAfterEvidenceCap, finalConfidence, evidenceBasisCount: usedEvidenceIds.size, decisionContextInputMode, decisionPromptMode, ruleFirst: decisionPromptMode === 'rule-first' ? { applicableRule: (result as { applicableRule?: string }).applicableRule, triggerConditions: (result as { triggerConditions?: string }).triggerConditions, ruleItemId: (result as { ruleItemId?: string }).ruleItemId } : undefined, calibration, abstention, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
+    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: usedItemIds.length, invalidUsedItemCount, invalidUsedItemIds, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, rawConfidence: result.confidence, confidenceAfterEvidenceCap, confidenceAfterTriggerGuard, triggerChecklistMismatch, triggerChecklist: checklist, finalConfidence, evidenceBasisCount: usedEvidenceIds.size, decisionContextInputMode, decisionPromptMode, ruleFirst: decisionPromptMode === 'rule-first' ? { applicableRule: (result as { applicableRule?: string }).applicableRule, triggerConditions: (result as { triggerConditions?: string }).triggerConditions, ruleItemId: (result as { ruleItemId?: string }).ruleItemId, affectedPartyPresent: checklist.affectedPartyPresent, affectedPartyComplianceInterest: checklist.affectedPartyComplianceInterest } : undefined, calibration, abstention, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
     return created;
   });
   void prediction;

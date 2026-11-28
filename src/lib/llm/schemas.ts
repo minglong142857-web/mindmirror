@@ -12,7 +12,7 @@ export const decisionPredictionSchema = z.object({
   predictedChoice: z.string(), predictedReason: z.string(), confidence: z.number().min(0).max(1), usedItemIds: z.array(z.string()), uncertaintyNote: z.string(),
 });
 export const decisionRuleFirstSchema = decisionPredictionSchema.extend({
-  applicableRule: z.string().catch(''), triggerConditions: z.string().catch(''), ruleItemId: z.string().catch(''),
+  applicableRule: z.string().catch(''), triggerConditions: z.string().catch(''), ruleItemId: z.string().catch(''), affectedPartyPresent: z.boolean().catch(false), affectedPartyComplianceInterest: z.boolean().catch(false),
 });
 export const shadowGenerationSchema = z.object({ draft: z.string(), styleNotes: z.array(z.string()), uncertainties: z.array(z.string()) });
 export const evaluationSchema = z.object({
