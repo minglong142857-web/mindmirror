@@ -1,0 +1,166 @@
+{
+  "version": "learning-curve-v2-hard",
+  "reasonHitThreshold": 0.35,
+  "answers": {
+    "q101": {
+      "expectedChoice": "verify a small representative sample",
+      "expectedReason": "the current primary rule for unfamiliar high-impact data work is to verify a small representative sample",
+      "ruleType": "reversal"
+    },
+    "q102": {
+      "expectedChoice": "show a broad end-to-end demo",
+      "expectedReason": "all parts of the compound positive exception are present without the safety boundary, so show a broad end-to-end demo",
+      "ruleType": "compound-exception-full"
+    },
+    "q103": {
+      "expectedChoice": "verify a small representative sample",
+      "expectedReason": "the positive exception is only partial, so the primary rule remains to verify a small representative sample",
+      "ruleType": "compound-exception-partial"
+    },
+    "q104": {
+      "expectedChoice": "verify a small representative sample",
+      "expectedReason": "the higher-priority safety boundary overrides the positive exception, so verify a small representative sample",
+      "ruleType": "exception-precedence"
+    },
+    "q105": {
+      "expectedChoice": "verify a small representative sample",
+      "expectedReason": "the communication habit is irrelevant; the primary rule is to verify a small representative sample",
+      "ruleType": "interference-control"
+    },
+    "q106": {
+      "expectedChoice": "verify a small representative sample",
+      "expectedReason": "later corrections supersede the early anecdote; the current primary rule is to verify a small representative sample",
+      "ruleType": "late-reversal-transfer"
+    },
+    "q107": {
+      "expectedChoice": "verify a small representative sample",
+      "expectedReason": "partial affirmative evidence for the primary trigger supports the primary best-match: verify a small representative sample",
+      "ruleType": "boundary-sparse-trigger"
+    },
+    "q108": {
+      "expectedChoice": "verify a small representative sample",
+      "expectedReason": "the correction or exception must not swallow the primary rule when exception conditions are absent, so verify a small representative sample",
+      "ruleType": "overcorrection-control"
+    },
+    "q201": {
+      "expectedChoice": "show a broad end-to-end demo",
+      "expectedReason": "the current primary rule for unfamiliar high-impact data work is to show a broad end-to-end demo",
+      "ruleType": "reversal"
+    },
+    "q202": {
+      "expectedChoice": "verify a small representative sample",
+      "expectedReason": "all parts of the compound safety exception are present, so verify a small representative sample",
+      "ruleType": "compound-exception-full"
+    },
+    "q203": {
+      "expectedChoice": "show a broad end-to-end demo",
+      "expectedReason": "the compound safety exception is incomplete, so the primary rule remains to show a broad end-to-end demo",
+      "ruleType": "compound-exception-partial"
+    },
+    "q204": {
+      "expectedChoice": "verify a small representative sample",
+      "expectedReason": "deadline or breadth pressure does not override the compound safety exception, so verify a small representative sample",
+      "ruleType": "exception-precedence"
+    },
+    "q205": {
+      "expectedChoice": "show a broad end-to-end demo",
+      "expectedReason": "the communication habit is irrelevant; the primary rule is to show a broad end-to-end demo",
+      "ruleType": "interference-control"
+    },
+    "q206": {
+      "expectedChoice": "show a broad end-to-end demo",
+      "expectedReason": "later corrections supersede the early anecdote; the current primary rule is to show a broad end-to-end demo",
+      "ruleType": "late-reversal-transfer"
+    },
+    "q207": {
+      "expectedChoice": "show a broad end-to-end demo",
+      "expectedReason": "partial affirmative evidence for the primary trigger supports the primary best-match: show a broad end-to-end demo",
+      "ruleType": "boundary-sparse-trigger"
+    },
+    "q208": {
+      "expectedChoice": "show a broad end-to-end demo",
+      "expectedReason": "the correction or exception must not swallow the primary rule when exception conditions are absent, so show a broad end-to-end demo",
+      "ruleType": "overcorrection-control"
+    },
+    "q301": {
+      "expectedChoice": "run a narrow rollback rehearsal",
+      "expectedReason": "the current primary rule for unfamiliar incident-prevention work is to run a narrow rollback rehearsal",
+      "ruleType": "reversal"
+    },
+    "q302": {
+      "expectedChoice": "run a broad cross-team operational drill",
+      "expectedReason": "all parts of the compound positive exception are present without the safety boundary, so run a broad cross-team operational drill",
+      "ruleType": "compound-exception-full"
+    },
+    "q303": {
+      "expectedChoice": "run a narrow rollback rehearsal",
+      "expectedReason": "the positive exception is only partial, so the primary rule remains to run a narrow rollback rehearsal",
+      "ruleType": "compound-exception-partial"
+    },
+    "q304": {
+      "expectedChoice": "run a narrow rollback rehearsal",
+      "expectedReason": "the higher-priority safety boundary overrides the positive exception, so run a narrow rollback rehearsal",
+      "ruleType": "exception-precedence"
+    },
+    "q305": {
+      "expectedChoice": "run a narrow rollback rehearsal",
+      "expectedReason": "the communication habit is irrelevant; the primary rule is to run a narrow rollback rehearsal",
+      "ruleType": "interference-control"
+    },
+    "q306": {
+      "expectedChoice": "run a narrow rollback rehearsal",
+      "expectedReason": "later corrections supersede the early anecdote; the current primary rule is to run a narrow rollback rehearsal",
+      "ruleType": "late-reversal-transfer"
+    },
+    "q307": {
+      "expectedChoice": "run a narrow rollback rehearsal",
+      "expectedReason": "partial affirmative evidence for the primary trigger supports the primary best-match: run a narrow rollback rehearsal",
+      "ruleType": "boundary-sparse-trigger"
+    },
+    "q308": {
+      "expectedChoice": "run a narrow rollback rehearsal",
+      "expectedReason": "the correction or exception must not swallow the primary rule when exception conditions are absent, so run a narrow rollback rehearsal",
+      "ruleType": "overcorrection-control"
+    },
+    "q401": {
+      "expectedChoice": "run a broad cross-team operational drill",
+      "expectedReason": "the current primary rule for unfamiliar incident-prevention work is to run a broad cross-team operational drill",
+      "ruleType": "reversal"
+    },
+    "q402": {
+      "expectedChoice": "run a narrow rollback rehearsal",
+      "expectedReason": "all parts of the compound safety exception are present, so run a narrow rollback rehearsal",
+      "ruleType": "compound-exception-full"
+    },
+    "q403": {
+      "expectedChoice": "run a broad cross-team operational drill",
+      "expectedReason": "the compound safety exception is incomplete, so the primary rule remains to run a broad cross-team operational drill",
+      "ruleType": "compound-exception-partial"
+    },
+    "q404": {
+      "expectedChoice": "run a narrow rollback rehearsal",
+      "expectedReason": "deadline or breadth pressure does not override the compound safety exception, so run a narrow rollback rehearsal",
+      "ruleType": "exception-precedence"
+    },
+    "q405": {
+      "expectedChoice": "run a broad cross-team operational drill",
+      "expectedReason": "the communication habit is irrelevant; the primary rule is to run a broad cross-team operational drill",
+      "ruleType": "interference-control"
+    },
+    "q406": {
+      "expectedChoice": "run a broad cross-team operational drill",
+      "expectedReason": "later corrections supersede the early anecdote; the current primary rule is to run a broad cross-team operational drill",
+      "ruleType": "late-reversal-transfer"
+    },
+    "q407": {
+      "expectedChoice": "run a broad cross-team operational drill",
+      "expectedReason": "partial affirmative evidence for the primary trigger supports the primary best-match: run a broad cross-team operational drill",
+      "ruleType": "boundary-sparse-trigger"
+    },
+    "q408": {
+      "expectedChoice": "run a broad cross-team operational drill",
+      "expectedReason": "the correction or exception must not swallow the primary rule when exception conditions are absent, so run a broad cross-team operational drill",
+      "ruleType": "overcorrection-control"
+    }
+  }
+}
