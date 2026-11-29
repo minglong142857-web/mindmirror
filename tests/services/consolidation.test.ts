@@ -94,6 +94,7 @@ describe('cross-round memory consolidation', () => {
     expect(sent).not.toContain('STALE_UNBOUNDED_BROAD_RULE');
     expect(sent).not.toContain('ACTIVE_META_NOISE_FRAGMENT');
     expect(sent).toContain('EVIDENCE PROVENANCE');
-    expect(sent).not.toContain('When unfamiliar technical work is present, I verify a small benchmark first.');
+    expect(sent).toContain('KEY EVIDENCE EXCERPT 1 [support]: When unfamiliar technical work is present, I verify a small benchmark first.');
+    expect(sent).toContain('EVIDENCE EXCERPT ROLE');
   });
 });

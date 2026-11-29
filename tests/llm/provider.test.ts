@@ -4,6 +4,7 @@ import { runWithValidationRetry } from '../../src/lib/llm';
 import { runStructured } from '../../src/lib/services/shared';
 import { MockProvider } from '../../src/lib/llm/providers/mock';
 import { purposeSchemas } from '../../src/lib/llm/schemas';
+import { buildPurposePrompt } from '../../src/lib/llm/prompts';
 import { MODEL_PURPOSES, ModelOutputValidationError } from '../../src/lib/llm/types';
 
 afterEach(() => {
@@ -15,6 +16,12 @@ describe('model provider boundary', () => {
   it('defines a structured response schema for every supported purpose', () => {
     expect(Object.keys(purposeSchemas).sort()).toEqual([...MODEL_PURPOSES].sort());
     for (const schema of Object.values(purposeSchemas)) expect(schema.safeParse({}).success).toBe(false);
+  });
+
+  it('orders decision reasoning before the final choice in rule-first output contracts', () => {
+    const prompt = buildPurposePrompt('decision_prediction_rule_first', { scenario: { title: 't', prompt: 'p', options: ['a', 'b'] }, context: '' });
+    expect(prompt.indexOf('\"applicableRule\"')).toBeGreaterThanOrEqual(0);
+    expect(prompt.indexOf('\"predictedReason\"')).toBeLessThan(prompt.indexOf('\"predictedChoice\"'));
   });
 
   it('rejects malformed structured output and retries once', async () => {

@@ -51,7 +51,7 @@ export interface CanonicalContextEvidence extends EvidenceProvenanceLink {
   createdAt?: string | Date;
 }
 
-export const DEFAULT_EXCEPTION_ACTIVATION = 'Apply an exception only when every condition in its trigger is explicitly present in the scenario. If the exception trigger is absent, unstated, partial, or merely inferred, apply the primary rule instead.';
+export const DEFAULT_EXCEPTION_ACTIVATION = 'Apply an exception only when every condition in its trigger is explicitly present in the scenario or directly grounded by linked user evidence that explicitly states the same condition in different surface wording. Treat compressed canonical trigger labels as summaries, not as a reason to ignore more specific linked user evidence. If the exception trigger is absent, unstated, partial, or merely inferred from generic world knowledge, apply the primary rule instead.';
 
 export function parseMemoryConsolidationEnabled(value: string | undefined | null): boolean {
   if (value === undefined || value === null || value.trim() === '') return true;
@@ -167,6 +167,8 @@ export function formatCanonicalRuleForContext(
   const provenanceLine = evidence.length
     ? `${evidence.length} linked evidence items (${countText}); earliest ${provenanceTimestamp(chronological[0]?.createdAt)}, latest ${provenanceTimestamp(chronological[chronological.length - 1]?.createdAt)}.`
     : 'No direct evidence quote is currently linked.';
+  const compactQuote = (value: string) => value.replace(/\s+/g, ' ').trim().slice(0, 180);
+  const excerptLines = chronological.slice(-4).map((link, index) => `KEY EVIDENCE EXCERPT ${index + 1} [${link.polarity}]: ${compactQuote(link.quote)}`);
   return [
     `CANONICAL CONDITIONAL RULE: ${payload.statement}`,
     `PRIMARY RULE: WHEN ${payload.primaryTrigger} -> ${payload.primaryAction} (${polarityMeaning(payload.primaryPolarity)})`,
@@ -175,6 +177,8 @@ export function formatCanonicalRuleForContext(
     'POLARITY SEMANTICS: positive means prefer/do the stated action; negative means avoid/do not do the stated action. Do not invert either polarity.',
     `BOUNDARY: ${payload.boundary || 'No additional boundary recorded.'}`,
     `EVIDENCE PROVENANCE: ${provenanceLine}`,
+    ...excerptLines,
+    'EVIDENCE EXCERPT ROLE: the excerpts above are grounding for trigger wording, corrections, and boundary refinements already integrated into the canonical rule. Do not reinterpret them as independent rules or use them to bypass the exception gate.',
     'CONSOLIDATED REPRESENTATION: the canonical rule above already integrates the linked evidence. Do not reinterpret individual historical episodes as independent rules or use them to bypass the exception gate.',
     'TEMPORAL PRECEDENCE: newer explicit user corrections, reversals, and boundary refinements have already superseded earlier broader or contradicted interpretations in this canonical representation.',
   ].join('\n');

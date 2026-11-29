@@ -27,14 +27,17 @@ export const consolidationSchema = z.object({
 });
 export const probeDesignSchema = z.object({ bestProbe: z.string(), why: z.string(), targetItemIds: z.array(z.string()), expectedSignal: z.string() });
 export const decisionPredictionSchema = z.object({
-  predictedChoice: z.string(), predictedReason: z.string(), confidence: z.number().min(0).max(1), usedItemIds: z.array(z.string()), uncertaintyNote: z.string(),
+  predictedReason: z.string(), predictedChoice: z.string(), confidence: z.number().min(0).max(1), usedItemIds: z.array(z.string()), uncertaintyNote: z.string(),
 });
 export const complianceInterestSchema = z.object({
   claim: z.boolean().catch(false), scenarioEvidence: z.string().catch(''), inferenceChain: z.string().catch(''), confidence: z.enum(['explicit', 'strong_inference', 'weak_inference']).catch('weak_inference'),
 });
-export const decisionRuleFirstSchema = decisionPredictionSchema.extend({
+// Keep the schema order aligned with the prompt contract: identify the rule and reason through it
+// before emitting the final choice. The emitted prompt contract is the behavioral interface.
+export const decisionRuleFirstSchema = z.object({
   applicableRule: z.string().catch(''), triggerConditions: z.string().catch(''), ruleItemId: z.string().catch(''), affectedPartyPresent: z.boolean().catch(false), affectedPartyEvidence: z.string().catch(''),
   complianceInterest: complianceInterestSchema.catch({ claim: false, scenarioEvidence: '', inferenceChain: '', confidence: 'weak_inference' }),
+  predictedReason: z.string(), predictedChoice: z.string(), confidence: z.number().min(0).max(1), usedItemIds: z.array(z.string()), uncertaintyNote: z.string(),
 });
 export const triggerFieldVerificationSchema = z.object({
   verdict: z.enum(['supported', 'contradicted', 'insufficient_evidence']).catch('insufficient_evidence'), evidence: z.string().catch(''), rationale: z.string().catch(''),
