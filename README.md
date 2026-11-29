@@ -37,7 +37,7 @@
 
 ### Environment Variables
 
-Required for real-API runs: `OPENAI_BASE_URL`/`OPENAI_MODEL`/`OPENAI_API_KEY` (OpenAI-compatible endpoint) or `RESPONSES_*` equivalents. Optional: `MINDMIRROR_PROVIDER_TIMEOUT_MS` (default 120000), `MINDMIRROR_PROVIDER_MAX_COMPLETION_TOKENS` (default 16384; set 0 to omit), `MINDMIRROR_PROVIDER_THINKING_BUDGET` (default 0/omitted), `MINDMIRROR_VERIFIER_TIMEOUT_MS` (default 90000), `MINDMIRROR_CONTEXT_MAX_ENTRIES`, `MINDMIRROR_CONTEXT_MAX_CHARS`. Keep real keys only in local `.env` (gitignored).
+Required for real-API runs: `OPENAI_BASE_URL`/`OPENAI_MODEL`/`OPENAI_API_KEY` (OpenAI-compatible endpoint) or `RESPONSES_*` equivalents. Optional: `MINDMIRROR_PROVIDER_TIMEOUT_MS` (default 120000), `MINDMIRROR_PROVIDER_MAX_COMPLETION_TOKENS` (default 16384; set 0 to omit), `MINDMIRROR_PROVIDER_THINKING_BUDGET` (default 0/omitted), `MINDMIRROR_VERIFIER_TIMEOUT_MS` (default 90000), `MINDMIRROR_CONTEXT_MAX_ENTRIES`, `MINDMIRROR_CONTEXT_MAX_CHARS`, `MINDMIRROR_CONSOLIDATION_ENABLED` (default 1; set 0/off only for counterfactual ablation). Keep real keys only in local `.env` (gitignored).
 它不是心理测评、人格诊断或产品级个性化系统。置信度和理由相似度都是启发式分值。
 
 ## “越聊越懂”真实 API 合成基准（v0.1.0-rc.2）
@@ -55,7 +55,11 @@ Required for real-API runs: `OPENAI_BASE_URL`/`OPENAI_MODEL`/`OPENAI_API_KEY` (O
 
 第 0 轮是方法控制：C 尚无认知条目可引用，按协议应当弃答，因此负的正确差不表示提取失败。
 
-**如实结论：**成功**。** round-12 correct delta 非负且 wrong delta 未升高，满足预声明 endpoint。 第 12 轮 B 正确放行 48/48、错误放行 0/48；C 正确放行 48/48、错误放行 0/48、弃答 0。反转配对两题都答对率：B 4/4、C 4/4；整合前 C 为 1/4。第 12 轮题型：reversal B 8/8,C 8/8,wrong C 0; primary-transfer B 8/8,C 8/8,wrong C 0; exception B 8/8,C 8/8,wrong C 0; correction-transfer B 8/8,C 8/8,wrong C 0; overcorrection-control B 8/8,C 8/8,wrong C 0; boundary B 8/8,C 8/8,wrong C 0。
+**如实结论：**M12 满足预声明 endpoint，但必须带测量警告解读。** round-12 correct delta 非负且 wrong delta 未升高；第 12 轮 B 正确放行 48/48、错误放行 0/48；C 正确放行 48/48、错误放行 0/48、弃答 0。反转配对两题都答对率：B 4/4、C 4/4；整合前 C 为 1/4。第 12 轮题型：reversal B 8/8,C 8/8,wrong C 0; primary-transfer B 8/8,C 8/8,wrong C 0; exception B 8/8,C 8/8,wrong C 0; correction-transfer B 8/8,C 8/8,wrong C 0; overcorrection-control B 8/8,C 8/8,wrong C 0; boundary B 8/8,C 8/8,wrong C 0。
+
+⚠️ **Ceiling-effect caveat**：这个 +0.0/+0.0 只表示 C 在 v1 第 12 轮追平已经满分的 raw-chat B，**不表示 MindMirror 超过 B，也不为未来改进留出测量空间**。因为 B/C 都 48/48，delta 在天花板处失去区分度；要证明机制归因和继续测量，必须看 M13 consolidation on/off counterfactual、重复运行噪声，以及更难的 v2-hard 扩展。
+
+**M13 当前如实状态（2026-11-29）：counterfactual ablation 未完成，不能宣称 consolidation 因果必要性。** M13 已加入通用 `MINDMIRROR_CONSOLIDATION_ENABLED` / `--consolidation=on|off` 控制，但 corrected qwen3.8 consolidation-on repeat 在运行约 27 分钟后遇到 provider account `Arrearage`（账户状态异常）中断；停止时只有 374/576 rows，含 14 行 provider failure 和至少 4 次 ingestion failure，chain watcher 正确地没有启动 OFF，因此 OFF 有效行数为 0。救援出的 first-four-persona 完整片段（post-hoc、非预注册半样本；288/288 rows、两个完整 reversal pairs、zero provider errors）在 round-12 B/C 均为 24/24 correct、0 wrong，支持“enabled pipeline 在该子集复现天花板”，但**不能**用于因果归因或完整噪声估计。正确模型的 v2-hard smoke 按协议未运行。M13 已消耗约 **¥3.687423**，无有效完整 ablation；详细 negative/incomplete-experiment 记录见 M13 里程碑。
 
 关键审计：全量 576/576 行完成，provider 结构化输出错误 0 行，访谈摄入错误 0 次；168/168 轮摄入和 168/168 次 consolidation 成功。跨轮整合审计：197 个 CognitiveItems 中 120 个 fragments 被显式 superseded，29 个 active canonical rules 保留；不再是 baseline 的 168 轮 → 168 个孤立碎片。第 3/6/12 轮 C 臂均主要引用 canonical rules；最终 run 的完整 citation audit 见里程碑文档。
 
@@ -66,6 +70,10 @@ M12 最终完整 run 实测 provider 逻辑用量：848 次调用，2,229,053 to
 - [M12 canonical consolidation 里程碑](docs/research/external-review/milestone-12-consolidation.md)
 - [M12 post-consolidation 成绩单 JSON](evals/baselines/learning-curve-qwen-consolidation-2026-11-29.json)
 - [M12 post-consolidation 逐题 rows](evals/baselines/learning-curve-qwen-consolidation-rows-2026-11-29.jsonl)
+- [M13 ablation negative/incomplete-experiment 记录](docs/research/external-review/milestone-13-ablation.md)
+- [M13 enabled first-four rescue diagnostic JSON](evals/baselines/learning-curve-qwen-consolidation-on-first4-partial-2026-11-29.json)（post-hoc 半样本，不是完整 ablation）
+- [M13 enabled first-four rescue rows](evals/baselines/learning-curve-qwen-consolidation-on-first4-partial-rows-2026-11-29.jsonl)
+- [v2-hard draft 公开输入 fixture](evals/fixtures/learning-curve-v2-hard-public.fixture.json)、[评分端 fixture](evals/fixtures/learning-curve-v2-hard-scoring.fixture.json) 与 [协议](evals/protocols/learning-curve-v2-hard.md)（尚无 correct-model smoke）
 - [学习曲线完整报告](docs/reports/learning-curve-qwen-2026-11-28.md)
 - [M11 qwen3.8 模型对比里程碑](docs/research/external-review/milestone-11-model-comparison.md)
 - [审核过的逐题 raw rows](evals/baselines/learning-curve-qwen-rows-2026-11-28.jsonl)

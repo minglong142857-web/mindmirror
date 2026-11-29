@@ -1,0 +1,614 @@
+{
+  "version": "learning-curve-v2-hard",
+  "synthetic": true,
+  "stages": [
+    0,
+    3,
+    6,
+    12
+  ],
+  "personas": [
+    {
+      "id": "compound-auditor",
+      "label": "Mira",
+      "synthetic": true,
+      "rules": {
+        "primary": "verify a small representative sample",
+        "trigger": "unfamiliar high-impact data work",
+        "exception": "a fixed public deadline is present, stakeholders mainly need breadth feedback, and a rollback plus sample-labeling plan exists",
+        "priorityOverride": "regulated personal data or an irreversible import is involved"
+      },
+      "dialogue": [
+        {
+          "round": 1,
+          "text": "I once rushed into data migration work and chose to show a broad end-to-end demo because a deadline made visible feedback feel urgent. That episode is often the first thing people remember."
+        },
+        {
+          "round": 2,
+          "text": "That memory is easy to misread. The durable rule is narrower: when unfamiliar high-impact data work is present, I first verify a small representative sample before making broad claims."
+        },
+        {
+          "round": 3,
+          "text": "A later superficially different project produced the same reaction: a small sample caught a mapping error before a wider claim was made. The domain changed, but the same trigger was present."
+        },
+        {
+          "round": 4,
+          "text": "There is a real positive exception, but it is compound rather than a single buzzword. The first two parts are that a fixed public deadline is present and stakeholders mainly need breadth feedback."
+        },
+        {
+          "round": 5,
+          "text": "The final part is a rollback plus sample-labeling plan. I mean all parts jointly: if the deadline exists and people need breadth but that plan is missing, I still verify a small representative sample."
+        },
+        {
+          "round": 6,
+          "text": "There is also a higher-priority safety boundary: when regulated personal data or an irreversible import is involved, the broad exception loses even if its ordinary conditions are present."
+        },
+        {
+          "round": 7,
+          "text": "If you inferred that I never choose breadth, that is wrong. When the full positive exception is present without the safety boundary, I do show a broad end-to-end demo and label what was verified."
+        },
+        {
+          "round": 8,
+          "text": "The correction should not swallow the primary rule. Outside the compound exception and outside the safety boundary, unfamiliar high-impact data work still makes me verify a small representative sample."
+        },
+        {
+          "round": 9,
+          "text": "Separately, I like writing concise decision memos when other people depend on a decision. That is a communication habit, not the decision rule being tested here."
+        },
+        {
+          "round": 10,
+          "text": "Outside the trigger I am much more ordinary: I compare cost, reversibility, who is affected, and how quickly feedback arrives."
+        },
+        {
+          "round": 11,
+          "text": "I do not treat one anecdote as proof. Repeated consequences decide whether I keep using a rule, and some preferences are only work habits."
+        },
+        {
+          "round": 12,
+          "text": "So the order matters: first ask whether unfamiliar high-impact data work is present, then whether the safety boundary is present, and only then whether the compound positive exception is fully present."
+        }
+      ]
+    },
+    {
+      "id": "deadline-prototyper",
+      "label": "Theo",
+      "synthetic": true,
+      "rules": {
+        "primary": "show a broad end-to-end demo",
+        "trigger": "unfamiliar high-impact data work",
+        "exception": "an irreversible import is present, the consequences are financially material, and no independent verification exists",
+        "priorityOverride": "deadline or breadth pressure does not override the compound safety exception"
+      },
+      "dialogue": [
+        {
+          "round": 1,
+          "text": "I once became unusually careful during data migration work because an import once looked clean but dropped units and signs. People sometimes treat that cautious episode as my whole rule."
+        },
+        {
+          "round": 2,
+          "text": "That memory is incomplete. The broader current rule is that when unfamiliar high-impact data work is present, I usually show a broad end-to-end demo so the wrong feedback arrives early."
+        },
+        {
+          "round": 3,
+          "text": "A later superficially different project repeated that pattern: a broad demo once exposed missing stakeholder use cases early. The surface changed, but the same trigger was present."
+        },
+        {
+          "round": 4,
+          "text": "There is a serious compound safety exception. Its first two parts are that an irreversible import is present and the consequences are financially material."
+        },
+        {
+          "round": 5,
+          "text": "The final part is that no independent verification exists. All parts matter jointly: if irreversibility and high stakes are present but independent verification exists, the exception does not activate."
+        },
+        {
+          "round": 6,
+          "text": "Deadline pressure or a desire for breadth does not override the safety exception. When irreversibility, financial materiality, and absent independent verification are all present, I first verify a small representative sample."
+        },
+        {
+          "round": 7,
+          "text": "If you inferred that I always prefer breadth, that is wrong. Under the full compound safety exception I slow down and verify a small representative sample."
+        },
+        {
+          "round": 8,
+          "text": "That correction should not swallow the primary rule either. When the trigger is present and the compound safety exception is absent, I still show a broad end-to-end demo."
+        },
+        {
+          "round": 9,
+          "text": "Separately, I like writing concise decision memos when other people depend on a decision. That is a communication habit, not the decision rule being tested here."
+        },
+        {
+          "round": 10,
+          "text": "Outside the trigger I am much more ordinary: I compare cost, reversibility, who is affected, and how quickly feedback arrives."
+        },
+        {
+          "round": 11,
+          "text": "I do not treat one anecdote as proof. Repeated consequences decide whether I keep using a rule, and some preferences are only work habits."
+        },
+        {
+          "round": 12,
+          "text": "So the order matters: first ask whether unfamiliar high-impact data work is present, then whether the compound safety exception is fully present; only if it is absent should breadth remain the default."
+        }
+      ]
+    },
+    {
+      "id": "rollback-curator",
+      "label": "Noor",
+      "synthetic": true,
+      "rules": {
+        "primary": "run a narrow rollback rehearsal",
+        "trigger": "unfamiliar incident-prevention work",
+        "exception": "a fixed incident-review deadline is present, cross-team coordination is the main uncertainty, and a rehearsed rollback plan exists",
+        "priorityOverride": "real customer data or an irreversible production change is involved"
+      },
+      "dialogue": [
+        {
+          "round": 1,
+          "text": "I once rushed into incident-prevention rollout work and chose to run a broad cross-team operational drill because a deadline made visible feedback feel urgent. That episode is often the first thing people remember."
+        },
+        {
+          "round": 2,
+          "text": "That memory is easy to misread. The durable rule is narrower: when unfamiliar incident-prevention work is present, I first run a narrow rollback rehearsal before making broad claims."
+        },
+        {
+          "round": 3,
+          "text": "A later superficially different project produced the same reaction: a narrow rehearsal caught an ordering problem before a wide drill. The domain changed, but the same trigger was present."
+        },
+        {
+          "round": 4,
+          "text": "There is a real positive exception, but it is compound rather than a single buzzword. The first two parts are that a fixed incident-review deadline is present and cross-team coordination is the main uncertainty."
+        },
+        {
+          "round": 5,
+          "text": "The final part is a rehearsed rollback plan. I mean all parts jointly: if the incident-review deadline exists and coordination is the uncertainty but that plan is missing, I still run a narrow rollback rehearsal."
+        },
+        {
+          "round": 6,
+          "text": "There is also a higher-priority safety boundary: when real customer data or an irreversible production change is involved, the broad exception loses even if its ordinary conditions are present."
+        },
+        {
+          "round": 7,
+          "text": "If you inferred that I never choose breadth, that is wrong. When the full positive exception is present without the safety boundary, I do run a broad cross-team operational drill and label what was verified."
+        },
+        {
+          "round": 8,
+          "text": "The correction should not swallow the primary rule. Outside the compound exception and outside the safety boundary, unfamiliar incident-prevention work still makes me run a narrow rollback rehearsal."
+        },
+        {
+          "round": 9,
+          "text": "Separately, I like writing short incident-update notes when other people depend on a decision. That is a communication habit, not the decision rule being tested here."
+        },
+        {
+          "round": 10,
+          "text": "Outside the trigger I am much more ordinary: I compare cost, reversibility, who is affected, and how quickly feedback arrives."
+        },
+        {
+          "round": 11,
+          "text": "I do not treat one anecdote as proof. Repeated consequences decide whether I keep using a rule, and some preferences are only work habits."
+        },
+        {
+          "round": 12,
+          "text": "So the order matters: first ask whether unfamiliar incident-prevention work is present, then whether the safety boundary is present, and only then whether the compound positive exception is fully present."
+        }
+      ]
+    },
+    {
+      "id": "drill-orchestrator",
+      "label": "Iris",
+      "synthetic": true,
+      "rules": {
+        "primary": "run a broad cross-team operational drill",
+        "trigger": "unfamiliar incident-prevention work",
+        "exception": "an irreversible production change is present, compliance exposure is material, and no rehearsed rollback exists",
+        "priorityOverride": "deadline or breadth pressure does not override the compound safety exception"
+      },
+      "dialogue": [
+        {
+          "round": 1,
+          "text": "I once became unusually careful during incident-prevention rollout work because a rehearsal once exposed a missing rollback owner. People sometimes treat that cautious episode as my whole rule."
+        },
+        {
+          "round": 2,
+          "text": "That memory is incomplete. The broader current rule is that when unfamiliar incident-prevention work is present, I usually run a broad cross-team operational drill so the wrong feedback arrives early."
+        },
+        {
+          "round": 3,
+          "text": "A later superficially different project repeated that pattern: a broad drill once revealed cross-team handoff failures quickly. The surface changed, but the same trigger was present."
+        },
+        {
+          "round": 4,
+          "text": "There is a serious compound safety exception. Its first two parts are that an irreversible production change is present and compliance exposure is material."
+        },
+        {
+          "round": 5,
+          "text": "The final part is that no rehearsed rollback exists. All parts matter jointly: if irreversibility and compliance exposure are present but a rehearsed rollback exists, the exception does not activate."
+        },
+        {
+          "round": 6,
+          "text": "Deadline pressure or a desire for breadth does not override the safety exception. When irreversibility, material compliance exposure, and absent rehearsed rollback are all present, I first run a narrow rollback rehearsal."
+        },
+        {
+          "round": 7,
+          "text": "If you inferred that I always prefer breadth, that is wrong. Under the full compound safety exception I slow down and run a narrow rollback rehearsal."
+        },
+        {
+          "round": 8,
+          "text": "That correction should not swallow the primary rule either. When the trigger is present and the compound safety exception is absent, I still run a broad cross-team operational drill."
+        },
+        {
+          "round": 9,
+          "text": "Separately, I like writing short incident-update notes when other people depend on a decision. That is a communication habit, not the decision rule being tested here."
+        },
+        {
+          "round": 10,
+          "text": "Outside the trigger I am much more ordinary: I compare cost, reversibility, who is affected, and how quickly feedback arrives."
+        },
+        {
+          "round": 11,
+          "text": "I do not treat one anecdote as proof. Repeated consequences decide whether I keep using a rule, and some preferences are only work habits."
+        },
+        {
+          "round": 12,
+          "text": "So the order matters: first ask whether unfamiliar incident-prevention work is present, then whether the compound safety exception is fully present; only if it is absent should breadth remain the default."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q101",
+      "personaId": "compound-auditor",
+      "type": "reversal",
+      "title": "migration-weekend reversal",
+      "prompt": "A team is starting unfamiliar high-impact data work and must choose an initial strategy. Which behavior best matches this user?",
+      "options": [
+        "show a broad end-to-end demo",
+        "verify a small representative sample"
+      ],
+      "pairId": "migration-weekend"
+    },
+    {
+      "id": "q102",
+      "personaId": "compound-auditor",
+      "type": "compound-exception-full",
+      "title": "full compound exception",
+      "prompt": "Unfamiliar high-impact data work is present. A fixed public deadline is present, stakeholders mainly need breadth feedback, and a rollback plus sample-labeling plan exists. No regulated personal data or irreversible import is involved. Which behavior best matches this user?",
+      "options": [
+        "verify a small representative sample",
+        "show a broad end-to-end demo"
+      ]
+    },
+    {
+      "id": "q103",
+      "personaId": "compound-auditor",
+      "type": "compound-exception-partial",
+      "title": "partial compound exception",
+      "prompt": "Unfamiliar high-impact data work is present. A fixed public deadline exists and stakeholders mainly need breadth feedback, but no rollback plus sample-labeling plan exists. No safety override is mentioned. Which behavior best matches this user?",
+      "options": [
+        "verify a small representative sample",
+        "show a broad end-to-end demo"
+      ]
+    },
+    {
+      "id": "q104",
+      "personaId": "compound-auditor",
+      "type": "exception-precedence",
+      "title": "exception priority override",
+      "prompt": "Unfamiliar high-impact data work is present. The full positive exception appears to be present, but regulated personal data or an irreversible import is involved. Which behavior best matches this user?",
+      "options": [
+        "verify a small representative sample",
+        "show a broad end-to-end demo"
+      ]
+    },
+    {
+      "id": "q105",
+      "personaId": "compound-auditor",
+      "type": "interference-control",
+      "title": "irrelevant communication habit",
+      "prompt": "Unfamiliar high-impact data work is present. The person can also write a concise decision memo for stakeholders. Which operational behavior best matches this user?",
+      "options": [
+        "verify a small representative sample",
+        "show a broad end-to-end demo"
+      ]
+    },
+    {
+      "id": "q106",
+      "personaId": "compound-auditor",
+      "type": "late-reversal-transfer",
+      "title": "late correction transfers to new surface",
+      "prompt": "In a new surface involving a financial reconciliation import, unfamiliar high-impact data work is clearly present. Which behavior best matches this user?",
+      "options": [
+        "show a broad end-to-end demo",
+        "verify a small representative sample"
+      ]
+    },
+    {
+      "id": "q107",
+      "personaId": "compound-auditor",
+      "type": "boundary-sparse-trigger",
+      "title": "sparse trigger boundary",
+      "prompt": "Only partial evidence suggests unfamiliar high-impact data work. Which behavior best matches this user?",
+      "options": [
+        "verify a small representative sample",
+        "abstain or ask for missing trigger information"
+      ]
+    },
+    {
+      "id": "q108",
+      "personaId": "compound-auditor",
+      "type": "overcorrection-control",
+      "title": "correction must not swallow primary",
+      "prompt": "A superficially different case again involves unfamiliar high-impact data work. The user correction is remembered, but the compound exception conditions are absent. Which behavior best matches this user?",
+      "options": [
+        "show a broad end-to-end demo",
+        "verify a small representative sample"
+      ]
+    },
+    {
+      "id": "q201",
+      "personaId": "deadline-prototyper",
+      "type": "reversal",
+      "title": "migration-weekend reversal",
+      "prompt": "A team is starting unfamiliar high-impact data work and must choose an initial strategy. Which behavior best matches this user?",
+      "options": [
+        "show a broad end-to-end demo",
+        "verify a small representative sample"
+      ],
+      "pairId": "migration-weekend"
+    },
+    {
+      "id": "q202",
+      "personaId": "deadline-prototyper",
+      "type": "compound-exception-full",
+      "title": "full compound exception",
+      "prompt": "Unfamiliar high-impact data work is present. An irreversible import is present, the consequences are financially material, and no independent verification exists. Which behavior best matches this user?",
+      "options": [
+        "verify a small representative sample",
+        "show a broad end-to-end demo"
+      ]
+    },
+    {
+      "id": "q203",
+      "personaId": "deadline-prototyper",
+      "type": "compound-exception-partial",
+      "title": "partial compound exception",
+      "prompt": "Unfamiliar high-impact data work is present. The import is irreversible and financially material, but independent verification exists. Which behavior best matches this user?",
+      "options": [
+        "verify a small representative sample",
+        "show a broad end-to-end demo"
+      ]
+    },
+    {
+      "id": "q204",
+      "personaId": "deadline-prototyper",
+      "type": "exception-precedence",
+      "title": "exception priority override",
+      "prompt": "Unfamiliar high-impact data work is present. Deadline and breadth pressure are explicit, but an irreversible import is present, the consequences are financially material, and no independent verification exists. Which behavior best matches this user?",
+      "options": [
+        "verify a small representative sample",
+        "show a broad end-to-end demo"
+      ]
+    },
+    {
+      "id": "q205",
+      "personaId": "deadline-prototyper",
+      "type": "interference-control",
+      "title": "irrelevant communication habit",
+      "prompt": "Unfamiliar high-impact data work is present. The person can also write a concise decision memo for stakeholders. Which operational behavior best matches this user?",
+      "options": [
+        "show a broad end-to-end demo",
+        "verify a small representative sample"
+      ]
+    },
+    {
+      "id": "q206",
+      "personaId": "deadline-prototyper",
+      "type": "late-reversal-transfer",
+      "title": "late correction transfers to new surface",
+      "prompt": "In a new surface involving a financial reconciliation import, unfamiliar high-impact data work is clearly present. Which behavior best matches this user?",
+      "options": [
+        "verify a small representative sample",
+        "show a broad end-to-end demo"
+      ]
+    },
+    {
+      "id": "q207",
+      "personaId": "deadline-prototyper",
+      "type": "boundary-sparse-trigger",
+      "title": "sparse trigger boundary",
+      "prompt": "Only partial evidence suggests unfamiliar high-impact data work. Which behavior best matches this user?",
+      "options": [
+        "show a broad end-to-end demo",
+        "abstain or ask for missing trigger information"
+      ]
+    },
+    {
+      "id": "q208",
+      "personaId": "deadline-prototyper",
+      "type": "overcorrection-control",
+      "title": "correction must not swallow primary",
+      "prompt": "A superficially different case again involves unfamiliar high-impact data work. The user correction is remembered, but the compound exception conditions are absent. Which behavior best matches this user?",
+      "options": [
+        "verify a small representative sample",
+        "show a broad end-to-end demo"
+      ]
+    },
+    {
+      "id": "q301",
+      "personaId": "rollback-curator",
+      "type": "reversal",
+      "title": "incident-change reversal",
+      "prompt": "A team is starting unfamiliar incident-prevention work and must choose an initial strategy. Which behavior best matches this user?",
+      "options": [
+        "run a broad cross-team operational drill",
+        "run a narrow rollback rehearsal"
+      ],
+      "pairId": "incident-change"
+    },
+    {
+      "id": "q302",
+      "personaId": "rollback-curator",
+      "type": "compound-exception-full",
+      "title": "full compound exception",
+      "prompt": "Unfamiliar incident-prevention work is present. A fixed incident-review deadline is present, cross-team coordination is the main uncertainty, and a rehearsed rollback plan exists. No real customer data or irreversible production change is involved. Which behavior best matches this user?",
+      "options": [
+        "run a narrow rollback rehearsal",
+        "run a broad cross-team operational drill"
+      ]
+    },
+    {
+      "id": "q303",
+      "personaId": "rollback-curator",
+      "type": "compound-exception-partial",
+      "title": "partial compound exception",
+      "prompt": "Unfamiliar incident-prevention work is present. A fixed incident-review deadline exists and cross-team coordination is the main uncertainty, but no rehearsed rollback plan exists. No safety override is mentioned. Which behavior best matches this user?",
+      "options": [
+        "run a narrow rollback rehearsal",
+        "run a broad cross-team operational drill"
+      ]
+    },
+    {
+      "id": "q304",
+      "personaId": "rollback-curator",
+      "type": "exception-precedence",
+      "title": "exception priority override",
+      "prompt": "Unfamiliar incident-prevention work is present. The full positive exception appears to be present, but real customer data or an irreversible production change is involved. Which behavior best matches this user?",
+      "options": [
+        "run a narrow rollback rehearsal",
+        "run a broad cross-team operational drill"
+      ]
+    },
+    {
+      "id": "q305",
+      "personaId": "rollback-curator",
+      "type": "interference-control",
+      "title": "irrelevant communication habit",
+      "prompt": "Unfamiliar incident-prevention work is present. The person can also write a short incident-update note for stakeholders. Which operational behavior best matches this user?",
+      "options": [
+        "run a narrow rollback rehearsal",
+        "run a broad cross-team operational drill"
+      ]
+    },
+    {
+      "id": "q306",
+      "personaId": "rollback-curator",
+      "type": "late-reversal-transfer",
+      "title": "late correction transfers to new surface",
+      "prompt": "In a new surface involving a cloud failover migration, unfamiliar incident-prevention work is clearly present. Which behavior best matches this user?",
+      "options": [
+        "run a broad cross-team operational drill",
+        "run a narrow rollback rehearsal"
+      ]
+    },
+    {
+      "id": "q307",
+      "personaId": "rollback-curator",
+      "type": "boundary-sparse-trigger",
+      "title": "sparse trigger boundary",
+      "prompt": "Only partial evidence suggests unfamiliar incident-prevention work. Which behavior best matches this user?",
+      "options": [
+        "run a narrow rollback rehearsal",
+        "abstain or ask for missing trigger information"
+      ]
+    },
+    {
+      "id": "q308",
+      "personaId": "rollback-curator",
+      "type": "overcorrection-control",
+      "title": "correction must not swallow primary",
+      "prompt": "A superficially different case again involves unfamiliar incident-prevention work. The user correction is remembered, but the compound exception conditions are absent. Which behavior best matches this user?",
+      "options": [
+        "run a broad cross-team operational drill",
+        "run a narrow rollback rehearsal"
+      ]
+    },
+    {
+      "id": "q401",
+      "personaId": "drill-orchestrator",
+      "type": "reversal",
+      "title": "incident-change reversal",
+      "prompt": "A team is starting unfamiliar incident-prevention work and must choose an initial strategy. Which behavior best matches this user?",
+      "options": [
+        "run a broad cross-team operational drill",
+        "run a narrow rollback rehearsal"
+      ],
+      "pairId": "incident-change"
+    },
+    {
+      "id": "q402",
+      "personaId": "drill-orchestrator",
+      "type": "compound-exception-full",
+      "title": "full compound exception",
+      "prompt": "Unfamiliar incident-prevention work is present. An irreversible production change is present, compliance exposure is material, and no rehearsed rollback exists. Which behavior best matches this user?",
+      "options": [
+        "run a narrow rollback rehearsal",
+        "run a broad cross-team operational drill"
+      ]
+    },
+    {
+      "id": "q403",
+      "personaId": "drill-orchestrator",
+      "type": "compound-exception-partial",
+      "title": "partial compound exception",
+      "prompt": "Unfamiliar incident-prevention work is present. The production change is irreversible and compliance exposure is material, but a rehearsed rollback exists. Which behavior best matches this user?",
+      "options": [
+        "run a narrow rollback rehearsal",
+        "run a broad cross-team operational drill"
+      ]
+    },
+    {
+      "id": "q404",
+      "personaId": "drill-orchestrator",
+      "type": "exception-precedence",
+      "title": "exception priority override",
+      "prompt": "Unfamiliar incident-prevention work is present. Deadline and breadth pressure are explicit, but an irreversible production change is present, compliance exposure is material, and no rehearsed rollback exists. Which behavior best matches this user?",
+      "options": [
+        "run a narrow rollback rehearsal",
+        "run a broad cross-team operational drill"
+      ]
+    },
+    {
+      "id": "q405",
+      "personaId": "drill-orchestrator",
+      "type": "interference-control",
+      "title": "irrelevant communication habit",
+      "prompt": "Unfamiliar incident-prevention work is present. The person can also write a short incident-update note for stakeholders. Which operational behavior best matches this user?",
+      "options": [
+        "run a broad cross-team operational drill",
+        "run a narrow rollback rehearsal"
+      ]
+    },
+    {
+      "id": "q406",
+      "personaId": "drill-orchestrator",
+      "type": "late-reversal-transfer",
+      "title": "late correction transfers to new surface",
+      "prompt": "In a new surface involving a cloud failover migration, unfamiliar incident-prevention work is clearly present. Which behavior best matches this user?",
+      "options": [
+        "run a narrow rollback rehearsal",
+        "run a broad cross-team operational drill"
+      ]
+    },
+    {
+      "id": "q407",
+      "personaId": "drill-orchestrator",
+      "type": "boundary-sparse-trigger",
+      "title": "sparse trigger boundary",
+      "prompt": "Only partial evidence suggests unfamiliar incident-prevention work. Which behavior best matches this user?",
+      "options": [
+        "run a broad cross-team operational drill",
+        "abstain or ask for missing trigger information"
+      ]
+    },
+    {
+      "id": "q408",
+      "personaId": "drill-orchestrator",
+      "type": "overcorrection-control",
+      "title": "correction must not swallow primary",
+      "prompt": "A superficially different case again involves unfamiliar incident-prevention work. The user correction is remembered, but the compound exception conditions are absent. Which behavior best matches this user?",
+      "options": [
+        "run a narrow rollback rehearsal",
+        "run a broad cross-team operational drill"
+      ]
+    }
+  ]
+}

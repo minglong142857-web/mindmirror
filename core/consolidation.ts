@@ -53,6 +53,18 @@ export interface CanonicalContextEvidence extends EvidenceProvenanceLink {
 
 export const DEFAULT_EXCEPTION_ACTIVATION = 'Apply an exception only when every condition in its trigger is explicitly present in the scenario. If the exception trigger is absent, unstated, partial, or merely inferred, apply the primary rule instead.';
 
+export function parseMemoryConsolidationEnabled(value: string | undefined | null): boolean {
+  if (value === undefined || value === null || value.trim() === '') return true;
+  const normalized = value.trim().toLowerCase();
+  if (['1', 'true', 'on', 'yes', 'enabled'].includes(normalized)) return true;
+  if (['0', 'false', 'off', 'no', 'disabled'].includes(normalized)) return false;
+  throw new Error(`Invalid MINDMIRROR_CONSOLIDATION_ENABLED value: ${value}`);
+}
+
+export function memoryConsolidationEnabled(value: string | undefined | null = process.env.MINDMIRROR_CONSOLIDATION_ENABLED): boolean {
+  return parseMemoryConsolidationEnabled(value);
+}
+
 export function normalizeRuleKey(value: string): string {
   const normalized = value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').replace(/-{2,}/g, '-').slice(0, 120);
   return normalized || 'unnamed-rule';

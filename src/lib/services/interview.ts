@@ -3,6 +3,7 @@ import { prisma } from '../db/prisma';
 import { chooseProbe } from '../../../core/active-probe';
 import { selectContextEvidence } from '../../../core/context-budget';
 import { capConfidence, capStatusForEvidenceCount, maxConfidenceForEvidenceCount } from '../../../core/confidence-policy';
+import { memoryConsolidationEnabled } from '../../../core/consolidation';
 import { findDuplicateHypothesis } from '../../../core/hypothesis-dedupe';
 import { buildModelContext } from '../llm/context';
 import { extractionSchema, hypothesisUpdateSchema, probeDesignSchema } from '../llm/schemas';
@@ -24,6 +25,7 @@ export async function submitInterview(userId: string, text: string, context: unk
     });
   }
   const provider = getProvider(options.provider);
+  const consolidationEnabled = options.consolidationEnabled ?? memoryConsolidationEnabled();
   const priorEvidence = await prisma.evidence.findMany({
     where: { userId, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
     orderBy: { createdAt: 'desc' }, take: 30,
@@ -127,9 +129,11 @@ export async function submitInterview(userId: string, text: string, context: unk
         savedHypothesis = item;
       }
     }
-    await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, duplicateHypothesisMerged: Boolean(duplicateHypothesis), duplicateHypothesisSimilarity: duplicateHypothesis?.similarity ?? null, updateCount: update.updates.length, bestProbe: probe?.bestProbe.trim() || null, probeTargetItemIds: probe ? candidateProbe.targetItemIds : [], probeInputHypothesisCount: probeInputHypotheses.length, probeProviderSkipped: probeInputHypotheses.length === 0, probeDecision: probeDecision.decision, probeScore: probeDecision.best?.score.score ?? null, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
+    await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, duplicateHypothesisMerged: Boolean(duplicateHypothesis), duplicateHypothesisSimilarity: duplicateHypothesis?.similarity ?? null, updateCount: update.updates.length, bestProbe: probe?.bestProbe.trim() || null, probeTargetItemIds: probe ? candidateProbe.targetItemIds : [], probeInputHypothesisCount: probeInputHypotheses.length, probeProviderSkipped: probeInputHypotheses.length === 0, probeDecision: probeDecision.decision, probeScore: probeDecision.best?.score.score ?? null, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, memoryConsolidationEnabled: consolidationEnabled, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
     return { conversationId: conversation.id, messageId: message.id, evidence, hypothesis: savedHypothesis, bestProbe: probe?.bestProbe.trim() || null, localOnly: false };
   });
-  const consolidation = await consolidateUserMemory(userId, persisted.evidence.id, { provider });
+  const consolidation = consolidationEnabled
+    ? await consolidateUserMemory(userId, persisted.evidence.id, { provider })
+    : { status: 'disabled', rulesCreated: 0, rulesUpdated: 0, itemsMerged: 0, itemsSuperseded: 0, evidenceLinks: 0 };
   return { ...persisted, consolidation };
 }

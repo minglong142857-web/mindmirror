@@ -116,6 +116,38 @@ describe('interview persistence workflow', () => {
     await expect(submitInterview(userId, 'This request must not be persisted.', {}, { provider: failingProvider })).rejects.toBe(providerError);
     expect(attempts).toBe(1);
   });
+
+  it('honors the consolidation ablation switch without changing extraction or evidence persistence', async () => {
+    const owner = await prisma.user.create({ data: { email: `consolidation-off-${Date.now()}@example.invalid`, name: 'Consolidation Off Test' } });
+    const previousFlag = process.env.MINDMIRROR_CONSOLIDATION_ENABLED;
+    process.env.MINDMIRROR_CONSOLIDATION_ENABLED = 'off';
+    try {
+      const calls: string[] = [];
+      const spy: ModelProvider = {
+        label: 'Consolidation off spy',
+        async run<T>(purpose: ModelPurpose): Promise<T> {
+          calls.push(purpose);
+          if (purpose === 'extraction') return { hypotheses: [{ claim: 'Prefers concise written summaries', category: 'decision_style', scope: 'work', confidence: 0.4, evidenceQuote: 'concise written summaries', polarity: 'support' }] } as T;
+          if (purpose === 'hypothesis_update') return { updates: [] } as T;
+          if (purpose === 'consolidation') throw new Error('consolidation must be disabled');
+          throw new Error('Unexpected provider purpose');
+        },
+      };
+      const result = await submitInterview(owner.id, 'I prefer concise written summaries.', {}, { provider: spy, skipProbe: true });
+      expect('consolidation' in result ? result.consolidation : undefined).toMatchObject({ status: 'disabled', rulesCreated: 0, evidenceLinks: 0 });
+      expect(result.hypothesis).toMatchObject({ title: 'Prefers concise written summaries' });
+      expect(calls).toEqual(['extraction']);
+      expect(await prisma.evidence.count({ where: { userId: owner.id } })).toBe(1);
+      expect(await prisma.cognitiveItem.count({ where: { userId: owner.id } })).toBe(1);
+      expect(await prisma.modelRun.count({ where: { userId: owner.id, purpose: 'consolidation' } })).toBe(0);
+      const interviewRun = await prisma.modelRun.findFirstOrThrow({ where: { userId: owner.id, purpose: 'interview' } });
+      expect(interviewRun.resultMeta).toMatchObject({ memoryConsolidationEnabled: false });
+    } finally {
+      if (previousFlag === undefined) delete process.env.MINDMIRROR_CONSOLIDATION_ENABLED;
+      else process.env.MINDMIRROR_CONSOLIDATION_ENABLED = previousFlag;
+      await prisma.user.delete({ where: { id: owner.id } }).catch(() => undefined);
+    }
+  });
 });
 
 it('merges duplicate candidate hypotheses into an existing cognitive item', async () => {

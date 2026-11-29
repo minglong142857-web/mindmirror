@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalPayloadFromRule, chooseCanonicalTargetId, DEFAULT_EXCEPTION_ACTIVATION, formatCanonicalRuleForContext, mergeEvidenceProvenance, normalizeRuleKey, parseCanonicalRulePayload, type ConsolidationRulePlan } from '../../core/consolidation';
+import { canonicalPayloadFromRule, chooseCanonicalTargetId, DEFAULT_EXCEPTION_ACTIVATION, formatCanonicalRuleForContext, mergeEvidenceProvenance, normalizeRuleKey, parseCanonicalRulePayload, parseMemoryConsolidationEnabled, type ConsolidationRulePlan } from '../../core/consolidation';
 
 function plan(overrides: Partial<ConsolidationRulePlan> = {}): ConsolidationRulePlan {
   return {
@@ -8,6 +8,18 @@ function plan(overrides: Partial<ConsolidationRulePlan> = {}): ConsolidationRule
 }
 
 describe('canonical consolidation primitives', () => {
+  it('parses the generic consolidation feature flag with enabled as the safe default', () => {
+    expect(parseMemoryConsolidationEnabled(undefined)).toBe(true);
+    expect(parseMemoryConsolidationEnabled('')).toBe(true);
+    expect(parseMemoryConsolidationEnabled('1')).toBe(true);
+    expect(parseMemoryConsolidationEnabled('true')).toBe(true);
+    expect(parseMemoryConsolidationEnabled('on')).toBe(true);
+    expect(parseMemoryConsolidationEnabled('0')).toBe(false);
+    expect(parseMemoryConsolidationEnabled('false')).toBe(false);
+    expect(parseMemoryConsolidationEnabled('off')).toBe(false);
+    expect(() => parseMemoryConsolidationEnabled('sometimes')).toThrow(/Invalid MINDMIRROR_CONSOLIDATION_ENABLED/);
+  });
+
   it('normalizes rule keys and resolves an existing canonical target by id before key', () => {
     const payload = canonicalPayloadFromRule(plan());
     expect(normalizeRuleKey('Unfamiliar Work Validation!')).toBe('unfamiliar-work-validation');

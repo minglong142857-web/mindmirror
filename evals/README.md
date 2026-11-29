@@ -143,11 +143,36 @@ Recomputing an already committed score report does not call any API:
 
 ```sh
 npm run score:learning-curve evals/baselines/learning-curve-qwen-2026-11-28.json /tmp/learning-curve-rescore.json
+# v2-hard rescores need an explicit scoring fixture:
+# npm run score:learning-curve -- report.json /tmp/rescore.json --scoring=evals/fixtures/learning-curve-v2-hard-scoring.fixture.json
 npm run render:learning-curve /tmp/learning-curve-rescore.json docs/reports/learning-curve-qwen-2026-11-28.md
 npm run audit:learning-curve evals/baselines/learning-curve-qwen-rows-2026-11-28.jsonl
 ```
 
 The committed report, when present, is real API measurements on synthetic data. It is distinct from offline Mock/CLI demonstrations and from real-user validation.
+
+### Consolidation ablation control
+
+Canonical cross-round memory consolidation is enabled by default. For counterfactual ablation only, it can be disabled without changing fixtures, scoring, extraction, or baseline arms:
+
+```sh
+npm run benchmark:learning-curve -- --personas=8 --questions=6 --workers=2 --consolidation=off
+```
+
+Equivalently set `MINDMIRROR_CONSOLIDATION_ENABLED=0`. Reports record `experimentalControls.memoryConsolidation.enabled`; the default is `on` and should be used for normal benchmark runs.
+
+### v2-hard extension draft
+
+`learning-curve-v2-hard` is a separate harder extension drafted after v1 reached ceiling. It does not modify v1. It uses 4 synthetic personas, 48 dialogue turns, and 32 questions covering compound exceptions, exception precedence, late reversals, interference controls, sparse boundaries, overcorrection controls, and reversal pairs. See `evals/protocols/learning-curve-v2-hard.md`. Explicit paths are required:
+
+```sh
+npm run benchmark:learning-curve -- \
+  --fixture=evals/fixtures/learning-curve-v2-hard-public.fixture.json \
+  --scoring=evals/fixtures/learning-curve-v2-hard-scoring.fixture.json \
+  --personas=4 --questions=8 --workers=2
+```
+
+M13 validates fixture consistency offline. A correct `qwen3.8-flash` provider smoke is still pending because the M13 ablation was externally interrupted before the required consolidation-off prerequisite completed; v2-hard is not yet a characterized pass/fail endpoint.
 
 ## Rule-first paired comparison
 
@@ -184,6 +209,7 @@ Within each pair, scenario and options are fixed while only the applicable user-
 
 Public baseline files currently committed:
 
+- `evals/baselines/learning-curve-qwen-consolidation-on-first4-partial-2026-11-29.json` — post-hoc M13 first-four-persona enabled rescue diagnostic, not a full ablation;
 - `evals/baselines/simulated-user-repeat-summary-2026-11-28.json` — three repeated fixed-fixture simulated-user comparisons before rule-first became default;
 - `evals/baselines/selective-abstention-validation-2026-11-28.json` — first selective-abstention validation;
 - `evals/baselines/hard-persona-provider-comparison-2026-11-28.json` — hard implicit persona comparison and citation failure;
