@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { canonicalPayloadFromRule, chooseCanonicalTargetId, DEFAULT_EXCEPTION_ACTIVATION, formatCanonicalRuleForContext, mergeEvidenceProvenance, normalizeRuleKey, parseCanonicalRulePayload, type ConsolidationRulePlan } from '../../core/consolidation';
+
+function plan(overrides: Partial<ConsolidationRulePlan> = {}): ConsolidationRulePlan {
+  return {
+    canonicalItemId: '', ruleKey: 'Unfamiliar Work Validation', statement: 'When unfamiliar technical work is present, prefer a small verified benchmark.', primaryTrigger: 'unfamiliar technical work', primaryAction: 'use a small verified benchmark', primaryPolarity: 'positive', exceptions: [], boundary: '', confidence: 0.7, evidence: [], mergedItemIds: [], supersededItemIds: [], ...overrides,
+  };
+}
+
+describe('canonical consolidation primitives', () => {
+  it('normalizes rule keys and resolves an existing canonical target by id before key', () => {
+    const payload = canonicalPayloadFromRule(plan());
+    expect(normalizeRuleKey('Unfamiliar Work Validation!')).toBe('unfamiliar-work-validation');
+    expect(payload.ruleKey).toBe('unfamiliar-work-validation');
+    expect(chooseCanonicalTargetId(plan({ canonicalItemId: 'canonical-1', ruleKey: 'different' }), [{ id: 'canonical-1', canonicalRule: payload }])).toBe('canonical-1');
+    expect(chooseCanonicalTargetId(plan({ canonicalItemId: '', ruleKey: 'unfamiliar work validation' }), [{ id: 'canonical-2', canonicalRule: payload }])).toBe('canonical-2');
+    expect(chooseCanonicalTargetId(plan({ canonicalItemId: 'missing' }), [{ id: 'canonical-2', canonicalRule: null }])).toBeNull();
+  });
+
+  it('merges evidence provenance without duplicates and preserves counter-evidence priority', () => {
+    const merged = mergeEvidenceProvenance([
+      { evidenceId: 'e1', polarity: 'support', note: 'initial support' },
+      { evidenceId: 'e2', polarity: 'context', note: 'background' },
+    ], [
+      { evidenceId: 'e1', polarity: 'counter', note: 'later correction' },
+      { evidenceId: 'e2', polarity: 'support', note: 'qualifying support' },
+      { evidenceId: 'e3', polarity: 'context', note: '' },
+    ]);
+    expect(merged.map((link) => link.evidenceId)).toEqual(['e1', 'e2', 'e3']);
+    expect(merged[0]).toMatchObject({ polarity: 'counter' });
+    expect(merged[0].note).toContain('initial support');
+    expect(merged[0].note).toContain('later correction');
+    expect(merged[1].polarity).toBe('support');
+  });
+
+  it('serializes explicit positive and negative polarity plus the strict exception gate into prediction context', () => {
+    const payload = canonicalPayloadFromRule(plan({
+      primaryAction: 'ship a broad demo',
+      primaryPolarity: 'negative',
+      exceptions: [{ trigger: 'a fixed public commitment with labeled sample data is present', action: 'ship the broad labeled demo', polarity: 'positive' }],
+      boundary: 'Outside the trigger, use ordinary cost and reversibility judgment.',
+    }));
+    expect(parseCanonicalRulePayload(JSON.parse(JSON.stringify(payload)))).toMatchObject({ primaryPolarity: 'negative', exceptions: [{ polarity: 'positive' }] });
+    const formatted = formatCanonicalRuleForContext(payload, [
+      { evidenceId: 'e1', polarity: 'support', quote: 'Earlier broad statement.', createdAt: '2026-01-01T00:00:00Z' },
+      { evidenceId: 'e2', polarity: 'counter', quote: 'Later correction: I do not always ship broad.', createdAt: '2026-01-02T00:00:00Z' },
+    ]);
+    expect(formatted).toContain('negative polarity: when the trigger is present, avoid/do not do this action');
+    expect(formatted).toContain('positive polarity: when the trigger is present, prefer/do this action');
+    expect(formatted).toContain(DEFAULT_EXCEPTION_ACTIVATION);
+    expect(formatted).toContain('2 linked evidence items (support 1, counter 1)');
+    expect(formatted).not.toContain('Earlier broad statement.');
+    expect(formatted).not.toContain('Later correction:');
+    expect(formatted).toContain('newer explicit user corrections, reversals, and boundary refinements have already superseded');
+  });
+});

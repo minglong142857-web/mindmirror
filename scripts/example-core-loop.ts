@@ -75,6 +75,7 @@ class DeterministicCoreLoopProvider implements ModelProvider {
       };
     }
     if (purpose === 'hypothesis_update') return { updates: [] };
+    if (purpose === 'consolidation') return { rules: [], notes: 'Deterministic example leaves consolidation disabled.' };
     if (purpose === 'probe_design') {
       return { bestProbe: '', why: 'The deterministic demonstration does not need active probing.', targetItemIds: [], expectedSignal: '' };
     }

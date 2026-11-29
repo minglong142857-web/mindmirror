@@ -7,6 +7,7 @@ import { findDuplicateHypothesis } from '../../../core/hypothesis-dedupe';
 import { buildModelContext } from '../llm/context';
 import { extractionSchema, hypothesisUpdateSchema, probeDesignSchema } from '../llm/schemas';
 import { getProviderTelemetry } from '../llm/types';
+import { consolidateUserMemory } from './consolidation';
 import { getProvider, runStructured, shortText, type ServiceOptions } from './shared';
 
 const interviewContextSchema = z.object({ title: z.string().trim().max(160).optional(), scope: z.string().trim().max(120).default('general'), sensitivity: z.enum(['low', 'medium', 'high']).default('low'), allowThirdPartyProcessing: z.boolean().default(false) });
@@ -50,9 +51,10 @@ export async function submitInterview(userId: string, text: string, context: unk
     ...rawExtraction,
     hypotheses: rawExtraction.hypotheses.map((item) => ({ ...item, confidence: capConfidence(item.confidence, 1) })),
   };
-  const update = openItems.length ? await runStructured(provider, 'hypothesis_update', {
+  const legacyUpdateItems = openItems.filter((item) => !item.canonicalRule);
+  const update = legacyUpdateItems.length ? await runStructured(provider, 'hypothesis_update', {
     newEvidence: content,
-    items: openItems.map((item) => ({ itemId: item.id, claim: item.title, status: item.status, confidence: item.confidence, scope: item.scope })),
+    items: legacyUpdateItems.map((item) => ({ itemId: item.id, claim: item.title, status: item.status, confidence: item.confidence, scope: item.scope })),
   }, hypothesisUpdateSchema) : { updates: [] };
   const hypothesis = extraction.hypotheses[0];
   const scoringHypotheses = [
@@ -80,12 +82,12 @@ export async function submitInterview(userId: string, text: string, context: unk
   const probe = probeDecision.decision === 'probe' ? rawProbe : null;
   const duplicateHypothesis = hypothesis ? findDuplicateHypothesis(
     { title: hypothesis.claim, statement: hypothesis.claim },
-    openItems.map((item) => ({ id: item.id, title: item.title, statement: item.description })),
+    legacyUpdateItems.map((item) => ({ id: item.id, title: item.title, statement: item.description })),
   ) : null;
 
   const providerRun = getProviderTelemetry(provider);
   const providerRunJson = providerRun ? JSON.parse(JSON.stringify(providerRun)) : undefined;
-  return prisma.$transaction(async (tx) => {
+  const persisted = await prisma.$transaction(async (tx) => {
     const conversation = await tx.conversation.create({ data: { userId, title: parsedContext.title || content.slice(0, 80) } });
     const message = await tx.message.create({ data: { userId, conversationId: conversation.id, role: 'user', content } });
     const evidence = await tx.evidence.create({ data: { userId, quote: content, sourceType: 'interview', sensitivity: parsedContext.sensitivity, kind: 'observation', conversationId: conversation.id, messageId: message.id } });
@@ -128,4 +130,6 @@ export async function submitInterview(userId: string, text: string, context: unk
     await tx.modelRun.create({ data: { userId, purpose: 'interview', provider: provider.label, status: 'succeeded', resultMeta: { candidateCount: extraction.hypotheses.length, duplicateHypothesisMerged: Boolean(duplicateHypothesis), duplicateHypothesisSimilarity: duplicateHypothesis?.similarity ?? null, updateCount: update.updates.length, bestProbe: probe?.bestProbe.trim() || null, probeTargetItemIds: probe ? candidateProbe.targetItemIds : [], probeInputHypothesisCount: probeInputHypotheses.length, probeProviderSkipped: probeInputHypotheses.length === 0, probeDecision: probeDecision.decision, probeScore: probeDecision.best?.score.score ?? null, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
     return { conversationId: conversation.id, messageId: message.id, evidence, hypothesis: savedHypothesis, bestProbe: probe?.bestProbe.trim() || null, localOnly: false };
   });
+  const consolidation = await consolidateUserMemory(userId, persisted.evidence.id, { provider });
+  return { ...persisted, consolidation };
 }

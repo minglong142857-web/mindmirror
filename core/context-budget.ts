@@ -6,6 +6,8 @@ export interface BudgetedEvidence {
   polarity?: string;
   relevant?: boolean;
   itemConfidence?: number;
+  canonical?: boolean;
+  evidenceCount?: number;
   updatedAt?: string | Date;
 }
 
@@ -23,12 +25,14 @@ export function scoreContextEvidence(row: BudgetedEvidence, now = new Date()): n
   if (row.relevant === false || row.sensitivity === 'high') return 0;
   const polarityWeight = row.polarity === 'counter' ? 1.2 : row.polarity === 'support' ? 1 : row.polarity === 'context' ? 0.75 : 0.9;
   const sensitivityWeight = row.sensitivity === 'medium' ? 0.85 : 1;
+  const canonicalWeight = row.canonical === true ? 1.5 : 1;
+  const evidenceWeight = row.canonical === true ? 1 + Math.min(1, Math.max(0, row.evidenceCount ?? 1) / 8) : 1;
   const confidence = row.itemConfidence === undefined ? 0.5 : clamp01(row.itemConfidence);
   const uncertaintyWeight = 0.65 + 0.35 * (1 - Math.abs(2 * confidence - 1));
   const timestamp = row.updatedAt ? new Date(row.updatedAt).getTime() : null;
   const ageDays = timestamp && Number.isFinite(timestamp) ? Math.max(0, now.getTime() - timestamp) / 86_400_000 : 30;
   const recencyWeight = 1 / (1 + ageDays / 45);
-  return round(polarityWeight * sensitivityWeight * uncertaintyWeight * (0.5 + 0.5 * recencyWeight));
+  return round(canonicalWeight * evidenceWeight * polarityWeight * sensitivityWeight * uncertaintyWeight * (0.5 + 0.5 * recencyWeight));
 }
 
 export function estimateEvidenceChars(row: BudgetedEvidence): number {

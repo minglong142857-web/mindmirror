@@ -1,0 +1,179 @@
+export type CanonicalPolarity = 'positive' | 'negative';
+export type ProvenancePolarity = 'support' | 'counter' | 'context' | 'denial';
+
+export interface CanonicalException {
+  trigger: string;
+  action: string;
+  polarity: CanonicalPolarity;
+}
+
+export interface CanonicalRulePayload {
+  version: 1;
+  ruleKey: string;
+  statement: string;
+  primaryTrigger: string;
+  primaryAction: string;
+  primaryPolarity: CanonicalPolarity;
+  exceptions: CanonicalException[];
+  exceptionActivation: string;
+  boundary: string;
+}
+
+export interface ConsolidationEvidencePlan {
+  evidenceId: string;
+  polarity: Exclude<ProvenancePolarity, 'denial'>;
+  note: string;
+}
+
+export interface ConsolidationRulePlan {
+  canonicalItemId: string;
+  ruleKey: string;
+  statement: string;
+  primaryTrigger: string;
+  primaryAction: string;
+  primaryPolarity: CanonicalPolarity;
+  exceptions: CanonicalException[];
+  boundary: string;
+  confidence: number;
+  evidence: ConsolidationEvidencePlan[];
+  mergedItemIds: string[];
+  supersededItemIds: string[];
+}
+
+export interface EvidenceProvenanceLink {
+  evidenceId: string;
+  polarity: ProvenancePolarity;
+  note?: string | null;
+}
+
+export interface CanonicalContextEvidence extends EvidenceProvenanceLink {
+  quote: string;
+  createdAt?: string | Date;
+}
+
+export const DEFAULT_EXCEPTION_ACTIVATION = 'Apply an exception only when every condition in its trigger is explicitly present in the scenario. If the exception trigger is absent, unstated, partial, or merely inferred, apply the primary rule instead.';
+
+export function normalizeRuleKey(value: string): string {
+  const normalized = value.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').replace(/-{2,}/g, '-').slice(0, 120);
+  return normalized || 'unnamed-rule';
+}
+
+export function polarityMeaning(polarity: CanonicalPolarity): string {
+  return polarity === 'positive'
+    ? 'positive polarity: when the trigger is present, prefer/do this action'
+    : 'negative polarity: when the trigger is present, avoid/do not do this action';
+}
+
+const provenancePriority: Record<ProvenancePolarity, number> = { context: 0, support: 1, counter: 2, denial: 3 };
+
+export function mergeEvidenceProvenance<T extends EvidenceProvenanceLink>(existing: T[], incoming: T[]): T[] {
+  const byEvidenceId = new Map<string, T>();
+  const order: string[] = [];
+  for (const link of [...existing, ...incoming]) {
+    if (!link.evidenceId) continue;
+    const current = byEvidenceId.get(link.evidenceId);
+    if (!current) {
+      byEvidenceId.set(link.evidenceId, { ...link });
+      order.push(link.evidenceId);
+      continue;
+    }
+    const winningPolarity = provenancePriority[link.polarity] > provenancePriority[current.polarity] ? link.polarity : current.polarity;
+    const notes = Array.from(new Set([current.note?.trim(), link.note?.trim()].filter((note): note is string => Boolean(note))));
+    byEvidenceId.set(link.evidenceId, { ...current, ...link, polarity: winningPolarity, note: notes.join(' | ').slice(0, 500) || null });
+  }
+  return order.map((evidenceId) => byEvidenceId.get(evidenceId)!).filter(Boolean);
+}
+
+export function canonicalPayloadFromRule(rule: ConsolidationRulePlan): CanonicalRulePayload {
+  return {
+    version: 1,
+    ruleKey: normalizeRuleKey(rule.ruleKey || rule.primaryTrigger),
+    statement: rule.statement.trim(),
+    primaryTrigger: rule.primaryTrigger.trim(),
+    primaryAction: rule.primaryAction.trim(),
+    primaryPolarity: rule.primaryPolarity,
+    exceptions: rule.exceptions
+      .map((exception) => ({ trigger: exception.trigger.trim(), action: exception.action.trim(), polarity: exception.polarity }))
+      .filter((exception) => exception.trigger && exception.action),
+    exceptionActivation: DEFAULT_EXCEPTION_ACTIVATION,
+    boundary: rule.boundary.trim(),
+  };
+}
+
+export function parseCanonicalRulePayload(value: unknown): CanonicalRulePayload | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const row = value as Record<string, unknown>;
+  if (row.version !== 1) return null;
+  const strings = ['ruleKey', 'statement', 'primaryTrigger', 'primaryAction', 'exceptionActivation', 'boundary'] as const;
+  if (strings.some((key) => typeof row[key] !== 'string')) return null;
+  if (row.primaryPolarity !== 'positive' && row.primaryPolarity !== 'negative') return null;
+  const exceptions = Array.isArray(row.exceptions) ? row.exceptions.flatMap((exception): CanonicalException[] => {
+    if (!exception || typeof exception !== 'object' || Array.isArray(exception)) return [];
+    const rowException = exception as Record<string, unknown>;
+    if (typeof rowException.trigger !== 'string' || typeof rowException.action !== 'string') return [];
+    if (rowException.polarity !== 'positive' && rowException.polarity !== 'negative') return [];
+    return [{ trigger: rowException.trigger, action: rowException.action, polarity: rowException.polarity }];
+  }) : [];
+  return {
+    version: 1,
+    ruleKey: normalizeRuleKey(row.ruleKey as string),
+    statement: row.statement as string,
+    primaryTrigger: row.primaryTrigger as string,
+    primaryAction: row.primaryAction as string,
+    primaryPolarity: row.primaryPolarity,
+    exceptions,
+    exceptionActivation: row.exceptionActivation as string,
+    boundary: row.boundary as string,
+  };
+}
+
+function evidenceTimestamp(value: string | Date | undefined): number {
+  if (!value) return 0;
+  const timestamp = new Date(value).getTime();
+  return Number.isFinite(timestamp) ? timestamp : 0;
+}
+
+function provenanceTimestamp(value: string | Date | undefined): string {
+  if (!value) return 'unknown time';
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : 'unknown time';
+}
+
+export function formatCanonicalRuleForContext(
+  payload: CanonicalRulePayload,
+  evidence: CanonicalContextEvidence[],
+): string {
+  const chronological = [...evidence].sort((a, b) => evidenceTimestamp(a.createdAt) - evidenceTimestamp(b.createdAt));
+  const exceptionLines = payload.exceptions.length
+    ? payload.exceptions.map((exception, index) => `EXCEPTION ${index + 1}: WHEN ${exception.trigger} -> ${exception.action} (${polarityMeaning(exception.polarity)})`)
+    : ['EXCEPTIONS: none recorded.'];
+  const counts = evidence.reduce<Record<string, number>>((acc, link) => {
+    acc[link.polarity] = (acc[link.polarity] ?? 0) + 1;
+    return acc;
+  }, {});
+  const countText = ['support', 'counter', 'context', 'denial'].filter((key) => counts[key]).map((key) => `${key} ${counts[key]}`).join(', ');
+  const provenanceLine = evidence.length
+    ? `${evidence.length} linked evidence items (${countText}); earliest ${provenanceTimestamp(chronological[0]?.createdAt)}, latest ${provenanceTimestamp(chronological[chronological.length - 1]?.createdAt)}.`
+    : 'No direct evidence quote is currently linked.';
+  return [
+    `CANONICAL CONDITIONAL RULE: ${payload.statement}`,
+    `PRIMARY RULE: WHEN ${payload.primaryTrigger} -> ${payload.primaryAction} (${polarityMeaning(payload.primaryPolarity)})`,
+    ...exceptionLines,
+    `EXCEPTION ACTIVATION GATE: ${payload.exceptionActivation || DEFAULT_EXCEPTION_ACTIVATION}`,
+    'POLARITY SEMANTICS: positive means prefer/do the stated action; negative means avoid/do not do the stated action. Do not invert either polarity.',
+    `BOUNDARY: ${payload.boundary || 'No additional boundary recorded.'}`,
+    `EVIDENCE PROVENANCE: ${provenanceLine}`,
+    'CONSOLIDATED REPRESENTATION: the canonical rule above already integrates the linked evidence. Do not reinterpret individual historical episodes as independent rules or use them to bypass the exception gate.',
+    'TEMPORAL PRECEDENCE: newer explicit user corrections, reversals, and boundary refinements have already superseded earlier broader or contradicted interpretations in this canonical representation.',
+  ].join('\n');
+}
+
+export function chooseCanonicalTargetId(
+  rule: Pick<ConsolidationRulePlan, 'canonicalItemId' | 'ruleKey'>,
+  existingCanonicalItems: Array<{ id: string; canonicalRule?: unknown }>,
+): string | null {
+  if (rule.canonicalItemId && existingCanonicalItems.some((item) => item.id === rule.canonicalItemId)) return rule.canonicalItemId;
+  const wantedKey = normalizeRuleKey(rule.ruleKey);
+  const match = existingCanonicalItems.find((item) => parseCanonicalRulePayload(item.canonicalRule)?.ruleKey === wantedKey);
+  return match?.id ?? null;
+}

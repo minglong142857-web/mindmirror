@@ -17,6 +17,12 @@ describe('context budget core', () => {
     expect(result.selected.length + result.dropped.length).toBe(3);
   });
 
+  it('prioritizes high-provenance canonical rules over lower-provenance canonical rules', () => {
+    const consolidated = scoreContextEvidence(row('consolidated', { canonical: true, evidenceCount: 10, itemConfidence: 0.9, polarity: 'support' }));
+    const narrow = scoreContextEvidence(row('narrow', { canonical: true, evidenceCount: 2, itemConfidence: 0.6, polarity: 'support' }));
+    expect(consolidated).toBeGreaterThan(narrow);
+  });
+
   it('never gives high-sensitivity evidence a positive score', () => {
     expect(scoreContextEvidence(row('private', { sensitivity: 'high', polarity: 'counter' }))).toBe(0);
   });

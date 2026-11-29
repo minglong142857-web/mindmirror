@@ -11,6 +11,7 @@ describe('interview persistence workflow', () => {
     async run<T>(purpose: ModelPurpose, input: unknown): Promise<T> {
       if (purpose === 'extraction') return { hypotheses: [{ claim: 'Prefers a written plan', category: 'decision_style', scope: 'work', confidence: 0.4, evidenceQuote: 'I prefer a written plan.', polarity: 'support' }] } as T;
       if (purpose === 'hypothesis_update') return { updates: [] } as T;
+      if (purpose === 'consolidation') return { rules: [], notes: '' } as T;
       if (purpose === 'probe_design') { receivedContext = JSON.stringify(input); return { bestProbe: 'What recent choice illustrates this?', why: 'A concrete example distinguishes context.', targetItemIds: [], expectedSignal: 'Repeatability' } as T; }
       throw new Error('Unexpected provider purpose');
     },
@@ -68,6 +69,7 @@ describe('interview persistence workflow', () => {
         contexts.push(input);
         if (_purpose === 'extraction') return { hypotheses: [] } as T;
         if (_purpose === 'hypothesis_update') return { updates: [] } as T;
+        if (_purpose === 'consolidation') return { rules: [], notes: '' } as T;
         return { bestProbe: 'What example?', why: 'Check a pattern.', targetItemIds: [], expectedSignal: 'Repeatability' } as T;
       },
     };
@@ -82,6 +84,7 @@ describe('interview persistence workflow', () => {
       async run<T>(purpose: ModelPurpose): Promise<T> {
         if (purpose === 'extraction') return { hypotheses: [] } as T;
         if (purpose === 'hypothesis_update') return { updates: [{ itemId: item.id, status: 'rejected', confidence: 0.1, explanation: 'The user explicitly denied this scope.' }] } as T;
+        if (purpose === 'consolidation') return { rules: [], notes: '' } as T;
         return { bestProbe: 'What boundary applies?', why: 'Clarify scope.', targetItemIds: [item.id], expectedSignal: 'Scope boundary' } as T;
       },
     };
@@ -125,6 +128,7 @@ it('merges duplicate candidate hypotheses into an existing cognitive item', asyn
       async run<T>(purpose: ModelPurpose): Promise<T> {
         if (purpose === 'extraction') return { hypotheses: [{ claim: statement, category: 'decision', scope: 'work', confidence: 0.65, evidenceQuote: 'knowns and unknowns', polarity: 'support' }] } as T;
         if (purpose === 'hypothesis_update') return { updates: [] } as T;
+        if (purpose === 'consolidation') return { rules: [], notes: '' } as T;
         if (purpose === 'probe_design') return { bestProbe: '', why: 'duplicate already explains evidence', targetItemIds: [], expectedSignal: '' } as T;
         throw new Error('Unexpected provider purpose');
       },
@@ -171,14 +175,15 @@ it('uses persisted probe targets to penalize immediate repetition', async () => 
       async run<T>(purpose: ModelPurpose): Promise<T> {
         if (purpose === 'extraction') return { hypotheses: [] } as T;
         if (purpose === 'hypothesis_update') return { updates: [] } as T;
+        if (purpose === 'consolidation') return { rules: [], notes: '' } as T;
         if (purpose === 'probe_design') return { bestProbe: 'What boundary applies?', why: 'Clarify scope.', targetItemIds: [item.id], expectedSignal: 'Boundary' } as T;
         throw new Error('Unexpected provider purpose');
       },
     };
     await submitInterview(user.id, 'First observation.', {}, { provider });
-    const firstRun = await prisma.modelRun.findFirstOrThrow({ where: { userId: user.id }, orderBy: { createdAt: 'desc' } });
+    const firstRun = await prisma.modelRun.findFirstOrThrow({ where: { userId: user.id, purpose: 'interview' }, orderBy: { createdAt: 'desc' } });
     await submitInterview(user.id, 'Second observation.', {}, { provider });
-    const secondRun = await prisma.modelRun.findFirstOrThrow({ where: { userId: user.id }, orderBy: { createdAt: 'desc' } });
+    const secondRun = await prisma.modelRun.findFirstOrThrow({ where: { userId: user.id, purpose: 'interview' }, orderBy: { createdAt: 'desc' } });
     const firstScore = (firstRun.resultMeta as { probeScore?: number }).probeScore ?? 0;
     const secondScore = (secondRun.resultMeta as { probeScore?: number }).probeScore ?? 0;
     expect(firstScore).toBeGreaterThan(0);
