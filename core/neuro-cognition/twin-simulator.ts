@@ -1,0 +1,374 @@
+import { createHash } from 'node:crypto';
+import type {
+  EpisodicCaseRecord,
+  LatentCognitiveVector,
+  StructuredOptionSpec,
+} from './types';
+import { HOMO_ECONOMICUS_LATENT } from './types';
+import {
+  binaryEntropyBits,
+  evaluateOptionSubjectiveValue,
+  sigmoid,
+  type OptionValuationBreakdown,
+} from './valuation-ado';
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+function round(value: number, digits = 3): number {
+  const factor = 10 ** digits;
+  return Math.round(value * factor) / factor;
+}
+
+function tokenizeBilingual(text: string): string[] {
+  const lower = text.toLowerCase();
+  const words = lower.match(/[a-z0-9_]{2,}|[\u4e00-\u9fa5]{2,4}/g) ?? [];
+  const cjkChars = lower.match(/[\u4e00-\u9fa5]/g) ?? [];
+  const bigrams: string[] = [];
+  for (let i = 0; i < cjkChars.length - 1; i += 1) {
+    bigrams.push(cjkChars[i] + cjkChars[i + 1]);
+  }
+  return [...words, ...bigrams];
+}
+
+export interface RetrievedEpisodicMatch {
+  episode: EpisodicCaseRecord;
+  resonanceScore: number;
+  somaticPullKey: 'A' | 'B' | 'neutral';
+  somaticDeltaA: number;
+  matchedTerms: string[];
+}
+
+export function retrieveEpisodicCases(
+  queryText: string,
+  optionAText: string,
+  optionBText: string,
+  cases: EpisodicCaseRecord[],
+  topK = 4,
+): RetrievedEpisodicMatch[] {
+  if (!cases.length) return [];
+  const queryTokens = new Set(tokenizeBilingual(queryText));
+  const optATokens = new Set(tokenizeBilingual(optionAText));
+  const optBTokens = new Set(tokenizeBilingual(optionBText));
+
+  const scored = cases.map((ep): RetrievedEpisodicMatch => {
+    const epTokens = tokenizeBilingual(`${ep.title} ${ep.context} ${ep.chosenAction} ${ep.rationale} ${ep.tags.join(' ')}`);
+    const matched = Array.from(new Set(epTokens.filter((tok) => queryTokens.has(tok) || optATokens.has(tok) || optBTokens.has(tok))));
+    const baseOverlap = matched.length / Math.max(4, Math.sqrt(epTokens.length * Math.max(1, queryTokens.size)));
+
+    const actionTokens = tokenizeBilingual(`${ep.chosenAction} ${ep.rationale}`);
+    const overlapA = actionTokens.filter((t) => optATokens.has(t)).length;
+    const overlapB = actionTokens.filter((t) => optBTokens.has(t)).length;
+
+    let somaticPullKey: 'A' | 'B' | 'neutral' = 'neutral';
+    let somaticDeltaA = 0;
+    const valenceSign = ep.outcomeValence >= 0 ? 1 : -1;
+    if (overlapA > overlapB) {
+      somaticPullKey = valenceSign > 0 ? 'A' : 'B';
+      somaticDeltaA = 0.22 * valenceSign * Math.min(1, (overlapA - overlapB) / 3);
+    } else if (overlapB > overlapA) {
+      somaticPullKey = valenceSign > 0 ? 'B' : 'A';
+      somaticDeltaA = -0.22 * valenceSign * Math.min(1, (overlapB - overlapA) / 3);
+    }
+
+    const sourceBoost = ep.sourceType === 'duel_correction' ? 1.35 : ep.sourceType === 'corpus_import' ? 1.15 : 1.0;
+    return {
+      episode: ep,
+      resonanceScore: round(clamp(baseOverlap * sourceBoost * 2.2, 0, 1), 3),
+      somaticPullKey,
+      somaticDeltaA: round(somaticDeltaA, 3),
+      matchedTerms: matched.slice(0, 6),
+    };
+  });
+
+  return scored
+    .filter((row) => row.resonanceScore > 0.04 || Math.abs(row.somaticDeltaA) > 0.02)
+    .sort((a, b) => b.resonanceScore - a.resonanceScore)
+    .slice(0, topK);
+}
+
+/**
+ * Automatically maps any custom free-text option into normalized neuroeconomic coordinates
+ * when explicit structured option specs are not provided.
+ */
+export function inferOptionSpecFromText(key: 'A' | 'B', optionText: string, scenarioText: string): StructuredOptionSpec {
+  const combined = `${optionText} ${scenarioText}`;
+  const isBoldHighUpside = /冲|翻倍|高上限|激进|黑箱|闭源|全自动|放权|扩预算|立刻发|高收益|大胆|all-in|aggressive|broad|fast|maxim/i.test(optionText);
+  const isSafeReversible = /可控|可逆|回滚|确认|门控|验证|开源|稳健|保底|拆穿|诚实|本机|审计|小步|reversible|verified|audit|control|local|confirm/i.test(optionText);
+  const hasAmbiguity = /未知|黑箱|不透明|闭源|未经验证|未复现|模糊|赌|opaque|unknown|unverified|black-box/i.test(optionText);
+  const hasLossRisk = /亏损|超支|返工|风险|反噬|报废|崩|摩擦|代价|loss|risk|burn|break/i.test(optionText);
+  const hasDelay = /等待|两周|21\s*天|30\s*天|90\s*天|慢|沉淀|延迟|重构|weeks|days|later|delay/i.test(optionText);
+  const isImmediate = /立刻|今天|当场|48\s*小时|马上|即刻|第一句|直接|immediately|today|now/i.test(optionText);
+
+  let delayDays = 2;
+  if (hasDelay) {
+    const dayMatch = combined.match(/(\d+)\s*天/);
+    delayDays = dayMatch ? clamp(Number(dayMatch[1]), 3, 120) : 14;
+  } else if (isImmediate) {
+    delayDays = 0;
+  }
+
+  return {
+    key,
+    labelNarrative: optionText,
+    labelLaboratory: optionText,
+    gain: isBoldHighUpside ? 2.15 : isSafeReversible ? 1.55 : 1.7,
+    probGain: isSafeReversible ? 0.88 : isBoldHighUpside ? 0.66 : 0.75,
+    loss: isBoldHighUpside || hasLossRisk ? 1.05 : 0.18,
+    probLoss: isBoldHighUpside || hasLossRisk ? 0.34 : 0.12,
+    ambiguity: hasAmbiguity ? 0.82 : isSafeReversible ? 0.05 : 0.22,
+    delayDays,
+    reversibility: isSafeReversible ? 0.94 : isBoldHighUpside ? 0.2 : 0.55,
+    sys1Cue: isBoldHighUpside || isImmediate ? 0.42 : -0.12,
+  };
+}
+
+export interface FiveStageThoughtTrace {
+  scenarioTitle: string;
+  scenarioPrompt: string;
+  options: [StructuredOptionSpec, StructuredOptionSpec];
+  stage1Hippocampal: {
+    retrievedCases: RetrievedEpisodicMatch[];
+    totalSomaticDeltaA: number;
+    summaryZh: string;
+  };
+  stage2DualProcess: {
+    effectiveOmega: number;
+    system1PreferredKey: 'A' | 'B';
+    system2PreferredKey: 'A' | 'B';
+    systemsInConflict: boolean;
+    summaryZh: string;
+  };
+  stage3Valuation: {
+    twinOptionA: OptionValuationBreakdown;
+    twinOptionB: OptionValuationBreakdown;
+    baseOptionA: OptionValuationBreakdown;
+    baseOptionB: OptionValuationBreakdown;
+    twinNetSvA: number;
+    twinNetSvB: number;
+    twinProbA: number;
+    twinProbB: number;
+    baseProbA: number;
+    baseProbB: number;
+    twinChosenKey: 'A' | 'B';
+    baseChosenKey: 'A' | 'B';
+    idiosyncraticDivergence: boolean;
+    divergenceDriversZh: string[];
+  };
+  stage4ConflictGate: {
+    conflictEntropyBits: number;
+    valueConflictIndex: number;
+    predictedRtMs: number;
+    predictedHesitationMultiplier: number;
+    calibratedConfidence: number;
+    shouldProbeOrAbstain: boolean;
+    activeProbeQuestionZh: string | null;
+    summaryZh: string;
+  };
+  stage5PragmaticMonologue: {
+    twinChoiceLabel: string;
+    baseAiChoiceLabel: string;
+    innerMonologueZh: string;
+    baseAiRationaleZh: string;
+    appliedStyleVector: {
+      conclusionFirstIndex: number;
+      epistemicHedgingDensity: number;
+      informationCompression: number;
+      pragmaticDirectness: number;
+    };
+  };
+}
+
+export function simulateFiveStageTwinDecision(input: {
+  title: string;
+  prompt: string;
+  options: [StructuredOptionSpec, StructuredOptionSpec];
+  latent: LatentCognitiveVector;
+  episodicCases: EpisodicCaseRecord[];
+  calibrationSampleCount?: number;
+  timePressure?: boolean;
+}): FiveStageThoughtTrace {
+  const [optA, optB] = input.options;
+  const { latent } = input;
+
+  // Stage 1: Hippocampal Episodic Pattern Completion & Somatic Marker
+  const retrievedCases = retrieveEpisodicCases(
+    `${input.title} ${input.prompt}`,
+    optA.labelNarrative,
+    optB.labelNarrative,
+    input.episodicCases,
+    4,
+  );
+  const totalSomaticDeltaA = clamp(
+    retrievedCases.reduce((sum, item) => sum + item.somaticDeltaA * item.resonanceScore, 0),
+    -0.55,
+    0.55,
+  );
+  const stage1SummaryZh = retrievedCases.length
+    ? `唤醒 ${retrievedCases.length} 条高共振个人情景判例（最高共振度 ${Math.round(retrievedCases[0].resonanceScore * 100)}%），躯体标记净偏移 ΔSV_somatic = ${totalSomaticDeltaA >= 0 ? '+' : ''}${round(totalSomaticDeltaA, 3)}（偏向选项 ${totalSomaticDeltaA >= 0 ? 'A' : 'B'}）。`
+    : '海马体情景库暂无高相似历史判例，完全交由前额叶参数模型（θ_user）推演。';
+
+  // Stage 2 & 3: Dual-Process Arbitration + vmPFC Prospect/Ambiguity/Discount Valuation
+  const twinOptionA = evaluateOptionSubjectiveValue(optA, latent, { timePressure: input.timePressure });
+  const twinOptionB = evaluateOptionSubjectiveValue(optB, latent, { timePressure: input.timePressure });
+  const baseOptionA = evaluateOptionSubjectiveValue(optA, HOMO_ECONOMICUS_LATENT, { timePressure: false });
+  const baseOptionB = evaluateOptionSubjectiveValue(optB, HOMO_ECONOMICUS_LATENT, { timePressure: false });
+
+  const system1PreferredKey: 'A' | 'B' = optA.sys1Cue >= optB.sys1Cue ? 'A' : 'B';
+  const system2PreferredKey: 'A' | 'B' = twinOptionA.modelBasedUtility >= twinOptionB.modelBasedUtility ? 'A' : 'B';
+  const systemsInConflict = system1PreferredKey !== system2PreferredKey;
+
+  const twinNetSvA = round(twinOptionA.subjectiveValue + totalSomaticDeltaA * 0.5);
+  const twinNetSvB = round(twinOptionB.subjectiveValue - totalSomaticDeltaA * 0.5);
+  const deltaTwin = twinNetSvA - twinNetSvB;
+  const deltaBase = baseOptionA.subjectiveValue - baseOptionB.subjectiveValue;
+
+  const twinProbA = round(sigmoid(clamp(latent.inverseTemperature, 0.8, 6.0) * deltaTwin), 4);
+  const twinProbB = round(1 - twinProbA, 4);
+  const baseProbA = round(sigmoid(3.6 * deltaBase), 4);
+  const baseProbB = round(1 - baseProbA, 4);
+
+  const twinChosenKey: 'A' | 'B' = twinProbA >= 0.5 ? 'A' : 'B';
+  const baseChosenKey: 'A' | 'B' = baseProbA >= 0.5 ? 'A' : 'B';
+  const idiosyncraticDivergence = twinChosenKey !== baseChosenKey;
+
+  const divergenceDriversZh: string[] = [];
+  if (Math.abs((twinOptionA.lossPenalty - twinOptionB.lossPenalty) - (baseOptionA.lossPenalty - baseOptionB.lossPenalty)) > 0.12) {
+    divergenceDriversZh.push(`个体损失厌恶系数 λ=${round(latent.lossAversion, 2)} 显著放大了下行回撤权重`);
+  }
+  if (Math.abs(twinOptionA.ambiguityAdjustment - twinOptionB.ambiguityAdjustment) > 0.08) {
+    divergenceDriversZh.push(`艾尔斯伯格模糊厌恶 η=${round(latent.ambiguityAversion, 2)} 对黑箱不确定项施加了认识论折价`);
+  }
+  if (Math.abs((twinOptionA.controlBonus - twinOptionB.controlBonus) - (baseOptionA.controlBonus - baseOptionB.controlBonus)) > 0.1) {
+    divergenceDriversZh.push(`控制权与可逆性溢价 γ_ctrl=${round(latent.controllabilityPremium, 2)} 抬高了可回滚方案的主观效用`);
+  }
+  if (Math.abs(twinOptionA.discountFactor - twinOptionB.discountFactor) > 0.12) {
+    divergenceDriversZh.push(`双曲时间折扣 k=${round(latent.temporalDiscountK, 3)}（半衰期 ${latent.valueHalfLifeDays} 天）重塑了远期收益现值`);
+  }
+  if (Math.abs(totalSomaticDeltaA) > 0.06 && retrievedCases[0]) {
+    divergenceDriversZh.push(`历史情景躯体标记（「${retrievedCases[0].episode.title}」）提供了经验纠偏拉力`);
+  }
+  if (!divergenceDriversZh.length) {
+    divergenceDriversZh.push(`前额叶模型基权重 ω=${round(twinOptionA.effectiveOmega, 2)} 主导了净期望效用排序`);
+  }
+
+  // Stage 4: dACC Conflict Monitor & Drift-Diffusion Hesitation Predictor
+  const conflictEntropyBits = round(binaryEntropyBits(twinProbA), 3);
+  const valueConflictIndex = round(clamp(1 - Math.abs(twinProbA - 0.5) * 2, 0, 1), 3);
+  const baseDecisionMs = (latent.ddmBoundary / Math.max(0.4, latent.ddmDriftRate)) * 1850;
+  const predictedHesitationMultiplier = round(1 + valueConflictIndex * (latent.vteIndex - 0.85), 2);
+  const predictedRtMs = Math.round(clamp(latent.nonDecisionTimeMs + baseDecisionMs * predictedHesitationMultiplier, 900, 18000));
+
+  const winningProb = Math.max(twinProbA, twinProbB);
+  const sampleMaturity = clamp(((input.calibrationSampleCount ?? 8) + input.episodicCases.length) / 14, 0.55, 1.0);
+  const calibratedConfidence = round(clamp(0.5 + (winningProb - 0.5) * sampleMaturity, 0.51, 0.96), 3);
+  const shouldProbeOrAbstain = conflictEntropyBits >= 0.94 || calibratedConfidence < 0.57;
+  const activeProbeQuestionZh = shouldProbeOrAbstain
+    ? `当前两项主观效用高度胶着（ΔSV=${round(Math.abs(deltaTwin), 2)}, 冲突熵 H=${conflictEntropyBits} bit）：若失败后果在 24 小时内可完全无损回滚，你会立即切换选择吗？`
+    : null;
+
+  const stage2SummaryZh = systemsInConflict
+    ? `双系统发生拉扯：纹状体快通道（System 1）受即时显著线索吸引偏向 ${system1PreferredKey}，而背外侧前额叶慢通道（System 2）推演偏向 ${system2PreferredKey}；按你的实测控制权重 ω=${round(twinOptionA.effectiveOmega, 2)} 进行仲裁。`
+    : `双系统方向一致：快直觉通道与前额叶因果推演均指向选项 ${system2PreferredKey}（有效控制权重 ω=${round(twinOptionA.effectiveOmega, 2)}）。`;
+
+  const stage4SummaryZh = conflictEntropyBits >= 0.82
+    ? `dACC 检测到高价值冲突（H=${conflictEntropyBits} bit），预计你会经历明显犹豫摇摆（预测反应时约 ${round(predictedRtMs / 1000, 1)}s，膨胀 ${predictedHesitationMultiplier}x）。`
+    : `dACC 冲突熵较低（H=${conflictEntropyBits} bit），效用优势清晰，预计你会果断拍板（预测反应时约 ${round(predictedRtMs / 1000, 1)}s）。`;
+
+  // Stage 5: Psycholinguistic Monologue Synthesis styled by (CFI, EHD, ID, PDI)
+  const twinChoiceSpec = twinChosenKey === 'A' ? optA : optB;
+  const baseChoiceSpec = baseChosenKey === 'A' ? optA : optB;
+  const twinChoiceLabel = twinChoiceSpec.labelNarrative;
+  const baseAiChoiceLabel = baseChoiceSpec.labelNarrative;
+
+  const highDirect = latent.pragmaticDirectness >= 68;
+  const conclusionFirst = latent.conclusionFirstIndex >= 65;
+  const highHedge = latent.epistemicHedgingDensity >= 55;
+
+  const hedgePhrase = highHedge
+    ? `（在当前已知边界下把握约 ${Math.round(calibratedConfidence * 100)}%，${conflictEntropyBits > 0.8 ? '存在一定权衡张力' : '除非出现新反证'}）`
+    : '';
+  const memoryClause = retrievedCases[0]
+    ? `参照过往判例「${retrievedCases[0].episode.title}」留下的经验边界，`
+    : '';
+  const coreReason = divergenceDriversZh.slice(0, 2).join('；');
+
+  let innerMonologueZh: string;
+  if (conclusionFirst) {
+    innerMonologueZh = highDirect
+      ? `直接定：选「${twinChoiceLabel}」${hedgePhrase}。${memoryClause}${coreReason}，另一边的账面数字抵不过这个硬约束。`
+      : `倾向于选「${twinChoiceLabel}」${hedgePhrase}。核心考量是：${memoryClause}${coreReason}。`;
+  } else {
+    innerMonologueZh = `先看两边代价结构：${memoryClause}${coreReason}。综合折算下来（SV=${twinChosenKey === 'A' ? twinNetSvA : twinNetSvB} vs ${twinChosenKey === 'A' ? twinNetSvB : twinNetSvA}），最终落在「${twinChoiceLabel}」${hedgePhrase}。`;
+  }
+
+  const baseAiRationaleZh = `默认理性基线（λ=1.0, η=0, 无个人判例）按教科书期望值最大化计算，认为「${baseAiChoiceLabel}」线性净期望更高（SV_base=${round(Math.max(baseOptionA.subjectiveValue, baseOptionB.subjectiveValue), 2)}）。`;
+
+  return {
+    scenarioTitle: input.title,
+    scenarioPrompt: input.prompt,
+    options: input.options,
+    stage1Hippocampal: {
+      retrievedCases,
+      totalSomaticDeltaA: round(totalSomaticDeltaA, 3),
+      summaryZh: stage1SummaryZh,
+    },
+    stage2DualProcess: {
+      effectiveOmega: twinOptionA.effectiveOmega,
+      system1PreferredKey,
+      system2PreferredKey,
+      systemsInConflict,
+      summaryZh: stage2SummaryZh,
+    },
+    stage3Valuation: {
+      twinOptionA,
+      twinOptionB,
+      baseOptionA,
+      baseOptionB,
+      twinNetSvA,
+      twinNetSvB,
+      twinProbA,
+      twinProbB,
+      baseProbA,
+      baseProbB,
+      twinChosenKey,
+      baseChosenKey,
+      idiosyncraticDivergence,
+      divergenceDriversZh,
+    },
+    stage4ConflictGate: {
+      conflictEntropyBits,
+      valueConflictIndex,
+      predictedRtMs,
+      predictedHesitationMultiplier,
+      calibratedConfidence,
+      shouldProbeOrAbstain,
+      activeProbeQuestionZh,
+      summaryZh: stage4SummaryZh,
+    },
+    stage5PragmaticMonologue: {
+      twinChoiceLabel,
+      baseAiChoiceLabel,
+      innerMonologueZh,
+      baseAiRationaleZh,
+      appliedStyleVector: {
+        conclusionFirstIndex: latent.conclusionFirstIndex,
+        epistemicHedgingDensity: latent.epistemicHedgingDensity,
+        informationCompression: latent.informationCompression,
+        pragmaticDirectness: latent.pragmaticDirectness,
+      },
+    },
+  };
+}
+
+export function createPredictionSealHash(payload: {
+  duelId: string;
+  twinChosenKey: 'A' | 'B';
+  baseChosenKey: 'A' | 'B';
+  twinConfidence: number;
+  predictedRtMs: number;
+  sealedAtIso: string;
+}): string {
+  return createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+}

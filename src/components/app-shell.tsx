@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Activity, Brain, ChevronDown, ClipboardCheck, FileSearch, LayoutDashboard, ListChecks, MessageSquareText, Microscope } from 'lucide-react';
+import { Activity, Brain, ChevronDown, ClipboardCheck, Cpu, FileSearch, FlaskConical, LayoutDashboard, ListChecks, MessageSquareText, Microscope } from 'lucide-react';
 import { ToastProvider } from './toast';
 
 const navigation = [
   { href: '/', label: '今日', icon: LayoutDashboard },
+  { href: '/twin-lab', label: '仿生孪生舱', icon: FlaskConical },
+  { href: '/phenotype', label: '脑表型图谱', icon: Cpu },
   { href: '/interview', label: '访谈', icon: MessageSquareText },
   { href: '/cognition', label: '认知档案', icon: Brain },
   { href: '/decisions', label: '盲测实验', icon: Microscope },

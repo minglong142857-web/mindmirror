@@ -25,6 +25,10 @@ model User {
   shadowTasks           ShadowTask[]
   modelRuns             ModelRun[]
   corrections           UserCorrection[]
+  calibrationTrials     CalibrationTrial[]
+  corpusSamples         CorpusSample[]
+  episodicCases         EpisodicCase[]
+  twinDuelRounds        TwinDuelRound[]
 }
 
 model Conversation {
@@ -245,4 +249,87 @@ model UserCorrection {
   @@index([userId, createdAt])
   @@index([cognitiveItemId])
   @@index([evidenceId])
+}
+
+model CalibrationTrial {
+  id               String   @id @default(cuid())
+  userId           String
+  stimulusId       String
+  paradigm         String
+  presentationMode String   @default("narrative")
+  chosenKey        String
+  rtMs             Int
+  optionSwitches   Int      @default(0)
+  confidence       Float    @default(0.75)
+  rewardOutcome    Float?
+  timePressure     Boolean  @default(false)
+  provenance       String   @default("human")
+  createdAt        DateTime @default(now())
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, paradigm, createdAt])
+  @@index([userId, provenance])
+}
+
+model CorpusSample {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  content     String
+  sourceLabel String   @default("manual_paste")
+  sensitivity String   @default("low")
+  provenance  String   @default("human")
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model EpisodicCase {
+  id                  String   @id @default(cuid())
+  userId              String
+  title               String
+  context             String
+  chosenAction        String
+  rejectedAlternative String?
+  outcomeValence      Float    @default(1.0)
+  rationale           String
+  tags                Json
+  sourceType          String   @default("corpus_import")
+  provenance          String   @default("human")
+  createdAt           DateTime @default(now())
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, sourceType, createdAt])
+}
+
+model TwinDuelRound {
+  id                  String    @id @default(cuid())
+  userId              String
+  templateId          String?
+  title               String
+  category            String
+  prompt              String
+  optionsJson         Json
+  sealHash            String
+  sealedAt            DateTime  @default(now())
+  twinChosenKey       String
+  baseChosenKey       String
+  twinConfidence      Float
+  baseConfidence      Float
+  predictedRtMs       Int
+  conflictEntropy     Float
+  thoughtTraceJson    Json
+  status              String    @default("sealed")
+  humanChosenKey      String?
+  humanRtMs           Int?
+  humanOptionSwitches Int?
+  humanConfidence     Float?
+  humanRationale      String?
+  provenance          String    @default("human")
+  revealedAt          DateTime?
+  createdAt           DateTime  @default(now())
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status, createdAt])
 }
