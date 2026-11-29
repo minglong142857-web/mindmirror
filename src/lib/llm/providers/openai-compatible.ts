@@ -1,7 +1,32 @@
 import { z } from 'zod';
 import { extractTokenUsage } from '../../../../core/cost';
 import { buildPurposePrompt } from '../prompts';
-import type { ModelProvider, ModelPurpose } from '../types';
+import { ModelOutputValidationError, type ModelProvider, type ModelPurpose } from '../types';
+
+function positiveNumberEnv(name: string, fallback: number) {
+  const configured = Number(process.env[name] ?? fallback);
+  return Number.isFinite(configured) && configured > 0 ? configured : fallback;
+}
+
+function requestTimeoutMs() {
+  return positiveNumberEnv('MINDMIRROR_PROVIDER_TIMEOUT_MS', 120000);
+}
+
+function maxCompletionTokens() {
+  const raw = process.env.MINDMIRROR_PROVIDER_MAX_COMPLETION_TOKENS;
+  if (raw === undefined || raw === '') return 16384;
+  const configured = Number(raw);
+  return Number.isFinite(configured) && configured >= 0 ? configured : 16384;
+}
+
+function thinkingBudget() {
+  return positiveNumberEnv('MINDMIRROR_PROVIDER_THINKING_BUDGET', 0);
+}
+
+function responseErrorMessage(status: number, body: string) {
+  const detail = body.replace(/\s+/g, ' ').trim().slice(0, 500);
+  return `OpenAI-compatible provider returned HTTP ${status}.${detail ? ` ${detail}` : ''}`;
+}
 
 export class OpenAICompatibleProvider implements ModelProvider {
   readonly label = 'OpenAI-compatible API';
@@ -24,26 +49,50 @@ export class OpenAICompatibleProvider implements ModelProvider {
   async run<T>(purpose: ModelPurpose, input: unknown, schema: z.ZodType<T>): Promise<T> {
     if (!this.apiKey || !this.model) throw new Error('OpenAI-compatible provider requires OPENAI_API_KEY and OPENAI_MODEL.');
     const startedAt = Date.now();
-    let response: Response | null = null;
+    this.lastRunMeta = undefined;
+    let raw: string | null = null;
+    const outputTokens = maxCompletionTokens();
+    const reasoningTokens = thinkingBudget();
     for (let attempt = 0; attempt < 6; attempt += 1) {
+      let response: Response;
       try {
         response = await fetch(`${this.baseUrl.replace(/\/$/, '')}/chat/completions`, {
           method: 'POST',
           headers: { authorization: `Bearer ${this.apiKey}`, 'content-type': 'application/json' },
-          body: JSON.stringify({ model: this.model, stream: true, stream_options: { include_usage: true }, temperature: 0.2, messages: [{ role: 'user', content: buildPurposePrompt(purpose, input) }], response_format: { type: 'json_object' } }),
-          signal: AbortSignal.timeout(45000),
+          body: JSON.stringify({
+            model: this.model,
+            stream: true,
+            stream_options: { include_usage: true },
+            temperature: 0.2,
+            messages: [{ role: 'user', content: buildPurposePrompt(purpose, input) }],
+            response_format: { type: 'json_object' },
+            ...(outputTokens > 0 ? { max_completion_tokens: outputTokens } : {}),
+            ...(reasoningTokens > 0 ? { thinking_budget: reasoningTokens } : {}),
+          }),
+          signal: AbortSignal.timeout(requestTimeoutMs()),
         });
       } catch (error) {
         if (attempt === 5) throw error;
         await new Promise((resolve) => setTimeout(resolve, 4000 * (attempt + 1)));
         continue;
       }
-      if (response.ok) break;
-      if (![429, 500, 502, 503, 504, 524].includes(response.status) || attempt === 5) throw new Error(`OpenAI-compatible provider returned HTTP ${response.status}.`);
-      await new Promise((resolve) => setTimeout(resolve, 4000 * (attempt + 1)));
+      if (!response.ok) {
+        const errorBody = await response.text();
+        const retryable = [400, 429, 500, 502, 503, 504, 524].includes(response.status);
+        if (!retryable || attempt === 5) throw new Error(responseErrorMessage(response.status, errorBody));
+        await new Promise((resolve) => setTimeout(resolve, 4000 * (attempt + 1)));
+        continue;
+      }
+      try {
+        raw = await response.text();
+      } catch (error) {
+        if (attempt === 5) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 4000 * (attempt + 1)));
+        continue;
+      }
+      break;
     }
-    if (!response || !response.ok) throw new Error('OpenAI-compatible provider request failed.');
-    const raw = await response.text();
+    if (raw === null) throw new Error('OpenAI-compatible provider request failed.');
     let content: string;
     let usage: unknown;
     if (raw.startsWith('data:')) {
@@ -57,7 +106,6 @@ export class OpenAICompatibleProvider implements ModelProvider {
       content = envelope.choices[0].message.content;
       usage = envelope.usage;
     }
-    const output = schema.parse(JSON.parse(content));
     const meta = { model: this.model, latencyMs: Date.now() - startedAt, usage };
     this.lastRunMeta = meta;
     const tokens = extractTokenUsage(usage);
@@ -67,6 +115,13 @@ export class OpenAICompatibleProvider implements ModelProvider {
     this.telemetry.totalTokens += tokens.totalTokens;
     this.telemetry.latencyMs += meta.latencyMs;
     this.telemetry.purposes[purpose] = (this.telemetry.purposes[purpose] ?? 0) + 1;
+    let parsedContent: unknown;
+    try {
+      parsedContent = JSON.parse(content);
+    } catch {
+      throw new ModelOutputValidationError();
+    }
+    const output = schema.parse(parsedContent);
     return output;
   }
 }

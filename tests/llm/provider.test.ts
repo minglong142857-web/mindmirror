@@ -4,7 +4,7 @@ import { runWithValidationRetry } from '../../src/lib/llm';
 import { runStructured } from '../../src/lib/services/shared';
 import { MockProvider } from '../../src/lib/llm/providers/mock';
 import { purposeSchemas } from '../../src/lib/llm/schemas';
-import { MODEL_PURPOSES } from '../../src/lib/llm/types';
+import { MODEL_PURPOSES, ModelOutputValidationError } from '../../src/lib/llm/types';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -24,6 +24,13 @@ describe('model provider boundary', () => {
     expect(run).toHaveBeenCalledTimes(2);
   });
 
+
+  it('retries provider-reported malformed JSON as output validation failure', async () => {
+    const schema = z.object({ answer: z.string() });
+    const run = vi.fn().mockRejectedValueOnce(new ModelOutputValidationError()).mockResolvedValueOnce({ answer: 'valid' });
+    await expect(runWithValidationRetry(run, schema)).resolves.toEqual({ answer: 'valid' });
+    expect(run).toHaveBeenCalledTimes(2);
+  });
 
   it('passes schema validation feedback into the provider retry input', async () => {
     const schema = z.object({ answer: z.string() });
@@ -56,6 +63,28 @@ describe('model provider boundary', () => {
     const result = await provider.run('extraction', { text: 'I sometimes prefer a plan' }, z.object({ hypotheses: z.array(z.object({ claim: z.string(), confidence: z.number() })) }));
     expect(provider.label).toMatch(/mock/i);
     expect(result.hypotheses).toHaveLength(0);
+  });
+});
+
+describe('OpenAI-compatible provider', () => {
+  it('posts an explicit completion-token budget and parses streamed JSON content', async () => {
+    vi.stubEnv('OPENAI_API_KEY', 'test-key');
+    vi.stubEnv('OPENAI_MODEL', 'test-model');
+    vi.stubEnv('MINDMIRROR_PROVIDER_MAX_COMPLETION_TOKENS', '16384');
+    vi.stubEnv('MINDMIRROR_PROVIDER_THINKING_BUDGET', '8192');
+    const chunks = [
+      { choices: [{ delta: { content: '{"answer":"ok"}' } }] },
+      { choices: [{ delta: {}, finish_reason: 'stop' }], usage: { prompt_tokens: 10, completion_tokens: 4, total_tokens: 14 } },
+    ];
+    const sse = `${chunks.map((chunk) => `data: ${JSON.stringify(chunk)}`).join('\n\n')}\n\ndata: [DONE]\n\n`;
+    const fetchMock = vi.fn().mockResolvedValue(new Response(sse, { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { OpenAICompatibleProvider } = await import('../../src/lib/llm/providers/openai-compatible');
+    const provider = new OpenAICompatibleProvider();
+    await expect(provider.run('evaluation', {}, z.object({ answer: z.string() }))).resolves.toEqual({ answer: 'ok' });
+    const [, init] = fetchMock.mock.calls[0] as [string, { body: string }];
+    expect(JSON.parse(init.body)).toMatchObject({ model: 'test-model', stream: true, max_completion_tokens: 16384, thinking_budget: 8192, response_format: { type: 'json_object' } });
+    expect(provider.getTelemetry()).toMatchObject({ calls: 1, inputTokens: 10, outputTokens: 4, totalTokens: 14 });
   });
 });
 

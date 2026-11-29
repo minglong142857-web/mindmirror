@@ -24,4 +24,4 @@ Real API correction-transfer rerun (Qwen3.5-35B-A3B, full A/B/D/C arms, sealed a
 3. Net effect: the evidence-quote guard cannot separate true triggers from hallucinated ones — both produce non-scenario quotes for Q2 — so it abstains on both. Trigger-boundary control is still unsolved; quote fidelity measures extractive fidelity, not trigger truth.
 4. B/D arms remain behaviorally identical to C on choices; C still shows no independent benefit in this harness.
 
-Cost note: rerun used the OpenAI-compatible endpoint (no paid tokens). independent-review M7 guidance is required before further expansion.
+Cost note: rerun used the configured OpenAI-compatible endpoint; token usage is recorded in the trial report. independent-review M7 guidance is required before further expansion.

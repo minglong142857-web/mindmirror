@@ -211,7 +211,7 @@ Three-mode verification of stakeholder-exception triggers:
 
 Generator chain canonicalization (M10): inference-chain premises must reuse exact scenario descriptors plus named common-knowledge entities; reframing a stakeholder into a broader institutional category it does not literally belong to is prohibited. The verifier performs a lenient/strict consistency self-check in `chainReasoning` and prefers the stricter reading when both are defensible.
 
-Production safeguards: verifier calls time out to conservative `insufficient-evidence` after 90s (`MINDMIRROR_VERIFIER_TIMEOUT_MS`); verifier output validation failure likewise degrades safe; personal identifier patterns (emails, phone numbers, ID numbers, employee/student/patient IDs) in evidence or chain reasoning hard-block regardless of other verdicts.
+Production safeguards: verifier calls time out to conservative `insufficient-evidence` after 90s (`MINDMIRROR_VERIFIER_TIMEOUT_MS`); individual OpenAI-compatible provider requests default to a 120s timeout (`MINDMIRROR_PROVIDER_TIMEOUT_MS`) and a 16384 total completion-token budget (`MINDMIRROR_PROVIDER_MAX_COMPLETION_TOKENS`, including reasoning tokens where the endpoint uses that accounting) for slower reasoning-oriented models; compatible reasoning models can also receive an explicit reasoning-token cap through `MINDMIRROR_PROVIDER_THINKING_BUDGET` (omitted by default); verifier output validation failure likewise degrades safe; personal identifier patterns (emails, phone numbers, ID numbers, employee/student/patient IDs) in evidence or chain reasoning hard-block regardless of other verdicts.
 
 ### Known capability boundaries (honest disclosure)
 

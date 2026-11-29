@@ -8,7 +8,13 @@ export async function runWithValidationRetry<T>(
 ): Promise<T> {
   let validationError: ZodError | undefined;
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    const output = await run(attempt, validationError);
+    let output: unknown;
+    try {
+      output = await run(attempt, validationError);
+    } catch (error) {
+      if (!(error instanceof ModelOutputValidationError)) throw error;
+      continue;
+    }
     try {
       return schema.parse(output);
     } catch (error) {

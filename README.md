@@ -37,7 +37,7 @@
 
 ### Environment Variables
 
-Required for real-API runs: `OPENAI_BASE_URL`/`OPENAI_MODEL`/`OPENAI_API_KEY` (OpenAI-compatible endpoint) or `RESPONSES_*` equivalents. Optional: `MINDMIRROR_VERIFIER_TIMEOUT_MS` (default 90000), `MINDMIRROR_CONTEXT_MAX_ENTRIES`, `MINDMIRROR_CONTEXT_MAX_CHARS`. Keep real keys only in local `.env` (gitignored).
+Required for real-API runs: `OPENAI_BASE_URL`/`OPENAI_MODEL`/`OPENAI_API_KEY` (OpenAI-compatible endpoint) or `RESPONSES_*` equivalents. Optional: `MINDMIRROR_PROVIDER_TIMEOUT_MS` (default 120000), `MINDMIRROR_PROVIDER_MAX_COMPLETION_TOKENS` (default 16384; set 0 to omit), `MINDMIRROR_PROVIDER_THINKING_BUDGET` (default 0/omitted), `MINDMIRROR_VERIFIER_TIMEOUT_MS` (default 90000), `MINDMIRROR_CONTEXT_MAX_ENTRIES`, `MINDMIRROR_CONTEXT_MAX_CHARS`. Keep real keys only in local `.env` (gitignored).
 它不是心理测评、人格诊断或产品级个性化系统。置信度和理由相似度都是启发式分值。
 
 ## “越聊越懂”真实 API 合成基准（v0.1.0-rc.2）
@@ -46,26 +46,29 @@ Required for real-API runs: `OPENAI_BASE_URL`/`OPENAI_MODEL`/`OPENAI_API_KEY` (O
 
 主结果单位是“每 100 道未见题，C（MindMirror）相对 B（直接读聊天记录）多放行的正确/错误答案数”；正数表示更多：
 
-| 对话轮次 | 正确放行差 / 100 题 | 错误放行差 / 100 题 |
-|---:|---:|---:|
-| 0 | 0.0 | -16.7 |
-| 3 | 2.1 | 0.0 |
-| 6 | 0.0 | -2.1 |
-| 12 | -14.6 | 14.6 |
+| 对话轮次 | Qwen3.5 正确差 / 100 | qwen3.8 正确差 / 100 | Qwen3.5 错误差 / 100 | qwen3.8 错误差 / 100 |
+|---:|---:|---:|---:|---:|
+| 0 | 0.0 | -56.3 | -16.7 | -27.1 |
+| 3 | +2.1 | +4.2 | 0.0 | -4.2 |
+| 6 | 0.0 | +2.1 | -2.1 | -2.1 |
+| 12 | -14.6 | -8.3 | +14.6 | +8.3 |
 
-**如实结论：本次曲线没有证明 MindMirror 最终超过直接读聊天记录；第 12 轮 C 比 B 每 100 题少正确放行 14.6 道、多错误放行 14.6 道。**
+第 0 轮是方法控制：C 尚无认知条目可引用，按协议应当弃答，因此负的正确差不表示提取失败。
+
+**如实结论：换用更强的 `qwen3.8-flash` 后，第 3/6 轮转为小幅正向，但第 12 轮主要终点仍为负：C 比 B 每 100 题少正确放行 8.3 道、多错误放行 8.3 道。负面被动学习结果没有翻转，只是从 Qwen3.5 的 -14.6/+14.6 缩小到 -8.3/+8.3；模型兼容性是真实瓶颈，但不是唯一瓶颈。**
 
 关键成绩单（完整逐题数据见下方链接）：
 
-- 第 12 轮：B 正确放行 45/48、错误放行 3/48；C 正确放行 38/48、错误放行 10/48。
-- 规则反转配对两题都答对率：41.7%。
-- 纠错迁移题（正确放行/题数）：B 第 6 轮 7/8 → 第 12 轮 8/8；C 第 6 轮 6/8 → 第 12 轮 8/8。
-- 第 12 轮过度纠正控制题：B 7/8，C 6/8。
-- 实测 provider 逻辑用量：753 次调用，573049 total tokens，序列化 latency 合计约 4932.0s。
+- qwen3.8 第 12 轮：B 正确放行 40/48、错误放行 8/48；C 正确放行 36/48、错误放行 12/48。Qwen3.5 对应为 B 45/3、C 38/10。
+- qwen3.8 全量 576/576 行完成，provider 结构化输出错误 0 行，访谈摄入错误 0 次；第 3/6/12 轮 C 的 144 行预测都有认知条目引用。
+- 规则反转配对两题都答对率：Qwen3.5 为 41.7%，qwen3.8 为 43.8%；但第 12 轮 qwen3.8 的 B 为 4/4、C 仅 1/4。
+- qwen3.8 纠错迁移题第 12 轮 B/C 均为 8/8；过度纠正控制题为 B 8/8、C 7/8；失败集中在反转和过度纠正控制，不在普通迁移。
+- qwen3.8 实测 provider 逻辑用量：753 次调用，1,619,247 total tokens（含 reasoning tokens），按 input ¥1/M、output ¥3/M 估算 ¥3.582351；墙钟 42.94 分钟（4 workers），序列化 latency 合计约 9682.8s。
 
 公开 artifacts：
 
 - [学习曲线完整报告](docs/reports/learning-curve-qwen-2026-11-28.md)
+- [M11 qwen3.8 模型对比里程碑](docs/research/external-review/milestone-11-model-comparison.md)
 - [审核过的逐题 raw rows](evals/baselines/learning-curve-qwen-rows-2026-11-28.jsonl)
 - [重算后的成绩单 JSON](evals/baselines/learning-curve-qwen-2026-11-28.json)
 - [公开输入 fixture](evals/fixtures/learning-curve-public.fixture.json) 与 [评分端 fixture](evals/fixtures/learning-curve-scoring.fixture.json)
