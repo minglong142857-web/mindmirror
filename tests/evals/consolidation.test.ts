@@ -59,10 +59,26 @@ describe('canonical consolidation primitives', () => {
     ]);
     expect(formatted).toContain('negative polarity: when the trigger is present, avoid/do not do this action');
     expect(formatted).toContain('positive polarity: when the trigger is present, prefer/do this action');
+    expect(DEFAULT_EXCEPTION_ACTIVATION).toContain('linked user evidence');
     expect(formatted).toContain(DEFAULT_EXCEPTION_ACTIVATION);
     expect(formatted).toContain('2 linked evidence items (support 1, counter 1)');
-    expect(formatted).not.toContain('Earlier broad statement.');
-    expect(formatted).not.toContain('Later correction:');
+    expect(formatted).toContain('KEY EVIDENCE EXCERPT 1 [support]: Earlier broad statement.');
+    expect(formatted).toContain('KEY EVIDENCE EXCERPT 2 [counter]: Later correction: I do not always ship broad.');
+    expect(formatted).toContain('EVIDENCE EXCERPT ROLE');
     expect(formatted).toContain('newer explicit user corrections, reversals, and boundary refinements have already superseded');
+  });
+
+  it('limits canonical evidence excerpts to the latest four compact quotes', () => {
+    const payload = canonicalPayloadFromRule(plan({}));
+    const formatted = formatCanonicalRuleForContext(payload, [1, 2, 3, 4, 5].map((index) => ({
+      evidenceId: `e${index}`,
+      polarity: 'support' as const,
+      quote: index === 5 ? 'Latest   correction\nwith whitespace.' : `Evidence quote ${index}.`,
+      createdAt: `2026-01-0${index}T00:00:00Z`,
+    })));
+    expect(formatted).not.toContain('Evidence quote 1.');
+    for (const index of [2, 3, 4]) expect(formatted).toContain(`Evidence quote ${index}.`);
+    expect(formatted).toContain('Latest correction with whitespace.');
+    expect((formatted.match(/KEY EVIDENCE EXCERPT/g) ?? []).length).toBe(4);
   });
 });

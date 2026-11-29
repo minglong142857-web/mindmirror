@@ -61,6 +61,8 @@ Required for real-API runs: `OPENAI_BASE_URL`/`OPENAI_MODEL`/`OPENAI_API_KEY` (O
 
 **M13 当前如实状态（2026-11-29）：qwen3.8 原腿外部中断，跨模型 replication 给出“衰减支持”而非干净 endpoint pass。** corrected qwen3.8 consolidation-on repeat 仍因 provider account `Arrearage` 中断，OFF 无有效行；该 negative/incomplete-experiment 记录完整保留。随后用原本地 `.env` 的免费 OpenAI-compatible endpoint、模型 `Qwen3.5-35B-A3B` 完成预注册 ON/OFF cross-model replication：两臂均 576/576 rows、零 provider-output-validation、零 ingestion error；ON 为 168/168 consolidation、26 个 canonical rules，OFF 为 0 consolidation、0 canonical。round-12 ON：B 46c/2w、C 45c/3w（C−B -2.1/+2.1 per100， reversal 4/4）；OFF：B 46c/2w、C 42c/6w（C−B -8.3/+8.3 per100，reversal 3/4）。B 控制两臂完全一致，说明禁用最核心的跨轮 canonical consolidation 后 C 方向性退化，支持 consolidation 在当前 M12-system context 中有因果贡献；但 ON 本身并非严格 non-negative，所以不能宣称干净满足最强 endpoint，也不能证明 consolidation 是唯一相关 M12 成分。Qwen3.5 replication 直接端点成本为 0，token volume 为 ON 1,290,618 total、OFF 965,387 total；qwen3.8 既有沉没成本仍为 **¥3.687423**。
 
+**M14 post-ablation iteration（2026-11-29）：**基于 M13 完整 run 的两个诊断失败模式，已实现 canonical evidence grounding + reason-before-choice 修复。2 persona × 6 questions 的 stage-12 targeted diagnostic pilot 中 B/C 均 12/12 correct、0 wrong，cautious fixed-deadline exception/correction-transfer 与 deadline risk exception 都正确，overcorrection/boundary 无回归；但这是小样本诊断，不是完整 benchmark replication。
+
 关键审计：全量 576/576 行完成，provider 结构化输出错误 0 行，访谈摄入错误 0 次；168/168 轮摄入和 168/168 次 consolidation 成功。跨轮整合审计：197 个 CognitiveItems 中 120 个 fragments 被显式 superseded，29 个 active canonical rules 保留；不再是 baseline 的 168 轮 → 168 个孤立碎片。第 3/6/12 轮 C 臂均主要引用 canonical rules；最终 run 的完整 citation audit 见里程碑文档。
 
 M12 最终完整 run 实测 provider 逻辑用量：848 次调用，2,229,053 total tokens（含 reasoning tokens），墙钟 46.26 分钟，估算 ¥4.444025；包含 probes、pilots、run4-run7 的 M12 总实际消耗约 **¥17.062605**。公开 artifact 中仅为满足字面 secret-scan，对模型生成散文里自然单词内的秘密前缀形状连字符做了空白化；choice、score、usage、id 和聚合指标未改。
@@ -76,6 +78,7 @@ M12 最终完整 run 实测 provider 逻辑用量：848 次调用，2,229,053 to
 - [M13 Qwen3.5 consolidation-ON replication 成绩单](evals/baselines/learning-curve-qwen35-consolidation-on-replication-2026-11-29.json) 与 [rows](evals/baselines/learning-curve-qwen35-consolidation-on-replication-rows-2026-11-29.jsonl)
 - [M13 Qwen3.5 consolidation-OFF replication 成绩单](evals/baselines/learning-curve-qwen35-consolidation-off-replication-2026-11-29.json) 与 [rows](evals/baselines/learning-curve-qwen35-consolidation-off-replication-rows-2026-11-29.jsonl)
 - [v2-hard Qwen3.5 最小 smoke](evals/baselines/learning-curve-v2-hard-qwen35-smoke-2026-11-29.json) 与 [rows](evals/baselines/learning-curve-v2-hard-qwen35-smoke-rows-2026-11-29.jsonl)（机制 smoke，不是难度表征）
+- [M14 canonical-grounding / reason-before-choice 里程碑](docs/research/external-review/milestone-14-representation-reasoning.md) 与 targeted pilot artifacts：[pilot1](evals/baselines/learning-curve-m14-targeted-pilot1-qwen35-2026-11-29.json)、[pilot2](evals/baselines/learning-curve-m14-targeted-pilot2-qwen35-2026-11-29.json)
 - [v2-hard draft 公开输入 fixture](evals/fixtures/learning-curve-v2-hard-public.fixture.json)、[评分端 fixture](evals/fixtures/learning-curve-v2-hard-scoring.fixture.json) 与 [协议](evals/protocols/learning-curve-v2-hard.md)（已有 Qwen3.5 最小机制 smoke；尚无原计划的 qwen3.8 correct-model smoke）
 - [学习曲线完整报告](docs/reports/learning-curve-qwen-2026-11-28.md)
 - [M11 qwen3.8 模型对比里程碑](docs/research/external-review/milestone-11-model-comparison.md)
@@ -188,8 +191,9 @@ npm run experiment:rule-first
 - **Evidence Graph**：认知条目必须链接原始证据；证据保留来源、敏感度、支持/反对方向和过期状态。
 - **Hypothesis Engine**：模型只生成候选假设；`supported` 至少需要 2 条证据，`confirmed` 至少需要 4 条证据。
 - **Active Probe**：按不确定性、信息价值、成本、敏感度和重复惩罚决定是否追问；没有候选或开放假设时跳过 probe 模型调用。
-- **Rule-first decision prediction（当前默认）**：模型在选择前先输出本题适用的用户规则、触发条件和对应 `ruleItemId`，再输出选择、理由、置信度和 `usedItemIds`。旧 baseline prompt 仍可通过实验脚本显式对比。
+- **Rule-first decision prediction（当前默认）**：模型先输出本题适用的用户规则、触发条件和对应 `ruleItemId`，再输出理由，最后才输出选择、置信度和 `usedItemIds`；M14 将最终选择放在理由之后，避免结构化 JSON 过早提交答案。旧 baseline prompt 仍可通过实验脚本显式对比。
 - **引用校验**：服务端只接受真实存在的 cognitive item id；无效引用会丢弃并记录在 `ModelRun.resultMeta.invalidUsedItemIds`。决策模型输入默认使用 `item-only` 模式：保留证据内容和 `itemId`，但不暴露证据行通用 `id`，避免模型把 evidence id 错当 item id。
+- **Canonical evidence grounding（M14）**：canonical rule 决策上下文除压缩规则外，最多附带最近 4 条压缩证据摘录；这些摘录只用于还原用户明确说过的触发词、纠错和边界，不允许绕过 exception gate。exception gate 允许“链接用户证据明确陈述同一条件的不同表层措辞”作为直接 grounding，但仍禁止凭空推断未陈述前提。
 - **选择性弃答**：满足任一条件即弃答：无有效 cognitive item 引用、无链接证据基础、最终置信度低于 0.55。弃答仍然保留模型原始候选和原因，便于审计，但指标中不计入有效回答。
 - **置信度约束**：预测置信度先按已链接证据数量封顶（无证据最高 0.5，1 条最高 0.65），再在近期评估显示过自信时向 0.5 收缩。
 - **Correction Loop**：用户答案与已放行预测不一致时创建反例证据，降低相关条目的置信度，并影响后续上下文和预测。

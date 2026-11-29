@@ -185,7 +185,7 @@ Two complete-run failure examples expose mechanism limitations rather than provi
 1. In the cautious-validator exception/correction-transfer questions, ON cited the canonical rule but treated a “fixed public launch deadline” as insufficiently literal for a “hard public deadline” exception, even though the user correction explicitly described the fixed-deadline branch. Canonical decision context exposes provenance counts and dates but not the underlying evidence quotes, so compression/paraphrase can become a representational bottleneck.
 2. In one deadline-shipper exception row, the emitted choice contradicted the model's own final reason: the reason concluded “delay launch” while the choice field was “ship broad demo.” A plausible structural contributor is that the schema emits `predictedChoice` before `predictedReason`, allowing autoregressive commitment before detailed reasoning.
 
-These observations do not invalidate the ablation, because both arms used the same decision interface. They do motivate a separately measured post-M13 iteration rather than silent retrofitting.
+These observations do not invalidate the ablation, because both arms used the same decision interface. They do motivate a separately measured post-M13 iteration rather than silent retrofitting. That iteration is documented separately in `milestone-14-representation-reasoning.md`; it does not alter the M13 evidence or artifacts above.
 
 ### v2-hard weak-model smoke
 
