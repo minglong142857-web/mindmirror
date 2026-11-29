@@ -48,7 +48,7 @@ export async function prepareDecision(userId: string, scenarioId: string, option
   const provider = getProvider(options.provider);
   const decisionPromptMode = options.decisionPromptMode ?? 'rule-first';
   const predictionSchema = (decisionPromptMode === 'rule-first' ? decisionRuleFirstSchema : decisionPredictionSchema).extend({
-    predictedChoice: z.string().refine((choice) => scenarioOptions.includes(choice)),
+    predictedChoice: z.string().refine((choice) => scenarioOptions.includes(choice), { message: 'predictedChoice must exactly equal one supplied option; empty or paraphrased choices are invalid. Express uncertainty through confidence and uncertaintyNote.' }),
   });
   const result = await runStructured(provider, decisionPromptMode === 'rule-first' ? 'decision_prediction_rule_first' : 'decision_prediction', { scenario: { title: scenario.title, prompt: scenario.prompt, options: scenarioOptions }, context }, predictionSchema);
   const validItemIds = new Set(items.map((item) => item.id));

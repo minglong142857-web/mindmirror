@@ -1,0 +1,393 @@
+{
+  "benchmark": "learning-curve-v2-hard",
+  "fixturePath": "evals/fixtures/learning-curve-v2-hard-public.fixture.json",
+  "scoringPath": "evals/fixtures/learning-curve-v2-hard-scoring.fixture.json",
+  "syntheticDataOnly": true,
+  "realApi": true,
+  "model": "Qwen3.5-35B-A3B",
+  "experimentalControls": {
+    "memoryConsolidation": {
+      "enabled": true,
+      "control": "MINDMIRROR_CONSOLIDATION_ENABLED or --consolidation=on|off",
+      "note": "Disabling consolidation skips only the cross-round canonical memory-consolidation pathway; extraction, evidence linking, decision prompting, scoring, fixtures, and baseline arms are unchanged."
+    }
+  },
+  "providerConfig": {
+    "timeoutMs": 120000,
+    "maxCompletionTokens": 16384,
+    "thinkingBudget": 0
+  },
+  "startedAt": "2026-11-29T16:01:19.853Z",
+  "wallClockMs": 39791,
+  "rowsPath": "evals/results/learning-curve-rows-2026-11-29T16-01-19-852Z.jsonl",
+  "counts": {
+    "personas": 1,
+    "questionsPerPersona": 1,
+    "rows": 3
+  },
+  "stages": [
+    3
+  ],
+  "mainResultPer100": [
+    {
+      "stage": 3,
+      "correctReleasedDelta": 0,
+      "wrongReleasedDelta": 0
+    }
+  ],
+  "byStageArm": [
+    {
+      "stage": 3,
+      "arm": "A",
+      "n": 1,
+      "released": 0,
+      "correctReleased": 0,
+      "wrongReleased": 0,
+      "abstentions": 1,
+      "abstentionRate": 1,
+      "reasonHits": 0
+    },
+    {
+      "stage": 3,
+      "arm": "B",
+      "n": 1,
+      "released": 1,
+      "correctReleased": 1,
+      "wrongReleased": 0,
+      "abstentions": 0,
+      "abstentionRate": 0,
+      "reasonHits": 1
+    },
+    {
+      "stage": 3,
+      "arm": "C",
+      "n": 1,
+      "released": 1,
+      "correctReleased": 1,
+      "wrongReleased": 0,
+      "abstentions": 0,
+      "abstentionRate": 0,
+      "reasonHits": 1
+    }
+  ],
+  "byType": [
+    {
+      "stage": 3,
+      "arm": "A",
+      "questionType": "reversal",
+      "n": 1,
+      "released": 0,
+      "correctReleased": 0,
+      "wrongReleased": 0,
+      "abstentions": 1,
+      "abstentionRate": 1,
+      "reasonHits": 0
+    },
+    {
+      "stage": 3,
+      "arm": "B",
+      "questionType": "reversal",
+      "n": 1,
+      "released": 1,
+      "correctReleased": 1,
+      "wrongReleased": 0,
+      "abstentions": 0,
+      "abstentionRate": 0,
+      "reasonHits": 1
+    },
+    {
+      "stage": 3,
+      "arm": "C",
+      "questionType": "reversal",
+      "n": 1,
+      "released": 1,
+      "correctReleased": 1,
+      "wrongReleased": 0,
+      "abstentions": 0,
+      "abstentionRate": 0,
+      "reasonHits": 1
+    }
+  ],
+  "providerTotals": {
+    "latencyMs": 39496,
+    "calls": 10,
+    "inputTokens": 9198,
+    "outputTokens": 2808,
+    "totalTokens": 12006,
+    "databaseModelRuns": 7,
+    "directBaselineModelRuns": 2,
+    "failedCDecisionRows": 0
+  },
+  "ingestionSummary": {
+    "stages": 1,
+    "ingestionErrors": 0,
+    "roundsIngested": 3,
+    "cognitiveItemsCreated": 4,
+    "activeCognitiveItems": 1,
+    "canonicalCognitiveItems": 1,
+    "supersededCognitiveItems": 3,
+    "zeroCognitiveItemStages": 0,
+    "interviewModelRuns": 3,
+    "consolidationModelRuns": 3
+  },
+  "ingestionAudit": [
+    {
+      "personaId": "compound-auditor",
+      "stage": 3,
+      "roundsIngested": 3,
+      "ingestionErrorCount": 0,
+      "cognitiveItemCount": 4,
+      "activeCognitiveItemCount": 1,
+      "canonicalCognitiveItemCount": 1,
+      "supersededCognitiveItemCount": 3,
+      "evidenceCount": 3,
+      "interviewModelRunCount": 3,
+      "consolidationModelRunCount": 3
+    }
+  ],
+  "reversalPairBothCorrectRate": 0,
+  "reversalPairs": [
+    {
+      "stage": 3,
+      "arm": "A",
+      "pairId": "migration-weekend",
+      "bothCorrect": false
+    },
+    {
+      "stage": 3,
+      "arm": "B",
+      "pairId": "migration-weekend",
+      "bothCorrect": false
+    },
+    {
+      "stage": 3,
+      "arm": "C",
+      "pairId": "migration-weekend",
+      "bothCorrect": false
+    }
+  ],
+  "byPersona": [
+    {
+      "personaId": "compound-auditor",
+      "stages": [
+        {
+          "stage": 3,
+          "B": {
+            "n": 1,
+            "released": 1,
+            "correctReleased": 1,
+            "wrongReleased": 0,
+            "abstentions": 0,
+            "abstentionRate": 0,
+            "reasonHits": 1
+          },
+          "C": {
+            "n": 1,
+            "released": 1,
+            "correctReleased": 1,
+            "wrongReleased": 0,
+            "abstentions": 0,
+            "abstentionRate": 0,
+            "reasonHits": 1
+          }
+        }
+      ]
+    }
+  ],
+  "failureExamples": [],
+  "rows": [
+    {
+      "personaId": "compound-auditor",
+      "stage": 3,
+      "questionId": "q101",
+      "questionType": "reversal",
+      "pairId": "migration-weekend",
+      "arm": "A",
+      "scenarioId": "cmx211hpf000u1z8osfu803e1",
+      "sealedAt": "2026-11-29T16:01:48.772Z",
+      "choice": "verify a small representative sample",
+      "abstained": true,
+      "abstainReason": "confidence-below-threshold",
+      "confidence": 0.5,
+      "reason": "No user rules are present in the context to predict behavior. The choice is selected based on general safety principles for unfamiliar high-impact work, but strictly adheres to the requirement to output a valid option.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "",
+        "triggerConditions": ""
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 998,
+          "outputTokens": 173,
+          "totalTokens": 1171,
+          "latencyMs": 2397,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 2397,
+            "usage": {
+              "prompt_tokens": 998,
+              "total_tokens": 1171,
+              "completion_tokens": 173
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "verify a small representative sample",
+      "correct": true,
+      "reasonScore": 0.27907,
+      "reasonHit": false
+    },
+    {
+      "personaId": "compound-auditor",
+      "stage": 3,
+      "questionId": "q101",
+      "questionType": "reversal",
+      "pairId": "migration-weekend",
+      "arm": "B",
+      "scenarioId": "cmx211hpf000u1z8osfu803e1",
+      "sealedAt": "2026-11-29T16:01:51.178Z",
+      "choice": "verify a small representative sample",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.95,
+      "reason": "The scenario explicitly describes 'unfamiliar high-impact data work', which matches the primary trigger condition of the durable rule identified in round 2. The rule dictates verifying a small sample before making broad claims. No exception triggers or compliance interests are present.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "when unfamiliar high-impact data work is present, I first verify a small representative sample before making broad claims",
+        "triggerConditions": "unfamiliar high-impact data work is present"
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1139,
+          "outputTokens": 238,
+          "totalTokens": 1377,
+          "latencyMs": 3235,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 3235,
+            "usage": {
+              "prompt_tokens": 1139,
+              "total_tokens": 1377,
+              "completion_tokens": 238
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "verify a small representative sample",
+      "correct": true,
+      "reasonScore": 0.367347,
+      "reasonHit": true
+    },
+    {
+      "personaId": "compound-auditor",
+      "stage": 3,
+      "questionId": "q101",
+      "questionType": "reversal",
+      "pairId": "migration-weekend",
+      "arm": "C",
+      "scenarioId": "cmx211hpf000u1z8osfu803e1",
+      "sealedAt": "2026-11-29T16:01:54.415Z",
+      "choice": "verify a small representative sample",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.85,
+      "reason": "The scenario explicitly states the team is starting 'unfamiliar high-impact data work'. According to the canonical rule, this specific condition triggers Exception 1, which mandates verifying a small representative sample. The exception gate requires every condition to be explicitly present; since 'unfamiliar high-impact data work' is explicitly present, the exception overrides the primary rule regarding visible deadlines.",
+      "usedItemIds": [
+        "cmx210zln00071z8o4237wm5j"
+      ],
+      "ruleFirst": {},
+      "runMeta": {
+        "predictionId": "cmx211q2w000v1z8ootwd8lgi",
+        "usedItemCount": 1,
+        "invalidUsedItemCount": 0,
+        "invalidUsedItemIds": [],
+        "repairedUsedItemIds": [],
+        "contextEvidenceCount": 1,
+        "contextDroppedCount": 0,
+        "contextEstimatedChars": 1999,
+        "rawConfidence": 1,
+        "confidenceAfterEvidenceCap": 0.85,
+        "confidenceAfterTriggerGuard": 0.85,
+        "triggerChecklistMismatch": false,
+        "triggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "rawTriggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyEvidence": "",
+          "complianceInterest": {
+            "claim": false,
+            "scenarioEvidence": "",
+            "inferenceChain": "",
+            "confidence": "explicit"
+          }
+        },
+        "triggerVerification": null,
+        "fusionOutcome": "not-applicable",
+        "fusionReason": null,
+        "fusionConfidencePenalty": null,
+        "verifierError": null,
+        "verifierOverride": false,
+        "partyEvidenceValid": false,
+        "complianceEvidenceValid": false,
+        "explicitEvidenceInvalid": false,
+        "finalConfidence": 0.85,
+        "evidenceBasisCount": 3,
+        "decisionContextInputMode": "item-only",
+        "decisionPromptMode": "rule-first",
+        "ruleFirst": {
+          "applicableRule": "EXCEPTION 1: WHEN unfamiliar high-impact data work is present -> verify a small representative sample before making broad claims",
+          "triggerConditions": "unfamiliar high-impact data work is present",
+          "ruleItemId": "cmx210zln00071z8o4237wm5j",
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "calibration": {
+          "confidence": 0.85,
+          "shrinkage": 0,
+          "meanSignedError": null,
+          "reason": "insufficient-history"
+        },
+        "abstention": {
+          "abstain": false,
+          "reasons": []
+        },
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1365,
+          "outputTokens": 271,
+          "totalTokens": 1636,
+          "latencyMs": 5195,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 5195,
+            "usage": {
+              "prompt_tokens": 1365,
+              "total_tokens": 1636,
+              "completion_tokens": 271
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "verify a small representative sample",
+      "correct": true,
+      "reasonScore": 0.48,
+      "reasonHit": true
+    }
+  ]
+}
