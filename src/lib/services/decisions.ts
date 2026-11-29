@@ -5,6 +5,8 @@ import { maxPredictionConfidenceForEvidenceCount } from '../../../core/confidenc
 import { decideAbstention } from '../../../core/selective-abstention';
 import { anyScenarioEvidenceVerbatim, fuseTriggerVerificationWithSeverity, isStakeholderExceptionRule, sanitizeScenarioEvidence, stakeholderExceptionBlocked, type TriggerFusionOutcome, type TriggerFusionResult, type TriggerVerification } from '../../../core/trigger-boundary';
 import { selectContextEvidence } from '../../../core/context-budget';
+import { formatCanonicalRuleForContext, parseCanonicalRulePayload } from '../../../core/consolidation';
+import { repairUniqueNearExactCitationIds } from '../../../core/citation-repair';
 import { evaluatePrediction } from '../domain/decisions';
 import { buildModelContext } from '../llm/context';
 import { decisionPredictionSchema, decisionRuleFirstSchema, triggerVerificationSchema } from '../llm/schemas';
@@ -18,9 +20,28 @@ export async function prepareDecision(userId: string, scenarioId: string, option
   const scenarioOptions = z.array(z.string().refine((option) => option.trim().length > 0)).min(1).parse(scenario.options);
   const items = await prisma.cognitiveItem.findMany({ where: { userId, status: { in: ['hypothesis', 'supported', 'confirmed', 'disputed'] } }, include: { evidence: { include: { evidence: true } } } });
   const now = new Date();
-  const contextEvidence = items.flatMap((item) => item.evidence
-    .filter((link) => link.evidence.expiresAt === null || link.evidence.expiresAt > now)
-    .map((link) => ({ id: link.evidence.id, itemId: item.id, summary: `${item.title}: ${link.evidence.quote}`, sensitivity: link.evidence.sensitivity, polarity: link.polarity, itemConfidence: item.confidence, updatedAt: link.evidence.createdAt })));
+  const hasCanonicalRules = items.some((item) => parseCanonicalRulePayload(item.canonicalRule));
+  const decisionItems = hasCanonicalRules ? items.filter((item) => parseCanonicalRulePayload(item.canonicalRule)) : items;
+  const contextEvidence = decisionItems.flatMap((item) => {
+    const activeLinks = item.evidence.filter((link) => link.evidence.expiresAt === null || link.evidence.expiresAt > now);
+    const canonicalRule = parseCanonicalRulePayload(item.canonicalRule);
+    if (canonicalRule) {
+      const provenance = activeLinks.map((link) => ({ evidenceId: link.evidence.id, polarity: link.polarity as 'support' | 'counter' | 'context' | 'denial', note: link.note, quote: link.evidence.quote, createdAt: link.evidence.createdAt }));
+      const latestEvidenceAt = activeLinks.reduce<Date>((latest, link) => link.evidence.createdAt > latest ? link.evidence.createdAt : latest, item.updatedAt);
+      return [{
+        id: item.id,
+        itemId: item.id,
+        summary: formatCanonicalRuleForContext(canonicalRule, provenance),
+        sensitivity: activeLinks.some((link) => link.evidence.sensitivity === 'high') ? 'high' : activeLinks.some((link) => link.evidence.sensitivity === 'medium') ? 'medium' : 'low',
+        polarity: activeLinks.some((link) => link.polarity === 'counter' || link.polarity === 'denial') ? 'counter' : activeLinks.some((link) => link.polarity === 'support') ? 'support' : 'context',
+        itemConfidence: item.confidence,
+        evidenceCount: activeLinks.length,
+        canonical: true,
+        updatedAt: latestEvidenceAt,
+      }];
+    }
+    return activeLinks.map((link) => ({ id: link.evidence.id, itemId: item.id, summary: `${item.title}: ${link.evidence.quote}`, sensitivity: link.evidence.sensitivity, polarity: link.polarity, itemConfidence: item.confidence, updatedAt: link.evidence.createdAt }));
+  });
   const contextBudget = selectContextEvidence(contextEvidence, { maxEntries: Number(process.env.MINDMIRROR_CONTEXT_MAX_ENTRIES ?? 20), maxChars: Number(process.env.MINDMIRROR_CONTEXT_MAX_CHARS ?? 6000), now });
   const decisionContextInputMode = options.decisionContextInputMode ?? 'item-only';
   const context = buildModelContext({ evidence: contextBudget.selected, omitEvidenceIds: decisionContextInputMode === 'item-only' });
@@ -31,8 +52,9 @@ export async function prepareDecision(userId: string, scenarioId: string, option
   });
   const result = await runStructured(provider, decisionPromptMode === 'rule-first' ? 'decision_prediction_rule_first' : 'decision_prediction', { scenario: { title: scenario.title, prompt: scenario.prompt, options: scenarioOptions }, context }, predictionSchema);
   const validItemIds = new Set(items.map((item) => item.id));
-  const usedItemIds = result.usedItemIds.filter((itemId) => validItemIds.has(itemId));
-  const invalidUsedItemIds = result.usedItemIds.filter((itemId) => !validItemIds.has(itemId));
+  const citationRepair = repairUniqueNearExactCitationIds(result.usedItemIds, [...validItemIds]);
+  const usedItemIds = citationRepair.ids.filter((itemId) => validItemIds.has(itemId));
+  const invalidUsedItemIds = result.usedItemIds.filter((itemId) => !validItemIds.has(itemId) && !citationRepair.repaired.some((repair) => repair.from === itemId));
   const invalidUsedItemCount = invalidUsedItemIds.length;
   const usedEvidenceIds = new Set(items.filter((item) => usedItemIds.includes(item.id)).flatMap((item) => item.evidence
     .filter((link) => link.evidence.expiresAt === null || link.evidence.expiresAt > now)
@@ -98,7 +120,7 @@ export async function prepareDecision(userId: string, scenarioId: string, option
   const providerRunJson = providerRun ? JSON.parse(JSON.stringify(providerRun)) : undefined;
   const prediction = await prisma.$transaction(async (tx) => {
     const created = await tx.prediction.create({ data: { userId, scenarioId: id, choice: result.predictedChoice, reason: result.predictedReason, confidence: finalConfidence, usedItemIds, abstained: abstention.abstain, abstainReason: abstention.reasons.join(',') || null, provenance: scenario.provenance } });
-    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: usedItemIds.length, invalidUsedItemCount, invalidUsedItemIds, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, rawConfidence: result.confidence, confidenceAfterEvidenceCap, confidenceAfterTriggerGuard, triggerChecklistMismatch, triggerChecklist: checklist, rawTriggerChecklist: rawChecklist, triggerVerification: triggerVerification ? JSON.parse(JSON.stringify(triggerVerification)) as object : null, fusionOutcome, fusionReason: fusionResult?.reason ?? null, fusionConfidencePenalty: fusionPenalty, verifierError, verifierOverride, partyEvidenceValid, complianceEvidenceValid, explicitEvidenceInvalid, finalConfidence, evidenceBasisCount: usedEvidenceIds.size, decisionContextInputMode, decisionPromptMode, ruleFirst: decisionPromptMode === 'rule-first' ? { applicableRule: (result as { applicableRule?: string }).applicableRule, triggerConditions: (result as { triggerConditions?: string }).triggerConditions, ruleItemId: (result as { ruleItemId?: string }).ruleItemId, affectedPartyPresent: checklist.affectedPartyPresent, affectedPartyComplianceInterest: checklist.affectedPartyComplianceInterest } : undefined, calibration, abstention, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
+    await tx.modelRun.create({ data: { userId, purpose: 'decision_prediction', provider: provider.label, status: 'succeeded', resultMeta: { predictionId: created.id, usedItemCount: usedItemIds.length, invalidUsedItemCount, invalidUsedItemIds, repairedUsedItemIds: citationRepair.repaired, contextEvidenceCount: contextBudget.selected.length, contextDroppedCount: contextBudget.dropped.length, contextEstimatedChars: contextBudget.estimatedChars, rawConfidence: result.confidence, confidenceAfterEvidenceCap, confidenceAfterTriggerGuard, triggerChecklistMismatch, triggerChecklist: checklist, rawTriggerChecklist: rawChecklist, triggerVerification: triggerVerification ? JSON.parse(JSON.stringify(triggerVerification)) as object : null, fusionOutcome, fusionReason: fusionResult?.reason ?? null, fusionConfidencePenalty: fusionPenalty, verifierError, verifierOverride, partyEvidenceValid, complianceEvidenceValid, explicitEvidenceInvalid, finalConfidence, evidenceBasisCount: usedEvidenceIds.size, decisionContextInputMode, decisionPromptMode, ruleFirst: decisionPromptMode === 'rule-first' ? { applicableRule: (result as { applicableRule?: string }).applicableRule, triggerConditions: (result as { triggerConditions?: string }).triggerConditions, ruleItemId: (result as { ruleItemId?: string }).ruleItemId, affectedPartyPresent: checklist.affectedPartyPresent, affectedPartyComplianceInterest: checklist.affectedPartyComplianceInterest } : undefined, calibration, abstention, ...(providerRunJson ? { providerRun: providerRunJson } : {}) } } });
     return created;
   });
   void prediction;

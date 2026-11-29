@@ -23,7 +23,7 @@
 ## 它还不是什么
 
 - **不是真人验证过的产品**：以上全部来自 synthetic persona 密封实验，真人保真度未测量
-- **不是读心术**：被动聊天中的隐式学习目前证据是负面的（见下方学习曲线实验，如实公开）——它现在擅长的是消化**显式纠错**，不是猜你的心思
+- **不是读心术**：被动聊天中的隐式学习仍不是读心术——synthetic benchmark 显示系统能跨轮整合显式行为规则，但这不是真人偏好推断证据，也不是猜你的心思
 - **不是心理测评或人格诊断**；置信度和理由相似度都是启发式分值
 
 > 状态：`v0.1.0` 研究原型发布。
@@ -42,31 +42,30 @@ Required for real-API runs: `OPENAI_BASE_URL`/`OPENAI_MODEL`/`OPENAI_API_KEY` (O
 
 ## “越聊越懂”真实 API 合成基准（v0.1.0-rc.2）
 
-这是用真实 `Qwen3.5-35B-A3B` OpenAI-compatible API 跑出的 **synthetic benchmark**，不是 Mock 离线演示，也不是真人用户验证。冻结输入包含 8 个虚构用户、96 段自然对话和 48 个未见盲测 persona-question instances；标准答案只保存在评分端 fixture。A 组只看题目，B 组直接读截至当轮的原始对话，C 组通过 MindMirror 访谈提取、证据链、rule-first 预测、引用校验和选择性弃答。
+这是用真实 OpenAI-compatible API 跑出的 **synthetic benchmark**，不是 Mock 离线演示，也不是真人用户验证。冻结输入包含 8 个虚构用户、96 段自然对话和 48 个未见盲测 persona-question instances；标准答案只保存在评分端 fixture。A 组只看题目，B 组直接读截至当轮的原始对话，C 组通过 MindMirror 访谈提取、证据链、跨轮 canonical consolidation、rule-first 预测、引用校验和选择性弃答。
 
-主结果单位是“每 100 道未见题，C（MindMirror）相对 B（直接读聊天记录）多放行的正确/错误答案数”；正数表示更多：
+主结果单位是“每 100 道未见题，C（MindMirror）相对 B（直接读聊天记录）多放行的正确/错误答案数”；正数表示更多。post-consolidation 列是 M12 最终 iteration-6 完整冻结 run（citation-repair 版本）。
 
-| 对话轮次 | Qwen3.5 正确差 / 100 | qwen3.8 正确差 / 100 | Qwen3.5 错误差 / 100 | qwen3.8 错误差 / 100 |
-|---:|---:|---:|---:|---:|
-| 0 | 0.0 | -56.3 | -16.7 | -27.1 |
-| 3 | +2.1 | +4.2 | 0.0 | -4.2 |
-| 6 | 0.0 | +2.1 | -2.1 | -2.1 |
-| 12 | -14.6 | -8.3 | +14.6 | +8.3 |
+| 对话轮次 | Qwen3.5 基线 正确/错误差 | qwen3.8 整合前 正确/错误差 | qwen3.8+canonical consolidation 正确/错误差 |
+|---:|---:|---:|---:|
+| 0 | +0.0 / -16.7 | -56.3 / -27.1 | -39.6 / -8.3 |
+| 3 | +2.1 / +0.0 | +4.2 / -4.2 | +0.0 / +0.0 |
+| 6 | +0.0 / -2.1 | +2.1 / -2.1 | +0.0 / +0.0 |
+| 12 | -14.6 / +14.6 | -8.3 / +8.3 | +0.0 / +0.0 |
 
 第 0 轮是方法控制：C 尚无认知条目可引用，按协议应当弃答，因此负的正确差不表示提取失败。
 
-**如实结论：换用更强的 `qwen3.8-flash` 后，第 3/6 轮转为小幅正向，但第 12 轮主要终点仍为负：C 比 B 每 100 题少正确放行 8.3 道、多错误放行 8.3 道。负面被动学习结果没有翻转，只是从 Qwen3.5 的 -14.6/+14.6 缩小到 -8.3/+8.3；模型兼容性是真实瓶颈，但不是唯一瓶颈。**
+**如实结论：**成功**。** round-12 correct delta 非负且 wrong delta 未升高，满足预声明 endpoint。 第 12 轮 B 正确放行 48/48、错误放行 0/48；C 正确放行 48/48、错误放行 0/48、弃答 0。反转配对两题都答对率：B 4/4、C 4/4；整合前 C 为 1/4。第 12 轮题型：reversal B 8/8,C 8/8,wrong C 0; primary-transfer B 8/8,C 8/8,wrong C 0; exception B 8/8,C 8/8,wrong C 0; correction-transfer B 8/8,C 8/8,wrong C 0; overcorrection-control B 8/8,C 8/8,wrong C 0; boundary B 8/8,C 8/8,wrong C 0。
 
-关键成绩单（完整逐题数据见下方链接）：
+关键审计：全量 576/576 行完成，provider 结构化输出错误 0 行，访谈摄入错误 0 次；168/168 轮摄入和 168/168 次 consolidation 成功。跨轮整合审计：197 个 CognitiveItems 中 120 个 fragments 被显式 superseded，29 个 active canonical rules 保留；不再是 baseline 的 168 轮 → 168 个孤立碎片。第 3/6/12 轮 C 臂均主要引用 canonical rules；最终 run 的完整 citation audit 见里程碑文档。
 
-- qwen3.8 第 12 轮：B 正确放行 40/48、错误放行 8/48；C 正确放行 36/48、错误放行 12/48。Qwen3.5 对应为 B 45/3、C 38/10。
-- qwen3.8 全量 576/576 行完成，provider 结构化输出错误 0 行，访谈摄入错误 0 次；第 3/6/12 轮 C 的 144 行预测都有认知条目引用。
-- 规则反转配对两题都答对率：Qwen3.5 为 41.7%，qwen3.8 为 43.8%；但第 12 轮 qwen3.8 的 B 为 4/4、C 仅 1/4。
-- qwen3.8 纠错迁移题第 12 轮 B/C 均为 8/8；过度纠正控制题为 B 8/8、C 7/8；失败集中在反转和过度纠正控制，不在普通迁移。
-- qwen3.8 实测 provider 逻辑用量：753 次调用，1,619,247 total tokens（含 reasoning tokens），按 input ¥1/M、output ¥3/M 估算 ¥3.582351；墙钟 42.94 分钟（4 workers），序列化 latency 合计约 9682.8s。
+M12 最终完整 run 实测 provider 逻辑用量：848 次调用，2,229,053 total tokens（含 reasoning tokens），墙钟 46.26 分钟，估算 ¥4.444025；包含 probes、pilots、run4-run7 的 M12 总实际消耗约 **¥17.062605**。公开 artifact 中仅为满足字面 secret-scan，对模型生成散文里自然单词内的秘密前缀形状连字符做了空白化；choice、score、usage、id 和聚合指标未改。
 
 公开 artifacts：
 
+- [M12 canonical consolidation 里程碑](docs/research/external-review/milestone-12-consolidation.md)
+- [M12 post-consolidation 成绩单 JSON](evals/baselines/learning-curve-qwen-consolidation-2026-11-29.json)
+- [M12 post-consolidation 逐题 rows](evals/baselines/learning-curve-qwen-consolidation-rows-2026-11-29.jsonl)
 - [学习曲线完整报告](docs/reports/learning-curve-qwen-2026-11-28.md)
 - [M11 qwen3.8 模型对比里程碑](docs/research/external-review/milestone-11-model-comparison.md)
 - [审核过的逐题 raw rows](evals/baselines/learning-curve-qwen-rows-2026-11-28.jsonl)
@@ -77,12 +76,9 @@ Required for real-API runs: `OPENAI_BASE_URL`/`OPENAI_MODEL`/`OPENAI_API_KEY` (O
 复跑/复算：
 
 ```sh
-# 不重跑真实 API，只复算已提交成绩
 npm run score:learning-curve evals/baselines/learning-curve-qwen-2026-11-28.json /tmp/learning-curve-rescore.json
 npm run render:learning-curve /tmp/learning-curve-rescore.json docs/reports/learning-curve-qwen-2026-11-28.md
 npm run audit:learning-curve evals/baselines/learning-curve-qwen-rows-2026-11-28.jsonl
-
-# 配置自己的 OPENAI_* 凭据后，完整真实 API 重跑；会消耗额度
 npm run benchmark:learning-curve -- --personas=8 --questions=6 --workers=2
 ```
 

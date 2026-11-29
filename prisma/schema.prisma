@@ -83,24 +83,27 @@ model Evidence {
 }
 
 model CognitiveItem {
-  id          String                  @id @default(cuid())
-  userId      String
-  title       String
-  description String
-  category    String
-  scope       String                  @default("general")
-  status      String                  @default("hypothesis")
-  confidence  Float                   @default(0.5)
-  createdAt   DateTime                @default(now())
-  updatedAt   DateTime                @updatedAt
-  archivedAt  DateTime?
-  user        User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  evidence    CognitiveItemEvidence[]
-  corrections UserCorrection[]
+  id             String                  @id @default(cuid())
+  userId         String
+  title          String
+  description    String
+  category       String
+  scope          String                  @default("general")
+  status         String                  @default("hypothesis")
+  confidence     Float                   @default(0.5)
+  canonicalRule  Json?
+  supersededById String?
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+  archivedAt     DateTime?
+  user           User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  evidence       CognitiveItemEvidence[]
+  corrections    UserCorrection[]
 
   @@unique([id, userId])
   @@index([userId, status])
   @@index([userId, category, scope])
+  @@index([userId, supersededById])
 }
 
 model CognitiveItemEvidence {
@@ -139,21 +142,21 @@ model DecisionScenario {
 }
 
 model Prediction {
-  id         String                @id @default(cuid())
-  userId     String
-  scenarioId String
-  choice     String
-  reason     String
-  confidence Float
-  usedItemIds Json?
-  abstained  Boolean               @default(false)
+  id            String                @id @default(cuid())
+  userId        String
+  scenarioId    String
+  choice        String
+  reason        String
+  confidence    Float
+  usedItemIds   Json?
+  abstained     Boolean               @default(false)
   abstainReason String?
-  provenance String                @default("unknown")
-  createdAt  DateTime              @default(now())
-  user       User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  scenario   DecisionScenario      @relation(fields: [scenarioId, userId], references: [id, userId], onDelete: Cascade)
-  sample     DecisionSample?
-  evaluation PredictionEvaluation?
+  provenance    String                @default("unknown")
+  createdAt     DateTime              @default(now())
+  user          User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scenario      DecisionScenario      @relation(fields: [scenarioId, userId], references: [id, userId], onDelete: Cascade)
+  sample        DecisionSample?
+  evaluation    PredictionEvaluation?
 
   @@unique([id, userId])
   @@index([userId, createdAt])

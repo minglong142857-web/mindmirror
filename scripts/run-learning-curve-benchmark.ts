@@ -47,7 +47,7 @@ async function main(){
  let personas=fixture.personas.slice(offset,offset+personaLimit);
  if(personaIdsArg){const wanted=new Set(personaIdsArg.split(','));personas=fixture.personas.filter(p=>wanted.has(p.id));}
  const started=Date.now();
- const ingestionAudit:Array<{personaId:string;stage:number;roundsIngested:number;ingestionErrorCount:number;cognitiveItemCount:number;evidenceCount:number;interviewModelRunCount:number}>=[];
+ const ingestionAudit:Array<{personaId:string;stage:number;roundsIngested:number;ingestionErrorCount:number;cognitiveItemCount:number;activeCognitiveItemCount:number;canonicalCognitiveItemCount:number;supersededCognitiveItemCount:number;evidenceCount:number;interviewModelRunCount:number;consolidationModelRunCount:number}>=[];
  async function runPersona(persona:Persona){
   const provider=new OpenAICompatibleProvider();
   const rows=[] as Record<string,unknown>[];
@@ -65,12 +65,16 @@ async function main(){
      console.error(JSON.stringify({ingestionError:true,personaId:persona.id,stage,round:turn.round,error:error instanceof Error?error.message:String(error)}));
     }
    }
-   const [cognitiveItemCount,evidenceCount,interviewModelRunCount]=await Promise.all([
+   const [cognitiveItemCount,activeCognitiveItemCount,canonicalCognitiveItemCount,supersededCognitiveItemCount,evidenceCount,interviewModelRunCount,consolidationModelRunCount]=await Promise.all([
     prisma.cognitiveItem.count({where:{userId:user.id}}),
+    prisma.cognitiveItem.count({where:{userId:user.id,status:{in:['hypothesis','supported','confirmed','disputed']}}}),
+    prisma.cognitiveItem.count({where:{userId:user.id,category:'canonical_rule',status:{in:['hypothesis','supported','confirmed','disputed']}}}),
+    prisma.cognitiveItem.count({where:{userId:user.id,status:'superseded'}}),
     prisma.evidence.count({where:{userId:user.id}}),
     prisma.modelRun.count({where:{userId:user.id,purpose:'interview'}}),
+    prisma.modelRun.count({where:{userId:user.id,purpose:'consolidation'}}),
    ]);
-   ingestionAudit.push({personaId:persona.id,stage,roundsIngested:transcript.length,ingestionErrorCount,cognitiveItemCount,evidenceCount,interviewModelRunCount});
+   ingestionAudit.push({personaId:persona.id,stage,roundsIngested:transcript.length,ingestionErrorCount,cognitiveItemCount,activeCognitiveItemCount,canonicalCognitiveItemCount,supersededCognitiveItemCount,evidenceCount,interviewModelRunCount,consolidationModelRunCount});
    for(const question of questions){
     const scenario=await prisma.decisionScenario.create({data:{userId:user.id,title:question.title,prompt:question.prompt,options:question.options,contextTags:['learning-curve',persona.id,question.type,`stage-${stage}`],provenance:'synthetic',status:'ready'}});
     const inputBase={scenario:{title:question.title,prompt:question.prompt,options:question.options}};
@@ -117,7 +121,7 @@ async function main(){
  });
  const aggregate=(subset:typeof rows)=>({n:subset.length,released:subset.filter(r=>!r.abstained).length,correctReleased:subset.filter(r=>!r.abstained&&r.correct).length,wrongReleased:subset.filter(r=>!r.abstained&&!r.correct).length,abstentions:subset.filter(r=>r.abstained).length,abstentionRate:subset.length?subset.filter(r=>r.abstained).length/subset.length:0,reasonHits:subset.filter(r=>!r.abstained&&r.reasonHit).length});
  const emptyUsage={latencyMs:0,calls:0,inputTokens:0,outputTokens:0,totalTokens:0};
- const dbRuns=await prisma.modelRun.findMany({where:{purpose:{in:['interview','decision_prediction']}}});
+ const dbRuns=await prisma.modelRun.findMany({where:{purpose:{in:['interview','consolidation','decision_prediction']}}});
  let dbUsage={...emptyUsage};
  for(const run of dbRuns) dbUsage=addUsage(dbUsage,usageFromMeta((run.resultMeta??{}) as Record<string,unknown>));
  let rowLevelUsage={...emptyUsage};
@@ -128,7 +132,7 @@ async function main(){
  const byStageArm=stages.flatMap(stage=>['A','B','C'].map(arm=>({stage,arm,...aggregate(rows.filter(r=>r.stage===stage&&r.arm===arm))})));
  const delta=byStageArm.filter(x=>x.arm==='C').map(c=>{const b=byStageArm.find(x=>x.stage===c.stage&&x.arm==='B')!;return{stage:c.stage,mindmirrorMinusRawChatPer100:{correctReleased:100*(c.correctReleased-b.correctReleased)/c.n,wrongReleased:100*(c.wrongReleased-b.wrongReleased)/c.n},c,b}});
  const reversalPairs=Array.from(new Set(rows.filter(r=>r.pairId).map(r=>`${r.stage}|${r.arm}|${r.pairId}`))).map(key=>{const [stage,arm,pairId]=key.split('|');const rs=rows.filter(r=>r.stage===Number(stage)&&r.arm===arm&&r.pairId===pairId);return{stage:Number(stage),arm,pairId,bothCorrect:rs.length===2&&rs.every(r=>!r.abstained&&r.correct)}});
- const ingestionSummary={stages:ingestionAudit.length,ingestionErrors:ingestionAudit.reduce((sum,row)=>sum+row.ingestionErrorCount,0),roundsIngested:ingestionAudit.reduce((sum,row)=>sum+row.roundsIngested,0),cognitiveItemsCreated:ingestionAudit.reduce((sum,row)=>sum+row.cognitiveItemCount,0),zeroCognitiveItemStages:ingestionAudit.filter(row=>row.cognitiveItemCount===0).length,interviewModelRuns:ingestionAudit.reduce((sum,row)=>sum+row.interviewModelRunCount,0)};
+ const ingestionSummary={stages:ingestionAudit.length,ingestionErrors:ingestionAudit.reduce((sum,row)=>sum+row.ingestionErrorCount,0),roundsIngested:ingestionAudit.reduce((sum,row)=>sum+row.roundsIngested,0),cognitiveItemsCreated:ingestionAudit.reduce((sum,row)=>sum+row.cognitiveItemCount,0),activeCognitiveItems:ingestionAudit.reduce((sum,row)=>sum+row.activeCognitiveItemCount,0),canonicalCognitiveItems:ingestionAudit.reduce((sum,row)=>sum+row.canonicalCognitiveItemCount,0),supersededCognitiveItems:ingestionAudit.reduce((sum,row)=>sum+row.supersededCognitiveItemCount,0),zeroCognitiveItemStages:ingestionAudit.filter(row=>row.cognitiveItemCount===0).length,interviewModelRuns:ingestionAudit.reduce((sum,row)=>sum+row.interviewModelRunCount,0),consolidationModelRuns:ingestionAudit.reduce((sum,row)=>sum+row.consolidationModelRunCount,0)};
  const report={benchmark:'learning-curve-v1',syntheticDataOnly:true,realApi:true,model:process.env.OPENAI_MODEL,providerConfig:{timeoutMs:envPositiveNum('MINDMIRROR_PROVIDER_TIMEOUT_MS',120000),maxCompletionTokens:envNonNegativeNum('MINDMIRROR_PROVIDER_MAX_COMPLETION_TOKENS',16384),thinkingBudget:envNonNegativeNum('MINDMIRROR_PROVIDER_THINKING_BUDGET',0)},startedAt:new Date(started).toISOString(),wallClockMs:Date.now()-started,rowsPath,counts:{personas:personas.length,questionsPerPersona:questionsLen(rows),rows:rows.length},mainResultPer100:delta.map(d=>({stage:d.stage,correctReleasedDelta:d.mindmirrorMinusRawChatPer100.correctReleased,wrongReleasedDelta:d.mindmirrorMinusRawChatPer100.wrongReleased})),byStageArm,byType:rows.length?stages.flatMap(stage=>["A","B","C"].flatMap(arm=>Array.from(new Set(rows.map(r=>r.questionType))).map(questionType=>({stage,arm,questionType,...aggregate(rows.filter(r=>r.stage===stage&&r.arm===arm&&r.questionType===questionType))})))):[],providerTotals,ingestionSummary,ingestionAudit,reversalPairBothCorrectRate:reversalPairs.length?reversalPairs.filter(x=>x.bothCorrect).length/reversalPairs.length:0,reversalPairs,byPersona:personas.map(p=>({personaId:p.id,stages:stages.map(stage=>({stage,B:aggregate(rows.filter(r=>r.personaId===p.id&&r.stage===stage&&r.arm==='B')),C:aggregate(rows.filter(r=>r.personaId===p.id&&r.stage===stage&&r.arm==='C'))}))})),failureExamples:rows.filter(r=>!r.abstained&&!r.correct).slice(0,30),rows};
  const reportPath=`evals/results/learning-curve-report-${stamp}.json`;writeFileSync(reportPath,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({reportPath,rowsPath,mainResultPer100:report.mainResultPer100,byStageArm},null,2));await prisma.$disconnect();
 }

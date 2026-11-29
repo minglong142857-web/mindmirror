@@ -18,6 +18,7 @@ function mockResult(purpose: ModelPurpose, input: unknown): unknown {
     case 'chat_reply': return { reply: 'I can help explore that, while keeping this as a tentative understanding.', suggestedFollowUp: null };
     case 'extraction': return { hypotheses: [] };
     case 'hypothesis_update': return { updates: [] };
+    case 'consolidation': return { rules: [], notes: 'Local mock-only placeholder; no consolidation was performed.' };
     case 'probe_design': return { bestProbe: 'Can you share one recent example?', why: 'A concrete example can clarify the context.', targetItemIds: [], expectedSignal: 'Whether the pattern also appears in a specific situation.' };
     case 'decision_prediction': {
       const parsed = zod.object({ scenario: zod.object({ options: zod.array(zod.string()) }) }).safeParse(input);
