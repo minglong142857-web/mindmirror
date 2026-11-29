@@ -1,6 +1,6 @@
 # Milestone 13 ablation: consolidation counterfactual, noise, and harder measurement
 
-**Status: inconclusive — externally blocked before the counterfactual arm could run.** This document is deliberately retained as a negative/incomplete-experiment record rather than as evidence of consolidation causality.
+**Status: completed cross-model replication with attenuated support; original qwen3.8 leg remains externally blocked/inconclusive.** The qwen3.8 negative/incomplete-experiment record below is preserved exactly as context. A later same-day replication leg using the originally configured free OpenAI-compatible endpoint and `Qwen3.5-35B-A3B` completed valid ON and OFF arms; its interpretation is narrower than proof that consolidation was the sole M12 ingredient.
 
 ## Purpose
 
@@ -125,17 +125,91 @@ The wrong-model launches are not behavioral evidence. The corrected ON partial h
 
 ## Verdict
 
-**Inconclusive — externally blocked; no causal ablation claim.** The reusable engineering contributions are real: a generic consolidation feature control, ablation metadata, dynamic fixture/scoring harness support, and a draft v2-hard fixture family with consistency tests. The limited enabled rescue segment is consistent with M12's ceiling reproduction and shows healthy canonical manipulation/citation behavior, but it is post-hoc and incomplete.
+**Original qwen3.8 leg inconclusive; cross-model replication attenuated support.** The reusable engineering contributions are real: a generic consolidation feature control, ablation metadata, dynamic fixture/scoring harness support, and a draft v2-hard fixture family with consistency tests. The limited enabled rescue segment is consistent with M12's ceiling reproduction and shows healthy canonical manipulation/citation behavior, but it is post-hoc and incomplete.
 
-The main scientific question—whether canonical consolidation is causally necessary within the current system—remains unanswered because consolidation-off never ran. The next experiment after provider access is restored should rerun the full pre-specified qwen3.8 ON/OFF protocol, validate 576 rows per arm with zero provider/ingestion errors, and only then run the correct-model v2 smoke and any harder characterization. Treating the current partial evidence as a completed ablation would be misleading.
+For the original qwen3.8 leg, the main scientific question remained unanswered at that point because consolidation-off never ran. Treating that partial evidence as a completed qwen3.8 ablation would be misleading. The later Qwen3.5 cross-model replication below is a separate valid completion, not a completion of the qwen3.8 leg.
+
+## Cross-model replication leg: Qwen3.5-35B-A3B consolidation ON/OFF
+
+### Measurement-interface repair before replication
+
+Before the replication runs, a runner-path diagnosis showed that the weak model usually emitted valid JSON but systematically emitted an empty `predictedChoice` when no rule applied. It had overgeneralized the instruction that empty strings may be used for absent rule fields. Generic schema retry feedback did not name the needed correction. The strict historical exact-option contract was retained; no schema relaxation or explicit-abstention bypass was added. The minimal universal interface repair clarified in the decision prompt and direct-arm output requirements that the empty-string fallback never applies to `predictedChoice`, and made Zod refinement feedback explicitly say that the choice must exactly equal a supplied option. The diff was limited to `scripts/run-learning-curve-benchmark.ts`, `src/lib/llm/prompts.ts`, `src/lib/services/decisions.ts`, and regression coverage in `tests/services/decisions.test.ts`.
+
+A strict one-persona/one-question/all-stage pilot then completed 12/12 rows with the correct model, zero provider-output-validation rows, zero ingestion errors, 21/21 interview rounds, 21/21 consolidation calls, canonical rules, and superseded fragments. Exact numeric comparability with older weak-model runs remains limited because the prompt text was clarified universally; however, the key historical round-12 B/C reference rows had zero provider-output-validation failures, so the directional historical comparison remains meaningful.
+
+### Run validity and manipulation audit
+
+Both full v1 arms used the frozen public/scoring fixtures, the same strict-contract code, plain local OpenAI-compatible environment configuration, model `Qwen3.5-35B-A3B`, workers=4, 8 personas, and 6 questions per persona. Public documentation intentionally names only an OpenAI-compatible endpoint.
+
+| arm | report/rows stamp | validation | manipulation audit | wall clock | token volume |
+|---|---|---|---|---:|---:|
+| consolidation ON | `2026-11-29T15-04-36-321Z` | 576/576 rows, correct model in every row, zero provider-output-validation rows, zero ingestion errors | 168 interview model runs, 168 consolidation model runs, 26 active canonical rules, 143 superseded fragments; every stage-3/6/12 C row cited canonical rules only | 31.13 min | 985,449 input / 305,169 output / 1,290,618 total |
+| consolidation OFF | `2026-11-29T15-36-13-381Z` | 576/576 rows, correct model in every row, zero provider-output-validation rows, zero ingestion errors | 168 interview model runs, 0 consolidation model runs, 0 canonical rules, 165 episodic cognitive items (146 active) | 22.13 min | 754,671 input / 210,716 output / 965,387 total |
+
+Direct monetary cost for this endpoint was zero; token volume is reported instead. The earlier qwen3.8 sunk cost remains ¥3.687423 and is not mixed into this replication cost.
+
+Two accidental duplicate benchmark launches and one redundant v2 smoke launch were killed promptly. Their partial rows were quarantined as setup debris and were never scored, compared, or treated as evidence. The preserved ON run had no retried decision rows and its row outcomes were not inspected before duplicates were killed; this execution incident therefore does not substitute for the pre-registered validity criteria, but it is disclosed here for audit completeness.
+
+### Results
+
+Round-12 released outcomes (n=48 per arm):
+
+| run | B correct/wrong/abstain | C correct/wrong/abstain | C−B correct/wrong delta per 100 | round-12 reversal pairs B/C |
+|---|---:|---:|---:|---:|
+| consolidation ON | 46 / 2 / 0 | 45 / 3 / 0 | -2.083 / +2.083 | 4/4 vs 4/4 |
+| consolidation OFF | 46 / 2 / 0 | 42 / 6 / 0 | -8.333 / +8.333 | 4/4 vs 3/4 |
+
+Stage-wise C−B correct/wrong deltas per 100:
+
+| stage | consolidation ON | consolidation OFF |
+|---:|---:|---:|
+| 0 | +0.0 / -16.7 | -2.1 / -10.4 |
+| 3 | +2.1 / -2.1 | +2.1 / -2.1 |
+| 6 | +2.1 / -2.1 | -4.2 / +4.2 |
+| 12 | -2.1 / +2.1 | -8.3 / +8.3 |
+
+The ON-minus-OFF round-12 delta gap was +6.25 correct and -6.25 wrong per 100. The raw-chat B control was exactly stable across the two independent runs: 46/48 correct and 2/48 wrong in both, with zero fixed-item discordance. Fixed-item C-arm pairing across ON/OFF found 6 items correct only with consolidation ON, 3 correct only with consolidation OFF, and none correct in neither configuration; the paired bootstrap interval was wide and crossed zero. Wilson intervals were likewise wide because n=48 and rows within a persona share memory state.
+
+The OFF reversal signature was directional but attenuated: OFF C failed the `expert-conflict` pair but not `deadline-validation`, whereas the historical pre-consolidation weak-model reference failed both and had a round-12 delta of -14.6 correct / +14.6 wrong per 100. In the replication, the OFF delta was -8.3/+8.3.
+
+### Verdict for the replication leg
+
+**Attenuated support, not clean endpoint satisfaction.** The completed counterfactual is consistent with a causal contribution of canonical consolidation within the current M12-system context: disabling only consolidation materially worsened round-12 C−B performance and weakened reversal-pair behavior, while the raw-chat control was unchanged. This directionally replicates the weak model's pre-consolidation negative baseline across a different model/account context.
+
+However, the strongest replication criterion was not cleanly met because consolidation-ON did not remain strictly non-negative at round 12: it was one net correct answer below B and one net wrong answer above B (-2.083/+2.083 per 100), even though this is statistically near parity and all four reversal pairs were correct. The honest claim is therefore narrower: consolidation appears beneficial relative to the counterfactual in this system, but the evidence does not prove that consolidation alone was the sole relevant M12 ingredient, and the exact endpoint prediction was only partially satisfied. Rule-first prompting, canonical serialization, citation repair, and confidence/abstention policy remain shared context in both arms.
+
+### Diagnostic failure observations relevant to the next iteration
+
+Two complete-run failure examples expose mechanism limitations rather than provider-validity problems:
+
+1. In the cautious-validator exception/correction-transfer questions, ON cited the canonical rule but treated a “fixed public launch deadline” as insufficiently literal for a “hard public deadline” exception, even though the user correction explicitly described the fixed-deadline branch. Canonical decision context exposes provenance counts and dates but not the underlying evidence quotes, so compression/paraphrase can become a representational bottleneck.
+2. In one deadline-shipper exception row, the emitted choice contradicted the model's own final reason: the reason concluded “delay launch” while the choice field was “ship broad demo.” A plausible structural contributor is that the schema emits `predictedChoice` before `predictedReason`, allowing autoregressive commitment before detailed reasoning.
+
+These observations do not invalidate the ablation, because both arms used the same decision interface. They do motivate a separately measured post-M13 iteration rather than silent retrofitting.
+
+### v2-hard weak-model smoke
+
+After both valid v1 arms, a minimal v2-hard smoke ran with `Qwen3.5-35B-A3B`: one `compound-auditor` persona, one question, stage 3, consolidation ON. It completed 3/3 arm rows with zero provider-output-validation rows, zero ingestion errors, 3/3 interview and consolidation runs, one canonical rule, and three superseded fragments. B and C both released the correct answer; A chose the correct text but abstained below the confidence threshold. This is only a weak-model mechanism smoke, not the originally planned qwen3.8 correct-model smoke and not a difficulty characterization. Token volume was 9,198 input / 2,808 output / 12,006 total; direct cost was zero.
+
+### Public artifacts for the replication leg
+
+- `evals/baselines/learning-curve-qwen35-consolidation-on-replication-2026-11-29.json`
+- `evals/baselines/learning-curve-qwen35-consolidation-on-replication-rows-2026-11-29.jsonl`
+- `evals/baselines/learning-curve-qwen35-consolidation-off-replication-2026-11-29.json`
+- `evals/baselines/learning-curve-qwen35-consolidation-off-replication-rows-2026-11-29.jsonl`
+- `evals/baselines/learning-curve-v2-hard-qwen35-smoke-2026-11-29.json`
+- `evals/baselines/learning-curve-v2-hard-qwen35-smoke-rows-2026-11-29.jsonl`
+
+As with prior generated artifacts, only literal secret-scan false-positive substrings inside natural words were whitespace-adjusted; choices, scores, identifiers, usage, and aggregate metrics were not altered.
 
 ## Limitations
 
 - Synthetic personas only; no real-user validation is claimed.
 - The benchmark uses one provider/model configuration and stochastic LLM outputs.
-- The planned independent enabled repeat did not complete; the valid rescue segment is post-hoc, covers only half the personas, and cannot tightly estimate run-to-run variance, especially at a ceiling.
-- The off arm never ran, so there is no counterfactual isolation of consolidation within the current system context.
-- v2-hard is a draft measurement extension, not yet a characterized benchmark endpoint, and its correct-model smoke remains pending.
+- The original qwen3.8 enabled repeat did not complete; its valid rescue segment is post-hoc, covers only half the personas, and cannot tightly estimate qwen3.8 run-to-run variance, especially at a ceiling.
+- The completed counterfactual is a Qwen3.5 cross-model replication, not a qwen3.8 replication; model capability and endpoint context differ.
+- ON was near parity but slightly negative at round 12, so the strongest replication endpoint was only partially satisfied.
+- v2-hard remains a draft measurement extension; only a minimal Qwen3.5 mechanism smoke exists, and the originally planned qwen3.8 correct-model smoke remains pending.
 
 ## Provenance
 

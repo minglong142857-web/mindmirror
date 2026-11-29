@@ -116,12 +116,16 @@ describe('decision persistence workflow', () => {
   it('rejects a provider choice outside the scenario options without persisting a prediction', async () => {
     await prisma.prediction.deleteMany({ where: { userId, scenarioId } });
     let attempts = 0;
+    const inputs: unknown[] = [];
     const invalidProvider: ModelProvider = {
       label: 'Invalid choice provider',
-      async run<T>() { attempts += 1; return { applicableRule: 'Test rule', triggerConditions: 'Test trigger', ruleItemId: '', predictedChoice: 'outside', predictedReason: 'invalid', confidence: 0.5, usedItemIds: [], uncertaintyNote: '' } as T; },
+      async run<T>(_purpose: ModelPurpose, input: unknown) { attempts += 1; inputs.push(input); return { applicableRule: 'Test rule', triggerConditions: 'Test trigger', ruleItemId: '', predictedChoice: 'outside', predictedReason: 'invalid', confidence: 0.5, usedItemIds: [], uncertaintyNote: '' } as T; },
     };
     await expect(prepareDecision(userId, scenarioId, { provider: invalidProvider })).rejects.toBeInstanceOf(ModelOutputValidationError);
     expect(attempts).toBe(3);
+    const retryInput = inputs[1] as { validationFeedback?: { issues?: Array<{ path?: string; message?: string }> } };
+    expect(retryInput.validationFeedback?.issues?.[0]?.path).toBe('predictedChoice');
+    expect(retryInput.validationFeedback?.issues?.[0]?.message).toContain('must exactly equal one supplied option');
     await expect(prisma.prediction.count({ where: { userId, scenarioId } })).resolves.toBe(0);
   });
 });

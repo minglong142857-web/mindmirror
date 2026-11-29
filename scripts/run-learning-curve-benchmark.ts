@@ -107,7 +107,7 @@ async function main(){
      } else {
       const context=arm==='A'?{evidence:[]}:{evidence:transcript.map(t=>({round:t.round,summary:t.text,sensitivity:'low'}))};
       provider.consumeTelemetry();
-      const result=await runStructured(provider,'decision_prediction_rule_first',{...inputBase,context,outputRequirements:'Never use null. Use empty strings when no user rule or uncertainty note applies. predictedChoice must exactly equal one supplied option.'},decisionRuleFirstSchema.extend({predictedChoice:z.string().refine(c=>question.options.includes(c))}));
+      const result=await runStructured(provider,'decision_prediction_rule_first',{...inputBase,context,outputRequirements:'Never use null. Use empty strings for applicableRule, triggerConditions, ruleItemId, or uncertaintyNote when they do not apply. The empty-string fallback never applies to predictedChoice: predictedChoice must always exactly equal one supplied option, even when no user rule applies or confidence is low.'},decisionRuleFirstSchema.extend({predictedChoice:z.string().refine(c=>question.options.includes(c),{message:'predictedChoice must exactly equal one supplied option; empty or paraphrased choices are invalid. Express uncertainty through confidence and uncertaintyNote.'})}));
       choice=result.predictedChoice;reason=result.predictedReason;confidence=result.confidence;usedItemIds=[];abstained=confidence<0.55;abstainReason=abstained?'confidence-below-threshold':null;raw={applicableRule:result.applicableRule,triggerConditions:result.triggerConditions};runMeta={providerRun:provider.consumeTelemetry()};
      }
      } catch(error) {
