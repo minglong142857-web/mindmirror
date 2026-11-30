@@ -49,6 +49,8 @@ async function main(){
  const maxQuestionsPerPersona=Math.min(...fixture.personas.map(persona=>fixture.questions.filter(question=>question.personaId===persona.id).length));
  const personaLimit=argNum('personas',fixture.personas.length), questionLimit=argNum('questions',maxQuestionsPerPersona), workers=argNum('workers',4), offset=argNum('offset',0);
  const personaIdsArg=(process.argv.find(a=>a.startsWith('--personaIds='))??'').split('=')[1];
+ const questionIdsArg=(process.argv.find(a=>a.startsWith('--questionIds='))??'').split('=')[1];
+ const selectedQuestionIds=questionIdsArg?new Set(questionIdsArg.split(',').map((id)=>id.trim()).filter(Boolean)):null;
  const stageArg=(process.argv.find(a=>a.startsWith('--stages='))??'').split('=')[1];
  const selectedStages=stageArg?stageArg.split(',').map(Number):null;
  const fixtureStages=Array.isArray(fixture.stages)&&fixture.stages.length?fixture.stages:stages;
@@ -62,7 +64,9 @@ async function main(){
   const provider=new OpenAICompatibleProvider();
   const rows=[] as Record<string,unknown>[];
   const scenarioOnlyCache=new Map<string,Record<string,unknown>>();
-  const questions=fixture.questions.filter(q=>q.personaId===persona.id).slice(0,questionLimit);
+  const personaQuestions=fixture.questions.filter(q=>q.personaId===persona.id);
+  const questions=(selectedQuestionIds?personaQuestions.filter(q=>selectedQuestionIds.has(q.id)):personaQuestions.slice(0,questionLimit));
+  if(!questions.length) throw new Error(`No benchmark questions selected for persona ${persona.id}`);
   for(const stage of activeStages){
    const user=await prisma.user.create({data:{email:`learning-${persona.id}-${stage}-${Date.now()}@mindmirror.invalid`,name:`Learning ${persona.id} stage ${stage}`}});
    const transcript=persona.dialogue.filter(t=>t.round<=stage);

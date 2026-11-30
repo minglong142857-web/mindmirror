@@ -4,7 +4,10 @@ export interface TriggerChecklist {
 }
 
 export function isStakeholderExceptionRule(text: string): boolean {
-  return /compliance|regulated|institutional|procurement|buyer|stakeholder|security-conscious|合规|监管|机构|采购|买方|利益相关/i.test(text);
+  // This guard is scoped to compliance/institutional-risk stakeholder exceptions.
+  // An ordinary mention of stakeholders or affected people is not sufficient:
+  // many behavioral rules concern stakeholders without invoking compliance or institutional risk.
+  return /compliance|regulated|institutional|procurement|buyer|security-conscious|合规|监管|机构|采购|买方/i.test(text);
 }
 
 export function stakeholderExceptionBlocked(rule: string, triggerConditions: string, checklist: TriggerChecklist): boolean {

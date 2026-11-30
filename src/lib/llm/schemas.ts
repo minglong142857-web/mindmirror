@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { sameCanonicalAction } from '../../../core/consolidation';
 
 export const chatReplySchema = z.object({ reply: z.string(), suggestedFollowUp: z.string().nullable() });
 export const extractionSchema = z.object({
@@ -8,21 +9,41 @@ export const hypothesisUpdateSchema = z.object({
   updates: z.array(z.object({ itemId: z.string(), claim: z.string().optional(), scope: z.string().optional(), status: z.enum(['hypothesis', 'supported', 'confirmed', 'disputed', 'rejected', 'expired']), confidence: z.number().min(0).max(1), explanation: z.string() })),
 });
 const canonicalPolaritySchema = z.enum(['positive', 'negative']);
+const consolidationRuleSchema = z.object({
+  canonicalItemId: z.string().default(''),
+  ruleKey: z.string().min(1),
+  statement: z.string().min(1),
+  primaryTrigger: z.string().min(1),
+  primaryAction: z.string().min(1),
+  primaryPolarity: canonicalPolaritySchema,
+  exceptions: z.array(z.object({
+    trigger: z.string().min(1),
+    action: z.string().min(1),
+    polarity: canonicalPolaritySchema,
+    triggerConditions: z.array(z.object({
+      condition: z.string().min(1),
+      requiredState: z.enum(['present', 'absent']),
+    })).default([]),
+  })).default([]),
+  boundary: z.string().default(''),
+  confidence: z.number().min(0).max(1),
+  evidence: z.array(z.object({ evidenceId: z.string().min(1), polarity: z.enum(['support', 'counter', 'context']), note: z.string().default('') })).default([]),
+  mergedItemIds: z.array(z.string()).default([]),
+  supersededItemIds: z.array(z.string()).default([]),
+}).superRefine((rule, context) => {
+  rule.exceptions.forEach((exception, index) => {
+    if (exception.polarity === rule.primaryPolarity && sameCanonicalAction(exception.action, rule.primaryAction)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['exceptions', index, 'action'],
+        message: 'An exception with the same polarity must prescribe an operationally different action from the primary rule. Same-action fallback behavior is the primary rule or a non-activation boundary, not an exception.',
+      });
+    }
+  });
+});
+
 export const consolidationSchema = z.object({
-  rules: z.array(z.object({
-    canonicalItemId: z.string().default(''),
-    ruleKey: z.string().min(1),
-    statement: z.string().min(1),
-    primaryTrigger: z.string().min(1),
-    primaryAction: z.string().min(1),
-    primaryPolarity: canonicalPolaritySchema,
-    exceptions: z.array(z.object({ trigger: z.string().min(1), action: z.string().min(1), polarity: canonicalPolaritySchema })).default([]),
-    boundary: z.string().default(''),
-    confidence: z.number().min(0).max(1),
-    evidence: z.array(z.object({ evidenceId: z.string().min(1), polarity: z.enum(['support', 'counter', 'context']), note: z.string().default('') })).default([]),
-    mergedItemIds: z.array(z.string()).default([]),
-    supersededItemIds: z.array(z.string()).default([]),
-  })).max(8),
+  rules: z.array(consolidationRuleSchema).max(8),
   notes: z.string().default(''),
 });
 export const probeDesignSchema = z.object({ bestProbe: z.string(), why: z.string(), targetItemIds: z.array(z.string()), expectedSignal: z.string() });
