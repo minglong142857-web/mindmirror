@@ -88,6 +88,10 @@ export function matchCanonicalRulesForScenario(
 
   return scored
     .filter((row) => row.score >= 0.18 && row.matchedTerms.length > 0)
+    // Negation guard: a scenario that explicitly negates the primary trigger itself
+    // ("没有硬性公开发布截止日期的约束") must not activate the rule at all — the
+    // bigram overlap is lexical evidence of mention, not of the trigger holding.
+    .filter((row) => analyzeConditionPresence(scenarioText, row.rule.primaryTrigger).state !== 'explicitly_negated')
     .sort((a, b) => b.score - a.score)
     .slice(0, topK);
 }
