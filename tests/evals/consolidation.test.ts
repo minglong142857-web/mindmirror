@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalPayloadFromRule, chooseCanonicalTargetId, DEFAULT_EXCEPTION_ACTIVATION, formatCanonicalRuleForContext, mergeEvidenceProvenance, normalizeRuleKey, parseCanonicalRulePayload, parseMemoryConsolidationEnabled, type ConsolidationRulePlan } from '../../core/consolidation';
+import { canonicalPayloadFromRule, canonicalTriggerConditionSummary, chooseCanonicalTargetId, DEFAULT_EXCEPTION_ACTIVATION, formatCanonicalRuleForContext, mergeEvidenceProvenance, normalizeCanonicalTriggerConditions, normalizeRuleKey, parseCanonicalRulePayload, parseMemoryConsolidationEnabled, sameCanonicalAction, type ConsolidationRulePlan } from '../../core/consolidation';
 
 function plan(overrides: Partial<ConsolidationRulePlan> = {}): ConsolidationRulePlan {
   return {
@@ -49,16 +49,40 @@ describe('canonical consolidation primitives', () => {
     const payload = canonicalPayloadFromRule(plan({
       primaryAction: 'ship a broad demo',
       primaryPolarity: 'negative',
-      exceptions: [{ trigger: 'a fixed public commitment with labeled sample data is present', action: 'ship the broad labeled demo', polarity: 'positive' }],
+      exceptions: [{
+        trigger: 'a fixed public commitment is present, labeled sample data is present, and regulated data is absent',
+        action: 'ship the broad labeled demo',
+        polarity: 'positive',
+        triggerConditions: [
+          { condition: 'a fixed public commitment', requiredState: 'present' },
+          { condition: 'labeled sample data', requiredState: 'present' },
+          { condition: 'regulated data', requiredState: 'absent' },
+        ],
+      }],
       boundary: 'Outside the trigger, use ordinary cost and reversibility judgment.',
     }));
-    expect(parseCanonicalRulePayload(JSON.parse(JSON.stringify(payload)))).toMatchObject({ primaryPolarity: 'negative', exceptions: [{ polarity: 'positive' }] });
+    expect(parseCanonicalRulePayload(JSON.parse(JSON.stringify(payload)))).toMatchObject({
+      primaryPolarity: 'negative',
+      exceptions: [{
+        polarity: 'positive',
+        triggerConditions: [
+          { condition: 'a fixed public commitment', requiredState: 'present' },
+          { condition: 'labeled sample data', requiredState: 'present' },
+          { condition: 'regulated data', requiredState: 'absent' },
+        ],
+      }],
+    });
     const formatted = formatCanonicalRuleForContext(payload, [
       { evidenceId: 'e1', polarity: 'support', quote: 'Earlier broad statement.', createdAt: '2026-01-01T00:00:00Z' },
       { evidenceId: 'e2', polarity: 'counter', quote: 'Later correction: I do not always ship broad.', createdAt: '2026-01-02T00:00:00Z' },
     ]);
     expect(formatted).toContain('negative polarity: when the trigger is present, avoid/do not do this action');
     expect(formatted).toContain('positive polarity: when the trigger is present, prefer/do this action');
+    expect(formatted).toContain('CONJUNCTIVE CONDITION CHECKLIST');
+    expect(formatted).toContain('REQUIRED PRESENT: a fixed public commitment');
+    expect(formatted).toContain('REQUIRED PRESENT: labeled sample data');
+    expect(formatted).toContain('REQUIRED ABSENT: regulated data (this state must be absent or false)');
+    expect(formatted).toContain('follow the checklist');
     expect(DEFAULT_EXCEPTION_ACTIVATION).toContain('linked user evidence');
     expect(formatted).toContain(DEFAULT_EXCEPTION_ACTIVATION);
     expect(formatted).toContain('2 linked evidence items (support 1, counter 1)');
@@ -68,11 +92,36 @@ describe('canonical consolidation primitives', () => {
     expect(formatted).toContain('newer explicit user corrections, reversals, and boundary refinements have already superseded');
   });
 
+  it('detects operationally duplicate primary and exception actions without over-merging distinct actions', () => {
+    expect(sameCanonicalAction('run a narrow rehearsal', 'run narrow rehearsal before broad claims')).toBe(true);
+    expect(sameCanonicalAction('run narrow rollback rehearsal before broad claims', 'run a narrow rollback rehearsal instead of broad drills')).toBe(true);
+    expect(sameCanonicalAction('verify the small sample', 'verify small sample')).toBe(true);
+    expect(sameCanonicalAction('verify a small sample', 'ship a broad demo')).toBe(false);
+  });
+
+  it('normalizes conjunctive trigger conditions without collapsing their required state', () => {
+    const normalized = normalizeCanonicalTriggerConditions([
+      { condition: '  a reversible rehearsal   ', requiredState: 'present' },
+      { condition: 'a reversible rehearsal', requiredState: 'present' },
+      { condition: 'a reversible rehearsal', requiredState: 'absent' },
+      { condition: '', requiredState: 'present' },
+      { condition: 'unclassified state', requiredState: 'unknown' },
+    ]);
+    expect(normalized).toEqual([
+      { condition: 'a reversible rehearsal', requiredState: 'present' },
+      { condition: 'a reversible rehearsal', requiredState: 'absent' },
+    ]);
+    expect(canonicalTriggerConditionSummary(normalized)).toBe('present: a reversible rehearsal; absent: a reversible rehearsal');
+  });
+
   it('gates exception activation on affirmative scenario presence and never on memory or evidence alone', () => {
     // The activation semantics tightened after M14: linked user evidence may only establish
     // wording equivalence for a condition the scenario itself affirmatively states. Evidence
     // or memory alone must never activate an exception whose condition is absent from the scenario.
     expect(DEFAULT_EXCEPTION_ACTIVATION).toContain('affirmatively present in the scenario');
+    expect(DEFAULT_EXCEPTION_ACTIVATION).toContain('REQUIRED PRESENT');
+    expect(DEFAULT_EXCEPTION_ACTIVATION).toContain('REQUIRED ABSENT');
+    expect(DEFAULT_EXCEPTION_ACTIVATION).toContain('silence satisfies neither');
     expect(DEFAULT_EXCEPTION_ACTIVATION).toContain('Never activate an exception from memory or evidence alone');
     expect(DEFAULT_EXCEPTION_ACTIVATION).toContain('linked user evidence');
     expect(DEFAULT_EXCEPTION_ACTIVATION).toContain('scenario-stated wording');

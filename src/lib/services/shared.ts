@@ -13,6 +13,16 @@ export function getProvider(provider?: ModelProvider): ModelProvider {
   return process.env.OPENAI_API_KEY && process.env.OPENAI_MODEL ? new OpenAICompatibleProvider() : new MockProvider();
 }
 
+/**
+ * True only when a real external provider is configured (never for the local Mock).
+ * Used to decide whether LLM-assisted enhancement paths should be attempted at all;
+ * when false, callers must silently use their deterministic local fallback instead.
+ */
+export function realProviderConfigured(): boolean {
+  if (OpenAIResponsesProvider.configured()) return true;
+  return Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_MODEL);
+}
+
 export function runStructured<T>(provider: ModelProvider, purpose: ModelPurpose, input: unknown, schema: z.ZodType<T>): Promise<T> {
   return runWithValidationRetry((attempt, validationError) => {
     const retryInput = attempt === 0 ? input : {

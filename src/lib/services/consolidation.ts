@@ -1,6 +1,6 @@
 import { prisma } from '../db/prisma';
 import type { Prisma } from '../../generated/prisma/client';
-import { canonicalPayloadFromRule, chooseCanonicalTargetId, mergeEvidenceProvenance, parseCanonicalRulePayload, type ConsolidationRulePlan, type EvidenceProvenanceLink } from '../../../core/consolidation';
+import { canonicalPayloadFromRule, canonicalTriggerConditionSummary, chooseCanonicalTargetId, mergeEvidenceProvenance, parseCanonicalRulePayload, type ConsolidationRulePlan, type EvidenceProvenanceLink } from '../../../core/consolidation';
 import { capConfidence, capStatusForEvidenceCount } from '../../../core/confidence-policy';
 import { consolidationSchema } from '../llm/schemas';
 import { getProviderTelemetry } from '../llm/types';
@@ -14,7 +14,10 @@ function unique(values: string[]): string[] {
 
 function canonicalDescription(rule: ReturnType<typeof canonicalPayloadFromRule>): string {
   const exceptions = rule.exceptions.length
-    ? rule.exceptions.map((exception, index) => `Exception ${index + 1}: when ${exception.trigger}, ${exception.action} (${exception.polarity}).`).join(' ')
+    ? rule.exceptions.map((exception, index) => {
+      const checklist = exception.triggerConditions?.length ? ` Trigger checklist: ${canonicalTriggerConditionSummary(exception.triggerConditions)}.` : '';
+      return `Exception ${index + 1}: when ${exception.trigger}, ${exception.action} (${exception.polarity}).${checklist}`;
+    }).join(' ')
     : 'No exception recorded.';
   return [
     `Canonical conditional rule consolidated across interview rounds.`,

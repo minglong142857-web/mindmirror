@@ -118,6 +118,16 @@ npm run benchmark:learning-curve -- --personas=8 --questions=6 --workers=2
 
 M9/M10 扩展（推理链核验）：多跳迁移 transfer3 0.65→0.933、三跳 transfer5 0.933；全部 33 条放行推理链人工审查零幻觉；control 红线保持 0/30。已知边界：transfer4 类（公立大学两跳、机构措辞边界）预期较高正确弃答率——系统在措辞边界上宁可弃答也不冒险放行。生产化护栏：verifier 90s 超时降级为保守弃答、个人标识符模式硬阻断、生成器链前提规范化。本项目定位为**研究原型**而非生产就绪系统；部署到真实场景需要接入使用方的隐私合规流程，场景描述应匿名化、不得包含个人标识符。
 
+## 统一双层数字孪生架构（M17，2026-11-30）
+
+仓库现在包含两个已互联的认知建模层。**语义记忆层**（M1–M16）：访谈证据 → 证据链化认知条目 → 跨轮 canonical 条件规则整合 → rule-first 预测与对抗验证。**计算表型层**（neuro-twin）：确定性神经认知引擎（CPT 损失厌恶、Ellsberg 模糊厌恶、双曲折现、控制权溢价、EZ-DDM、反转学习、Type-2 元认知、4D 心理语言学）从校准试次拟合潜参数向量 θ_user，驱动五阶仿生孪生模拟器和 SHA-256 密封三方盲测擂台（`/twin-lab`、`/phenotype`）。M17 用三座桥把两层接通：
+
+1. **LLM 神经经济学坐标映射**：自定义盲测/沙盘情境的自由文本选项，在配置真实 provider 时由新 `neuro_option_mapping` 用途映射为 8 维归一化坐标（gain/probGain/loss/probLoss/ambiguity/delayDays/reversibility/sys1Cue）；任何失败（无 key、网络、schema 校验）都**静默回退**到确定性关键词启发式，离线/Mock 流程永不阻塞。模板情境的手工坐标保持不变；映射来源（`llm`/`heuristic`/`template`）作为附加字段记录在思维链 trace 中。
+2. **canonical 规则注入五阶模拟器**：活跃 canonical 规则经确定性双语词元匹配（CJK 二元组 + 拉丁词，与情景检索同一分词器）对情境评分取 top 1–3；Stage-1 在 trace 中列出命中规则，Stage-3 对主观价值施加封顶 ±0.35 的规则先验拉力——例外条款只在其条件**肯定性出现**于情境时才接管（部分命中=不确定灰区=完全不施加拉力，与 canonical 闸门语义一致），极性决定拉向或拉离。trace 记录 `drivingSource`（`canonical_rule` 规则逆转 / `hybrid` 双层协同 / `phenotype` 表型主导），UI 在回路 III 节点显示对应徽章。
+3. **双向数据回路**：低/中敏访谈轮次（去重后）并入心理语言学语料分析，高敏轮次永不混入；盲测对决中孪生预测失误且真身给出理由时，原子化落库一条 `counter` 证据，并在配置真实 provider 时非阻塞触发 canonical 记忆整合——揭晓响应永不因此失败或阻塞。
+
+**如实边界**：启发式回退对复杂/否定句式粗糙；规则匹配是词汇级而非语义级（无法识别否定与复述）；拉力阈值与封顶是手工设计常量而非拟合值；Bridge 1 未经真实端点验证；统一架构本身（规则注入是否真的提高盲测孪生保真度）尚无任何行为学验证——全部是未来工作。完整设计与验证证据见 [milestone-17-unified-twin](docs/research/external-review/milestone-17-unified-twin.md)。当前验证状态：lint/typecheck/build 绿，vitest **31 文件 169 测试**全过，隔离浏览器 e2e 2/2 全过，全部离线确定性，未调用任何外部模型。
+
 ## Quickstart
 
 ### 1. 无浏览器、无 Web 服务、无 API key 的 CLI 闭环

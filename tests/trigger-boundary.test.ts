@@ -8,6 +8,10 @@ describe('trigger boundary checklist',()=>{
  it('blocks pure technical scenario',()=>expect(stakeholderExceptionBlocked(rule,'parser benchmark',{affectedPartyPresent:false,affectedPartyComplianceInterest:false})).toBe(true));
  it('allows enterprise procurement buyer',()=>expect(stakeholderExceptionBlocked(rule,'enterprise procurement buyer',{affectedPartyPresent:true,affectedPartyComplianceInterest:true})).toBe(false));
  it('blocks ambiguous affected party without compliance interest',()=>expect(stakeholderExceptionBlocked(rule,'curious beta users',{affectedPartyPresent:true,affectedPartyComplianceInterest:false})).toBe(true));
+ it('does not treat ordinary stakeholder feedback mentions as compliance exceptions',()=>{
+  const feedbackRule='When a fixed public commitment is present and affected stakeholders mainly need rapid feedback, show the broad walkthrough';
+  expect(stakeholderExceptionBlocked(feedbackRule,'affected stakeholders mainly need rapid feedback',{affectedPartyPresent:true,affectedPartyComplianceInterest:false})).toBe(false);
+ });
  it('does not treat negated stakeholder mentions in trigger conditions as an exception rule',()=>{
   const openSourceRule='In open-source community contexts, prioritizing broad end-to-end demos over upfront verification accelerates exploration';
   expect(stakeholderExceptionBlocked(openSourceRule,'without explicit mention of compliance-minded institutional stakeholders',{affectedPartyPresent:true,affectedPartyComplianceInterest:false})).toBe(false);

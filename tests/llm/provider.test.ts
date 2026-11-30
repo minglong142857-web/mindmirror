@@ -27,8 +27,31 @@ describe('model provider boundary', () => {
   it('mirrors the tightened exception-activation gate in the rule-first decision prompt', () => {
     const prompt = buildPurposePrompt('decision_prediction_rule_first', { scenario: { title: 't', prompt: 'p', options: ['a', 'b'] }, context: '' });
     expect(prompt).toContain('affirmatively present in the scenario');
+    expect(prompt).toContain('REQUIRED PRESENT');
+    expect(prompt).toContain('REQUIRED ABSENT');
+    expect(prompt).toContain('silence satisfies neither');
     expect(prompt).toContain('Never activate an exception from memory or evidence alone');
     expect(prompt).not.toContain('directly grounded in the scenario');
+  });
+
+  it('requires condition-level presence decomposition in consolidation output contracts', () => {
+    const prompt = buildPurposePrompt('consolidation', { newEvidence: { text: 'example' }, items: [] });
+    expect(prompt).toContain('triggerConditions');
+    expect(prompt).toContain('requiredState');
+    expect(prompt).toContain('present"|"absent');
+    expect(prompt).toContain('Never convert a non-activation boundary into an activation condition');
+    expect(prompt).toContain('durable/current rule must become the primary rule');
+    expect(prompt).toContain('Same-action fallback behavior is not an exception');
+  });
+
+  it('rejects same-polarity exceptions that merely restate the primary action', () => {
+    const base = {
+      canonicalItemId: '', ruleKey: 'test-rule', statement: 'statement', primaryTrigger: 'trigger', primaryAction: 'use a careful review', primaryPolarity: 'positive', boundary: '', confidence: 0.7, evidence: [], mergedItemIds: [], supersededItemIds: [],
+    };
+    const duplicate = { ...base, exceptions: [{ trigger: 'extra condition', action: 'use careful review before rollout', polarity: 'positive', triggerConditions: [] }] };
+    const distinct = { ...base, exceptions: [{ trigger: 'extra condition', action: 'use a broad rehearsal', polarity: 'positive', triggerConditions: [] }] };
+    expect(purposeSchemas.consolidation.safeParse({ rules: [duplicate], notes: '' }).success).toBe(false);
+    expect(purposeSchemas.consolidation.safeParse({ rules: [distinct], notes: '' }).success).toBe(true);
   });
 
   it('rejects malformed structured output and retries once', async () => {

@@ -20,7 +20,7 @@ async function user() {
 function mergePlan(evidenceIds: string[], itemIds: string[]) {
   return {
     rules: [{
-      canonicalItemId: '', ruleKey: 'unfamiliar-work-validation', statement: 'When unfamiliar technical work is present, prefer a small verified benchmark; a fixed public launch deadline activates the broad-demo exception.', primaryTrigger: 'unfamiliar technical work', primaryAction: 'use a small verified benchmark', primaryPolarity: 'positive', exceptions: [{ trigger: 'a fixed public launch deadline is present', action: 'ship the broad demo', polarity: 'positive' }], boundary: 'The exception does not apply when the deadline condition is absent.', confidence: 0.82,
+      canonicalItemId: '', ruleKey: 'unfamiliar-work-validation', statement: 'When unfamiliar technical work is present, prefer a small verified benchmark; a fixed public launch deadline activates the broad-demo exception.', primaryTrigger: 'unfamiliar technical work', primaryAction: 'use a small verified benchmark', primaryPolarity: 'positive', exceptions: [{ trigger: 'a fixed public launch deadline is present', action: 'ship the broad demo', polarity: 'positive', triggerConditions: [{ condition: 'a fixed public launch deadline', requiredState: 'present' }] }], boundary: 'The exception does not apply when the deadline condition is absent.', confidence: 0.82,
       evidence: evidenceIds.map((evidenceId) => ({ evidenceId, polarity: 'support', note: 'direct rule evidence' })), mergedItemIds: itemIds, supersededItemIds: [],
     }], notes: 'merged repeated rule fragments',
   };
@@ -41,7 +41,7 @@ describe('cross-round memory consolidation', () => {
     expect(result).toMatchObject({ status: 'applied', rulesCreated: 1, itemsMerged: 2 });
     const canonical = await prisma.cognitiveItem.findFirstOrThrow({ where: { userId: owner.id, category: 'canonical_rule' }, include: { evidence: true } });
     expect(canonical.evidence.map((link) => link.evidenceId).sort()).toEqual([e1.id, e2.id].sort());
-    expect(parseCanonicalRulePayload(canonical.canonicalRule)).toMatchObject({ primaryPolarity: 'positive', exceptions: [{ trigger: 'a fixed public launch deadline is present', polarity: 'positive' }] });
+    expect(parseCanonicalRulePayload(canonical.canonicalRule)).toMatchObject({ primaryPolarity: 'positive', exceptions: [{ trigger: 'a fixed public launch deadline is present', polarity: 'positive', triggerConditions: [{ condition: 'a fixed public launch deadline', requiredState: 'present' }] }] });
     for (const fragmentId of [i1.id, i2.id]) {
       await expect(prisma.cognitiveItem.findUniqueOrThrow({ where: { id: fragmentId } })).resolves.toMatchObject({ status: 'superseded', supersededById: canonical.id });
     }

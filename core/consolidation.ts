@@ -1,10 +1,17 @@
 export type CanonicalPolarity = 'positive' | 'negative';
+export type CanonicalConditionRequirement = 'present' | 'absent';
 export type ProvenancePolarity = 'support' | 'counter' | 'context' | 'denial';
+
+export interface CanonicalTriggerCondition {
+  condition: string;
+  requiredState: CanonicalConditionRequirement;
+}
 
 export interface CanonicalException {
   trigger: string;
   action: string;
   polarity: CanonicalPolarity;
+  triggerConditions?: CanonicalTriggerCondition[];
 }
 
 export interface CanonicalRulePayload {
@@ -51,7 +58,7 @@ export interface CanonicalContextEvidence extends EvidenceProvenanceLink {
   createdAt?: string | Date;
 }
 
-export const DEFAULT_EXCEPTION_ACTIVATION = 'Apply an exception only when every condition in its trigger is affirmatively present in the scenario. Surface wording does not need to match the compressed canonical trigger label exactly when linked user evidence explicitly establishes that the scenario-stated wording is the user\'s own formulation of the same condition. Never activate an exception from memory or evidence alone, and never infer absent, unstated, partial, or generic-world-knowledge preconditions; in those cases apply the primary rule instead.';
+export const DEFAULT_EXCEPTION_ACTIVATION = 'Apply an exception only when every condition in its trigger is affirmatively satisfied in the scenario. For a decomposed conjunctive checklist, every REQUIRED PRESENT condition must be affirmatively present in the scenario and every REQUIRED ABSENT condition must be affirmatively absent or false in the scenario; silence satisfies neither kind of condition. Surface wording does not need to match the compressed canonical trigger label exactly when linked user evidence explicitly establishes that the scenario-stated wording is the user\'s own formulation of the same condition. Never activate an exception from memory or evidence alone, and never infer absent, unstated, partial, or generic-world-knowledge preconditions; in those cases apply the primary rule instead.';
 
 export function parseMemoryConsolidationEnabled(value: string | undefined | null): boolean {
   if (value === undefined || value === null || value.trim() === '') return true;
@@ -74,6 +81,51 @@ export function polarityMeaning(polarity: CanonicalPolarity): string {
   return polarity === 'positive'
     ? 'positive polarity: when the trigger is present, prefer/do this action'
     : 'negative polarity: when the trigger is present, avoid/do not do this action';
+}
+
+export function normalizeCanonicalTriggerConditions(value: unknown): CanonicalTriggerCondition[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const conditions: CanonicalTriggerCondition[] = [];
+  for (const row of value) {
+    if (!row || typeof row !== 'object' || Array.isArray(row)) continue;
+    const conditionRow = row as Record<string, unknown>;
+    if (typeof conditionRow.condition !== 'string') continue;
+    if (conditionRow.requiredState !== 'present' && conditionRow.requiredState !== 'absent') continue;
+    const condition = conditionRow.condition.replace(/\s+/g, ' ').trim();
+    if (!condition) continue;
+    const key = `${conditionRow.requiredState}:${condition.toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    conditions.push({ condition, requiredState: conditionRow.requiredState });
+  }
+  return conditions;
+}
+
+export function formatCanonicalTriggerCondition(condition: CanonicalTriggerCondition): string {
+  return condition.requiredState === 'present'
+    ? `REQUIRED PRESENT: ${condition.condition}`
+    : `REQUIRED ABSENT: ${condition.condition} (this state must be absent or false)`;
+}
+
+export function canonicalTriggerConditionSummary(conditions: CanonicalTriggerCondition[]): string {
+  return conditions.map((condition) => `${condition.requiredState}: ${condition.condition}`).join('; ');
+}
+
+function actionTokens(value: string): string[] {
+  return value.toLowerCase().match(/[\p{L}\p{N}]+/gu)?.filter((token) => !['a', 'an', 'the'].includes(token)) ?? [];
+}
+
+export function sameCanonicalAction(left: string, right: string): boolean {
+  const leftTokens = actionTokens(left);
+  const rightTokens = actionTokens(right);
+  if (!leftTokens.length || !rightTokens.length) return false;
+  const shortest = Math.min(leftTokens.length, rightTokens.length);
+  if (shortest < 2) return leftTokens.join(' ') === rightTokens.join(' ');
+  if (leftTokens.slice(0, shortest).join(' ') === rightTokens.slice(0, shortest).join(' ')) return true;
+  let commonPrefixLength = 0;
+  while (commonPrefixLength < shortest && leftTokens[commonPrefixLength] === rightTokens[commonPrefixLength]) commonPrefixLength += 1;
+  return commonPrefixLength >= 3;
 }
 
 const provenancePriority: Record<ProvenancePolarity, number> = { context: 0, support: 1, counter: 2, denial: 3 };
@@ -105,7 +157,15 @@ export function canonicalPayloadFromRule(rule: ConsolidationRulePlan): Canonical
     primaryAction: rule.primaryAction.trim(),
     primaryPolarity: rule.primaryPolarity,
     exceptions: rule.exceptions
-      .map((exception) => ({ trigger: exception.trigger.trim(), action: exception.action.trim(), polarity: exception.polarity }))
+      .map((exception) => {
+        const triggerConditions = normalizeCanonicalTriggerConditions(exception.triggerConditions);
+        return {
+          trigger: exception.trigger.trim(),
+          action: exception.action.trim(),
+          polarity: exception.polarity,
+          ...(triggerConditions.length ? { triggerConditions } : {}),
+        };
+      })
       .filter((exception) => exception.trigger && exception.action),
     exceptionActivation: DEFAULT_EXCEPTION_ACTIVATION,
     boundary: rule.boundary.trim(),
@@ -124,7 +184,13 @@ export function parseCanonicalRulePayload(value: unknown): CanonicalRulePayload 
     const rowException = exception as Record<string, unknown>;
     if (typeof rowException.trigger !== 'string' || typeof rowException.action !== 'string') return [];
     if (rowException.polarity !== 'positive' && rowException.polarity !== 'negative') return [];
-    return [{ trigger: rowException.trigger, action: rowException.action, polarity: rowException.polarity }];
+    const triggerConditions = normalizeCanonicalTriggerConditions(rowException.triggerConditions);
+    return [{
+      trigger: rowException.trigger,
+      action: rowException.action,
+      polarity: rowException.polarity,
+      ...(triggerConditions.length ? { triggerConditions } : {}),
+    }];
   }) : [];
   return {
     version: 1,
@@ -157,7 +223,17 @@ export function formatCanonicalRuleForContext(
 ): string {
   const chronological = [...evidence].sort((a, b) => evidenceTimestamp(a.createdAt) - evidenceTimestamp(b.createdAt));
   const exceptionLines = payload.exceptions.length
-    ? payload.exceptions.map((exception, index) => `EXCEPTION ${index + 1}: WHEN ${exception.trigger} -> ${exception.action} (${polarityMeaning(exception.polarity)})`)
+    ? payload.exceptions.flatMap((exception, index) => {
+      const header = `EXCEPTION ${index + 1}: WHEN ${exception.trigger} -> ${exception.action} (${polarityMeaning(exception.polarity)})`;
+      const conditions = normalizeCanonicalTriggerConditions(exception.triggerConditions);
+      if (!conditions.length) return [header];
+      return [
+        header,
+        `EXCEPTION ${index + 1} CONJUNCTIVE CONDITION CHECKLIST (authoritative; every condition must hold before the exception can activate):`,
+        ...conditions.map((condition) => `- ${formatCanonicalTriggerCondition(condition)}`),
+        'If the compressed trigger summary and this checklist conflict, follow the checklist.',
+      ];
+    })
     : ['EXCEPTIONS: none recorded.'];
   const counts = evidence.reduce<Record<string, number>>((acc, link) => {
     acc[link.polarity] = (acc[link.polarity] ?? 0) + 1;
