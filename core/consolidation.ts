@@ -51,7 +51,7 @@ export interface CanonicalContextEvidence extends EvidenceProvenanceLink {
   createdAt?: string | Date;
 }
 
-export const DEFAULT_EXCEPTION_ACTIVATION = 'Apply an exception only when every condition in its trigger is explicitly present in the scenario or directly grounded by linked user evidence that explicitly states the same condition in different surface wording. Treat compressed canonical trigger labels as summaries, not as a reason to ignore more specific linked user evidence. If the exception trigger is absent, unstated, partial, or merely inferred from generic world knowledge, apply the primary rule instead.';
+export const DEFAULT_EXCEPTION_ACTIVATION = 'Apply an exception only when every condition in its trigger is affirmatively present in the scenario. Surface wording does not need to match the compressed canonical trigger label exactly when linked user evidence explicitly establishes that the scenario-stated wording is the user\'s own formulation of the same condition. Never activate an exception from memory or evidence alone, and never infer absent, unstated, partial, or generic-world-knowledge preconditions; in those cases apply the primary rule instead.';
 
 export function parseMemoryConsolidationEnabled(value: string | undefined | null): boolean {
   if (value === undefined || value === null || value.trim() === '') return true;

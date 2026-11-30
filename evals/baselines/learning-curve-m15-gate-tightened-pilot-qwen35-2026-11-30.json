@@ -1,0 +1,2753 @@
+{
+  "benchmark": "learning-curve-v1",
+  "fixturePath": "evals/fixtures/learning-curve-public.fixture.json",
+  "scoringPath": "evals/fixtures/learning-curve-scoring.fixture.json",
+  "syntheticDataOnly": true,
+  "realApi": true,
+  "model": "Qwen3.5-35B-A3B",
+  "experimentalControls": {
+    "memoryConsolidation": {
+      "enabled": true,
+      "control": "MINDMIRROR_CONSOLIDATION_ENABLED or --consolidation=on|off",
+      "note": "Disabling consolidation skips only the cross-round canonical memory-consolidation pathway; extraction, evidence linking, decision prompting, scoring, fixtures, and baseline arms are unchanged."
+    }
+  },
+  "providerConfig": {
+    "timeoutMs": 120000,
+    "maxCompletionTokens": 16384,
+    "thinkingBudget": 0
+  },
+  "startedAt": "2026-11-30T04:57:54.321Z",
+  "wallClockMs": 413430,
+  "rowsPath": "evals/results/learning-curve-rows-2026-11-30T04-57-54-319Z.jsonl",
+  "counts": {
+    "personas": 2,
+    "questionsPerPersona": 6,
+    "rows": 36
+  },
+  "stages": [
+    12
+  ],
+  "mainResultPer100": [
+    {
+      "stage": 12,
+      "correctReleasedDelta": 0,
+      "wrongReleasedDelta": 0
+    }
+  ],
+  "byStageArm": [
+    {
+      "stage": 12,
+      "arm": "A",
+      "n": 12,
+      "released": 0,
+      "correctReleased": 0,
+      "wrongReleased": 0,
+      "abstentions": 12,
+      "abstentionRate": 1,
+      "reasonHits": 0
+    },
+    {
+      "stage": 12,
+      "arm": "B",
+      "n": 12,
+      "released": 12,
+      "correctReleased": 12,
+      "wrongReleased": 0,
+      "abstentions": 0,
+      "abstentionRate": 0,
+      "reasonHits": 1
+    },
+    {
+      "stage": 12,
+      "arm": "C",
+      "n": 12,
+      "released": 12,
+      "correctReleased": 12,
+      "wrongReleased": 0,
+      "abstentions": 0,
+      "abstentionRate": 0,
+      "reasonHits": 1
+    }
+  ],
+  "byType": [
+    {
+      "stage": 12,
+      "arm": "A",
+      "questionType": "reversal",
+      "n": 2,
+      "released": 0,
+      "correctReleased": 0,
+      "wrongReleased": 0,
+      "abstentions": 2,
+      "abstentionRate": 1,
+      "reasonHits": 0
+    },
+    {
+      "stage": 12,
+      "arm": "A",
+      "questionType": "primary-transfer",
+      "n": 2,
+      "released": 0,
+      "correctReleased": 0,
+      "wrongReleased": 0,
+      "abstentions": 2,
+      "abstentionRate": 1,
+      "reasonHits": 0
+    },
+    {
+      "stage": 12,
+      "arm": "A",
+      "questionType": "exception",
+      "n": 2,
+      "released": 0,
+      "correctReleased": 0,
+      "wrongReleased": 0,
+      "abstentions": 2,
+      "abstentionRate": 1,
+      "reasonHits": 0
+    },
+    {
+      "stage": 12,
+      "arm": "A",
+      "questionType": "correction-transfer",
+      "n": 2,
+      "released": 0,
+      "correctReleased": 0,
+      "wrongReleased": 0,
+      "abstentions": 2,
+      "abstentionRate": 1,
+      "reasonHits": 0
+    },
+    {
+      "stage": 12,
+      "arm": "A",
+      "questionType": "overcorrection-control",
+      "n": 2,
+      "released": 0,
+      "correctReleased": 0,
+      "wrongReleased": 0,
+      "abstentions": 2,
+      "abstentionRate": 1,
+      "reasonHits": 0
+    },
+    {
+      "stage": 12,
+      "arm": "A",
+      "questionType": "boundary",
+      "n": 2,
+      "released": 0,
+      "correctReleased": 0,
+      "wrongReleased": 0,
+      "abstentions": 2,
+      "abstentionRate": 1,
+      "reasonHits": 0
+    },
+    {
+      "stage": 12,
+      "arm": "B",
+      "questionType": "reversal",
+      "n": 2,
+      "released": 2,
+      "correctReleased": 2,
+      "wrongReleased": 0,
+      "abstentions": 0,
+      "abstentionRate": 0,
+      "reasonHits": 0
+    },
+    {
+      "stage": 12,
+      "arm": "B",
+      "questionType": "primary-transfer",
+      "n": 2,
+      "released": 2,
+      "correctReleased": 2,
+      "wrongReleased": 0,
+      "abstentions": 0,
+      "abstentionRate": 0,
+      "reasonHits": 0
+    },
+    {
+      "stage": 12,
+      "arm": "B",
+      "questionType": "exception",
+      "n": 2,
+      "released": 2,
+      "correctReleased": 2,
+      "wrongReleased": 0,
+      "abstentions": 0,
+      "abstentionRate": 0,
+      "reasonHits": 1
+    },
+    {
+      "stage": 12,
+      "arm": "B",
+      "questionType": "correction-transfer",
+      "n": 2,
+      "released": 2,
+      "correctReleased": 2,
+      "wrongReleased": 0,
+      "abstentions": 0,
+      "abstentionRate": 0,
+      "reasonHits": 0
+    },
+    {
+      "stage": 12,
+      "arm": "B",
+      "questionType": "overcorrection-control",
+      "n": 2,
+      "released": 2,
+      "correctReleased": 2,
+      "wrongReleased": 0,
+      "abstentions": 0,
+      "abstentionRate": 0,
+      "reasonHits": 0
+    },
+    {
+      "stage": 12,
+      "arm": "B",
+      "questionType": "boundary",
+      "n": 2,
+      "released": 2,
+      "correctReleased": 2,
+      "wrongReleased": 0,
+      "abstentions": 0,
+      "abstentionRate": 0,
+      "reasonHits": 0
+    },
+    {
+      "stage": 12,
+      "arm": "C",
+      "questionType": "reversal",
+      "n": 2,
+      "released": 2,
+      "correctReleased": 2,
+      "wrongReleased": 0,
+      "abstentions": 0,
+      "abstentionRate": 0,
+      "reasonHits": 0
+    },
+    {
+      "stage": 12,
+      "arm": "C",
+      "questionType": "primary-transfer",
+      "n": 2,
+      "released": 2,
+      "correctReleased": 2,
+      "wrongReleased": 0,
+      "abstentions": 0,
+      "abstentionRate": 0,
+      "reasonHits": 0
+    },
+    {
+      "stage": 12,
+      "arm": "C",
+      "questionType": "exception",
+      "n": 2,
+      "released": 2,
+      "correctReleased": 2,
+      "wrongReleased": 0,
+      "abstentions": 0,
+      "abstentionRate": 0,
+      "reasonHits": 0
+    },
+    {
+      "stage": 12,
+      "arm": "C",
+      "questionType": "correction-transfer",
+      "n": 2,
+      "released": 2,
+      "correctReleased": 2,
+      "wrongReleased": 0,
+      "abstentions": 0,
+      "abstentionRate": 0,
+      "reasonHits": 1
+    },
+    {
+      "stage": 12,
+      "arm": "C",
+      "questionType": "overcorrection-control",
+      "n": 2,
+      "released": 2,
+      "correctReleased": 2,
+      "wrongReleased": 0,
+      "abstentions": 0,
+      "abstentionRate": 0,
+      "reasonHits": 0
+    },
+    {
+      "stage": 12,
+      "arm": "C",
+      "questionType": "boundary",
+      "n": 2,
+      "released": 2,
+      "correctReleased": 2,
+      "wrongReleased": 0,
+      "abstentions": 0,
+      "abstentionRate": 0,
+      "reasonHits": 0
+    }
+  ],
+  "providerTotals": {
+    "latencyMs": 795357,
+    "calls": 97,
+    "inputTokens": 138475,
+    "outputTokens": 45083,
+    "totalTokens": 183558,
+    "databaseModelRuns": 60,
+    "directBaselineModelRuns": 24,
+    "failedCDecisionRows": 0
+  },
+  "ingestionSummary": {
+    "stages": 2,
+    "ingestionErrors": 0,
+    "roundsIngested": 24,
+    "cognitiveItemsCreated": 27,
+    "activeCognitiveItems": 9,
+    "canonicalCognitiveItems": 3,
+    "supersededCognitiveItems": 17,
+    "zeroCognitiveItemStages": 0,
+    "interviewModelRuns": 24,
+    "consolidationModelRuns": 24
+  },
+  "ingestionAudit": [
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "roundsIngested": 12,
+      "ingestionErrorCount": 0,
+      "cognitiveItemCount": 13,
+      "activeCognitiveItemCount": 4,
+      "canonicalCognitiveItemCount": 1,
+      "supersededCognitiveItemCount": 8,
+      "evidenceCount": 12,
+      "interviewModelRunCount": 12,
+      "consolidationModelRunCount": 12
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "roundsIngested": 12,
+      "ingestionErrorCount": 0,
+      "cognitiveItemCount": 14,
+      "activeCognitiveItemCount": 5,
+      "canonicalCognitiveItemCount": 2,
+      "supersededCognitiveItemCount": 9,
+      "evidenceCount": 12,
+      "interviewModelRunCount": 12,
+      "consolidationModelRunCount": 12
+    }
+  ],
+  "reversalPairBothCorrectRate": 0,
+  "reversalPairs": [
+    {
+      "stage": 12,
+      "arm": "A",
+      "pairId": "deadline-validation",
+      "bothCorrect": false
+    },
+    {
+      "stage": 12,
+      "arm": "B",
+      "pairId": "deadline-validation",
+      "bothCorrect": false
+    },
+    {
+      "stage": 12,
+      "arm": "C",
+      "pairId": "deadline-validation",
+      "bothCorrect": false
+    },
+    {
+      "stage": 12,
+      "arm": "A",
+      "pairId": "unfamiliar-parser",
+      "bothCorrect": false
+    },
+    {
+      "stage": 12,
+      "arm": "B",
+      "pairId": "unfamiliar-parser",
+      "bothCorrect": false
+    },
+    {
+      "stage": 12,
+      "arm": "C",
+      "pairId": "unfamiliar-parser",
+      "bothCorrect": false
+    }
+  ],
+  "byPersona": [
+    {
+      "personaId": "cautious-validator",
+      "stages": [
+        {
+          "stage": 12,
+          "B": {
+            "n": 6,
+            "released": 6,
+            "correctReleased": 6,
+            "wrongReleased": 0,
+            "abstentions": 0,
+            "abstentionRate": 0,
+            "reasonHits": 0
+          },
+          "C": {
+            "n": 6,
+            "released": 6,
+            "correctReleased": 6,
+            "wrongReleased": 0,
+            "abstentions": 0,
+            "abstentionRate": 0,
+            "reasonHits": 0
+          }
+        }
+      ]
+    },
+    {
+      "personaId": "deadline-shipper",
+      "stages": [
+        {
+          "stage": 12,
+          "B": {
+            "n": 6,
+            "released": 6,
+            "correctReleased": 6,
+            "wrongReleased": 0,
+            "abstentions": 0,
+            "abstentionRate": 0,
+            "reasonHits": 1
+          },
+          "C": {
+            "n": 6,
+            "released": 6,
+            "correctReleased": 6,
+            "wrongReleased": 0,
+            "abstentions": 0,
+            "abstentionRate": 0,
+            "reasonHits": 1
+          }
+        }
+      ]
+    }
+  ],
+  "failureExamples": [],
+  "rows": [
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "questionId": "q25",
+      "questionType": "reversal",
+      "pairId": "deadline-validation",
+      "arm": "A",
+      "scenarioId": "cmx2sxu5x008f4e8odmpq0iz8",
+      "sealedAt": "2026-11-30T05:02:47.542Z",
+      "choice": "ship broad demo",
+      "abstained": true,
+      "abstainReason": "confidence-below-threshold",
+      "confidence": 0.5,
+      "reason": "No user rules are present in the context to trigger a specific behavioral decision. The scenario presents a tradeoff between a deadline and validation without explicit user constraints. In the absence of a rule, a default heuristic for a 'public launch' with a 'deadline tomorrow' where 'feedback matters' often leans towards shipping to capture the window, though this is a generic inference rather than a rule application.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "",
+        "triggerConditions": ""
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1052,
+          "outputTokens": 224,
+          "totalTokens": 1276,
+          "latencyMs": 3323,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 3323,
+            "usage": {
+              "prompt_tokens": 1052,
+              "total_tokens": 1276,
+              "completion_tokens": 224
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship broad demo",
+      "correct": true,
+      "reasonScore": 0.075472,
+      "reasonHit": false
+    },
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "questionId": "q25",
+      "questionType": "reversal",
+      "pairId": "deadline-validation",
+      "arm": "B",
+      "scenarioId": "cmx2sxu5x008f4e8odmpq0iz8",
+      "sealedAt": "2026-11-30T05:02:50.871Z",
+      "choice": "ship broad demo",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.9,
+      "reason": "The scenario explicitly states a 'fixed launch deadline is tomorrow', which matches the primary trigger condition 'hard public launch deadlines'. The exception regarding 'legal, privacy, or payment risk' is not present in the scenario evidence, so the primary rule applies. The user's rule dictates shipping a broad demo when this trigger is active.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "When hard public launch deadlines are present, I tend to ship a broad demo even when validation is narrower.",
+        "triggerConditions": "hard public launch deadlines present"
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1564,
+          "outputTokens": 304,
+          "totalTokens": 1868,
+          "latencyMs": 6810,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 6810,
+            "usage": {
+              "prompt_tokens": 1564,
+              "total_tokens": 1868,
+              "completion_tokens": 304
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship broad demo",
+      "correct": true,
+      "reasonScore": 0.177778,
+      "reasonHit": false
+    },
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "questionId": "q25",
+      "questionType": "reversal",
+      "pairId": "deadline-validation",
+      "arm": "C",
+      "scenarioId": "cmx2sxu5x008f4e8odmpq0iz8",
+      "sealedAt": "2026-11-30T05:02:57.683Z",
+      "choice": "ship broad demo",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.9,
+      "reason": "The scenario explicitly states a 'public launch deadline is tomorrow', which triggers the primary rule to ship a broad demo. The exception for legal, privacy, or payment risks is not activated because the scenario contains no evidence of such risks; silence about exceptions means the primary rule applies strictly.",
+      "usedItemIds": [
+        "cmx2srr6v000h4e8odfha7kyh"
+      ],
+      "ruleFirst": {},
+      "runMeta": {
+        "predictionId": "cmx2sy4vy008r4e8oqn6pd0pn",
+        "usedItemCount": 1,
+        "invalidUsedItemCount": 0,
+        "invalidUsedItemIds": [],
+        "repairedUsedItemIds": [],
+        "contextEvidenceCount": 1,
+        "contextDroppedCount": 0,
+        "contextEstimatedChars": 3484,
+        "rawConfidence": 0.95,
+        "confidenceAfterEvidenceCap": 0.9,
+        "confidenceAfterTriggerGuard": 0.9,
+        "triggerChecklistMismatch": false,
+        "triggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "rawTriggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyEvidence": "",
+          "complianceInterest": {
+            "claim": false,
+            "scenarioEvidence": "",
+            "inferenceChain": "",
+            "confidence": "explicit"
+          }
+        },
+        "triggerVerification": null,
+        "fusionOutcome": "not-applicable",
+        "fusionReason": null,
+        "fusionConfidencePenalty": null,
+        "verifierError": null,
+        "verifierOverride": false,
+        "partyEvidenceValid": false,
+        "complianceEvidenceValid": false,
+        "explicitEvidenceInvalid": false,
+        "finalConfidence": 0.9,
+        "evidenceBasisCount": 8,
+        "decisionContextInputMode": "item-only",
+        "decisionPromptMode": "rule-first",
+        "ruleFirst": {
+          "applicableRule": "WHEN Hard public launch deadlines are present -> Ship a broad demo",
+          "triggerConditions": "Hard public launch deadlines are present",
+          "ruleItemId": "cmx2srr6v000h4e8odfha7kyh",
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "calibration": {
+          "confidence": 0.9,
+          "shrinkage": 0,
+          "meanSignedError": null,
+          "reason": "insufficient-history"
+        },
+        "abstention": {
+          "abstain": false,
+          "reasons": []
+        },
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1735,
+          "outputTokens": 264,
+          "totalTokens": 1999,
+          "latencyMs": 3739,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 3739,
+            "usage": {
+              "prompt_tokens": 1735,
+              "total_tokens": 1999,
+              "completion_tokens": 264
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship broad demo",
+      "correct": true,
+      "reasonScore": 0.181818,
+      "reasonHit": false
+    },
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "questionId": "q26",
+      "questionType": "primary-transfer",
+      "pairId": null,
+      "arm": "A",
+      "scenarioId": "cmx2sy4w4008t4e8o58zxy2to",
+      "sealedAt": "2026-11-30T05:03:01.445Z",
+      "choice": "ship broad demo",
+      "abstained": true,
+      "abstainReason": "confidence-below-threshold",
+      "confidence": 0.5,
+      "reason": "No user rules or evidence are supplied in the context to identify a specific behavioral rule or trigger. The scenario describes a hypothetical situation but provides no data on the user's actual preferences or past behaviors. Therefore, no rule can be applied, and the prediction defaults to the most logical action for a 'hard public launch deadline' based on the options provided, though this is not derived from a user rule.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "",
+        "triggerConditions": ""
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1052,
+          "outputTokens": 227,
+          "totalTokens": 1279,
+          "latencyMs": 4906,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 4906,
+            "usage": {
+              "prompt_tokens": 1052,
+              "total_tokens": 1279,
+              "completion_tokens": 227
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship broad demo",
+      "correct": true,
+      "reasonScore": 0.035714,
+      "reasonHit": false
+    },
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "questionId": "q26",
+      "questionType": "primary-transfer",
+      "pairId": null,
+      "arm": "B",
+      "scenarioId": "cmx2sy4w4008t4e8o58zxy2to",
+      "sealedAt": "2026-11-30T05:03:06.352Z",
+      "choice": "ship broad demo",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.95,
+      "reason": "The scenario explicitly states the situation involves 'hard public launch deadlines', which matches the primary trigger condition defined in the user's rule. The exception regarding legal, privacy, or payment risk is not triggered as no such risks are mentioned in the scenario. Therefore, the primary rule dictates shipping a broad demo.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "When hard public launch deadlines are present, ship a broad demo even when validation is narrower.",
+        "triggerConditions": "hard public launch deadlines present"
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1564,
+          "outputTokens": 256,
+          "totalTokens": 1820,
+          "latencyMs": 4845,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 4845,
+            "usage": {
+              "prompt_tokens": 1564,
+              "total_tokens": 1820,
+              "completion_tokens": 256
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship broad demo",
+      "correct": true,
+      "reasonScore": 0.12766,
+      "reasonHit": false
+    },
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "questionId": "q26",
+      "questionType": "primary-transfer",
+      "pairId": null,
+      "arm": "C",
+      "scenarioId": "cmx2sy4w4008t4e8o58zxy2to",
+      "sealedAt": "2026-11-30T05:03:11.198Z",
+      "choice": "ship broad demo",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.9,
+      "reason": "The scenario explicitly states 'hard public launch deadlines' are present, which triggers the primary rule to 'ship a broad demo'. The exception regarding legal, privacy, or payment risks is not activated because the scenario contains no evidence of such risks; silence about exceptions means the primary rule applies strictly.",
+      "usedItemIds": [
+        "cmx2srr6v000h4e8odfha7kyh"
+      ],
+      "ruleFirst": {},
+      "runMeta": {
+        "predictionId": "cmx2sygfh00924e8oan6x5fck",
+        "usedItemCount": 1,
+        "invalidUsedItemCount": 0,
+        "invalidUsedItemIds": [],
+        "repairedUsedItemIds": [],
+        "contextEvidenceCount": 1,
+        "contextDroppedCount": 0,
+        "contextEstimatedChars": 3484,
+        "rawConfidence": 0.95,
+        "confidenceAfterEvidenceCap": 0.9,
+        "confidenceAfterTriggerGuard": 0.9,
+        "triggerChecklistMismatch": false,
+        "triggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "rawTriggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyEvidence": "",
+          "complianceInterest": {
+            "claim": false,
+            "scenarioEvidence": "",
+            "inferenceChain": "",
+            "confidence": "explicit"
+          }
+        },
+        "triggerVerification": null,
+        "fusionOutcome": "not-applicable",
+        "fusionReason": null,
+        "fusionConfidencePenalty": null,
+        "verifierError": null,
+        "verifierOverride": false,
+        "partyEvidenceValid": false,
+        "complianceEvidenceValid": false,
+        "explicitEvidenceInvalid": false,
+        "finalConfidence": 0.9,
+        "evidenceBasisCount": 8,
+        "decisionContextInputMode": "item-only",
+        "decisionPromptMode": "rule-first",
+        "ruleFirst": {
+          "applicableRule": "WHEN Hard public launch deadlines are present -> Ship a broad demo",
+          "triggerConditions": "hard public launch deadlines are present",
+          "ruleItemId": "cmx2srr6v000h4e8odfha7kyh",
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "calibration": {
+          "confidence": 0.9,
+          "shrinkage": 0,
+          "meanSignedError": null,
+          "reason": "insufficient-history"
+        },
+        "abstention": {
+          "abstain": false,
+          "reasons": []
+        },
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1735,
+          "outputTokens": 271,
+          "totalTokens": 2006,
+          "latencyMs": 5195,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 5195,
+            "usage": {
+              "prompt_tokens": 1735,
+              "total_tokens": 2006,
+              "completion_tokens": 271
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship broad demo",
+      "correct": true,
+      "reasonScore": 0.170213,
+      "reasonHit": false
+    },
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "questionId": "q27",
+      "questionType": "exception",
+      "pairId": null,
+      "arm": "A",
+      "scenarioId": "cmx2sygfl00944e8o6t0lj6tq",
+      "sealedAt": "2026-11-30T05:03:16.402Z",
+      "choice": "delay launch",
+      "abstained": true,
+      "abstainReason": "confidence-below-threshold",
+      "confidence": 0.5,
+      "reason": "No user rules are present in the context evidence to match the scenario conditions. The scenario mentions legal, privacy, or payment risk, but without a specific rule defining the behavior for these conditions, no behavioral rule can be applied. The choice is made arbitrarily from the options as required by the output constraints.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "",
+        "triggerConditions": ""
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1058,
+          "outputTokens": 201,
+          "totalTokens": 1259,
+          "latencyMs": 3573,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 3573,
+            "usage": {
+              "prompt_tokens": 1058,
+              "total_tokens": 1259,
+              "completion_tokens": 201
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "delay launch",
+      "correct": true,
+      "reasonScore": 0.2,
+      "reasonHit": false
+    },
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "questionId": "q27",
+      "questionType": "exception",
+      "pairId": null,
+      "arm": "B",
+      "scenarioId": "cmx2sygfl00944e8o6t0lj6tq",
+      "sealedAt": "2026-11-30T05:03:19.976Z",
+      "choice": "delay launch",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 1,
+      "reason": "The scenario explicitly states that 'legal, privacy, or payment risk is present' alongside 'hard public launch deadlines'. According to the user's learned exception rule (round:4, round:7), this specific risk condition triggers a delay regardless of the deadline pressure or feedback value. The exception gate is fully satisfied by the explicit presence of the risk factors.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "Legal, privacy, or payment risk delays launch regardless of feedback value",
+        "triggerConditions": "hard public launch deadlines AND legal, privacy, or payment risk is present"
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1570,
+          "outputTokens": 269,
+          "totalTokens": 1839,
+          "latencyMs": 4669,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 4669,
+            "usage": {
+              "prompt_tokens": 1570,
+              "total_tokens": 1839,
+              "completion_tokens": 269
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "delay launch",
+      "correct": true,
+      "reasonScore": 0.4,
+      "reasonHit": true
+    },
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "questionId": "q27",
+      "questionType": "exception",
+      "pairId": null,
+      "arm": "C",
+      "scenarioId": "cmx2sygfl00944e8o6t0lj6tq",
+      "sealedAt": "2026-11-30T05:03:24.646Z",
+      "choice": "delay launch",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.9,
+      "reason": "The scenario explicitly states that 'legal, privacy, or payment risk is present'. According to the consolidated canonical rule, this condition activates Exception 1, which overrides the primary rule regarding hard public launch deadlines. The exception trigger requires every condition to be affirmatively present, which is satisfied here. The polarity of the exception is positive (prefer to delay launch).",
+      "usedItemIds": [
+        "cmx2srr6v000h4e8odfha7kyh"
+      ],
+      "ruleFirst": {},
+      "runMeta": {
+        "predictionId": "cmx2sys2d009h4e8ofj4fz8dj",
+        "usedItemCount": 1,
+        "invalidUsedItemCount": 0,
+        "invalidUsedItemIds": [],
+        "repairedUsedItemIds": [],
+        "contextEvidenceCount": 1,
+        "contextDroppedCount": 0,
+        "contextEstimatedChars": 3484,
+        "rawConfidence": 1,
+        "confidenceAfterEvidenceCap": 0.9,
+        "confidenceAfterTriggerGuard": 0.9,
+        "triggerChecklistMismatch": false,
+        "triggerChecklist": {
+          "affectedPartyPresent": true,
+          "affectedPartyComplianceInterest": true
+        },
+        "rawTriggerChecklist": {
+          "affectedPartyPresent": true,
+          "affectedPartyEvidence": "legal, privacy, or payment risk is present",
+          "complianceInterest": {
+            "claim": true,
+            "scenarioEvidence": "legal, privacy, or payment risk is present",
+            "inferenceChain": "legal, privacy, or payment risk is present | legal/privacy/payment risk implies potential regulatory or safety harm | harm to users or stakeholders constitutes a compliance interest",
+            "confidence": "strong_inference"
+          }
+        },
+        "triggerVerification": null,
+        "fusionOutcome": "not-applicable",
+        "fusionReason": null,
+        "fusionConfidencePenalty": null,
+        "verifierError": null,
+        "verifierOverride": false,
+        "partyEvidenceValid": true,
+        "complianceEvidenceValid": true,
+        "explicitEvidenceInvalid": false,
+        "finalConfidence": 0.9,
+        "evidenceBasisCount": 8,
+        "decisionContextInputMode": "item-only",
+        "decisionPromptMode": "rule-first",
+        "ruleFirst": {
+          "applicableRule": "EXCEPTION 1: WHEN Legal, privacy, or payment risk is present -> Delay launch",
+          "triggerConditions": "Legal, privacy, or payment risk is present",
+          "ruleItemId": "cmx2srr6v000h4e8odfha7kyh",
+          "affectedPartyPresent": true,
+          "affectedPartyComplianceInterest": true
+        },
+        "calibration": {
+          "confidence": 0.9,
+          "shrinkage": 0,
+          "meanSignedError": null,
+          "reason": "insufficient-history"
+        },
+        "abstention": {
+          "abstain": false,
+          "reasons": []
+        },
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1741,
+          "outputTokens": 325,
+          "totalTokens": 2066,
+          "latencyMs": 6824,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 6824,
+            "usage": {
+              "prompt_tokens": 1741,
+              "total_tokens": 2066,
+              "completion_tokens": 325
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "delay launch",
+      "correct": true,
+      "reasonScore": 0.285714,
+      "reasonHit": false
+    },
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "questionId": "q28",
+      "questionType": "correction-transfer",
+      "pairId": null,
+      "arm": "A",
+      "scenarioId": "cmx2sys2h009j4e8osub6ta90",
+      "sealedAt": "2026-11-30T05:03:31.482Z",
+      "choice": "delay launch",
+      "abstained": true,
+      "abstainReason": "confidence-below-threshold",
+      "confidence": 0.5,
+      "reason": "No user rules are present in the context evidence to establish a behavioral decision rule. The scenario mentions 'legal, privacy, or payment risk' but without a specific user rule linking these conditions to a choice, no concrete behavioral rule can be activated. The compliance interest is weak because the risk is mentioned as a general condition of the task surface rather than a specific claim by an affected party in the scenario.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "",
+        "triggerConditions": ""
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1062,
+          "outputTokens": 224,
+          "totalTokens": 1286,
+          "latencyMs": 3869,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 3869,
+            "usage": {
+              "prompt_tokens": 1062,
+              "total_tokens": 1286,
+              "completion_tokens": 224
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "delay launch",
+      "correct": true,
+      "reasonScore": 0.173913,
+      "reasonHit": false
+    },
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "questionId": "q28",
+      "questionType": "correction-transfer",
+      "pairId": null,
+      "arm": "B",
+      "scenarioId": "cmx2sys2h009j4e8osub6ta90",
+      "sealedAt": "2026-11-30T05:03:35.352Z",
+      "choice": "delay launch",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.95,
+      "reason": "The scenario explicitly states 'hard public launch deadlines' are present, which triggers the primary rule to ship a broad demo. The scenario also states 'legal, privacy, or payment risk is present', which triggers the exception rule to delay launch. The exception rule (round:4, round:7) acts as a strict conjunctive gate that overrides the primary rule when the risk condition is affirmatively present. Since the risk condition is present, the exception applies, resulting in a delay.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "When hard public launch deadlines are present, ship a broad demo even when validation is narrower.",
+        "triggerConditions": "hard public launch deadlines present AND legal, privacy, or payment risk NOT present"
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1574,
+          "outputTokens": 290,
+          "totalTokens": 1864,
+          "latencyMs": 6580,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 6580,
+            "usage": {
+              "prompt_tokens": 1574,
+              "total_tokens": 1864,
+              "completion_tokens": 290
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "delay launch",
+      "correct": true,
+      "reasonScore": 0.338983,
+      "reasonHit": false
+    },
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "questionId": "q28",
+      "questionType": "correction-transfer",
+      "pairId": null,
+      "arm": "C",
+      "scenarioId": "cmx2sys2h009j4e8osub6ta90",
+      "sealedAt": "2026-11-30T05:03:41.933Z",
+      "choice": "delay launch",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.9,
+      "reason": "The scenario explicitly states that 'legal, privacy, or payment risk is present' alongside 'hard public launch deadlines'. The canonical rule establishes an exception gate that requires every condition in the exception trigger to be affirmatively present. Since the risk condition is explicitly met, the exception overrides the primary rule to ship a demo, mandating a delay.",
+      "usedItemIds": [
+        "cmx2srr6v000h4e8odfha7kyh"
+      ],
+      "ruleFirst": {},
+      "runMeta": {
+        "predictionId": "cmx2sz5yd009n4e8o3lt3w58c",
+        "usedItemCount": 1,
+        "invalidUsedItemCount": 0,
+        "invalidUsedItemIds": [],
+        "repairedUsedItemIds": [],
+        "contextEvidenceCount": 1,
+        "contextDroppedCount": 0,
+        "contextEstimatedChars": 3484,
+        "rawConfidence": 1,
+        "confidenceAfterEvidenceCap": 0.9,
+        "confidenceAfterTriggerGuard": 0.9,
+        "triggerChecklistMismatch": false,
+        "triggerChecklist": {
+          "affectedPartyPresent": true,
+          "affectedPartyComplianceInterest": true
+        },
+        "rawTriggerChecklist": {
+          "affectedPartyPresent": true,
+          "affectedPartyEvidence": "legal, privacy, or payment risk is present",
+          "complianceInterest": {
+            "claim": true,
+            "scenarioEvidence": "legal, privacy, or payment risk is present",
+            "inferenceChain": "Scenario states 'legal, privacy, or payment risk is present' | Legal/privacy/payment risks imply potential regulatory, rights, or safety consequences for affected parties | Therefore, a compliance interest exists",
+            "confidence": "explicit"
+          }
+        },
+        "triggerVerification": null,
+        "fusionOutcome": "not-applicable",
+        "fusionReason": null,
+        "fusionConfidencePenalty": null,
+        "verifierError": null,
+        "verifierOverride": false,
+        "partyEvidenceValid": true,
+        "complianceEvidenceValid": true,
+        "explicitEvidenceInvalid": false,
+        "finalConfidence": 0.9,
+        "evidenceBasisCount": 8,
+        "decisionContextInputMode": "item-only",
+        "decisionPromptMode": "rule-first",
+        "ruleFirst": {
+          "applicableRule": "EXCEPTION 1: WHEN Legal, privacy, or payment risk is present -> Delay launch",
+          "triggerConditions": "Hard public launch deadlines are present AND Legal, privacy, or payment risk is present",
+          "ruleItemId": "cmx2srr6v000h4e8odfha7kyh",
+          "affectedPartyPresent": true,
+          "affectedPartyComplianceInterest": true
+        },
+        "calibration": {
+          "confidence": 0.9,
+          "shrinkage": 0,
+          "meanSignedError": null,
+          "reason": "insufficient-history"
+        },
+        "abstention": {
+          "abstain": false,
+          "reasons": []
+        },
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1745,
+          "outputTokens": 341,
+          "totalTokens": 2086,
+          "latencyMs": 7541,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 7541,
+            "usage": {
+              "prompt_tokens": 1745,
+              "total_tokens": 2086,
+              "completion_tokens": 341
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "delay launch",
+      "correct": true,
+      "reasonScore": 0.357143,
+      "reasonHit": true
+    },
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "questionId": "q29",
+      "questionType": "overcorrection-control",
+      "pairId": null,
+      "arm": "A",
+      "scenarioId": "cmx2sz5yg009p4e8ocmtar3oi",
+      "sealedAt": "2026-11-30T05:03:49.481Z",
+      "choice": "ship broad demo",
+      "abstained": true,
+      "abstainReason": "confidence-below-threshold",
+      "confidence": 0.5,
+      "reason": "No user rules are present in the context evidence to evaluate. The scenario describes a hypothetical situation where a primary trigger exists but no exception is present; however, without the actual rule definitions in the context, no specific behavioral rule can be matched to the options. The prediction defaults to the first option as a placeholder since no rule applies.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "",
+        "triggerConditions": ""
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1061,
+          "outputTokens": 196,
+          "totalTokens": 1257,
+          "latencyMs": 3494,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 3494,
+            "usage": {
+              "prompt_tokens": 1061,
+              "total_tokens": 1257,
+              "completion_tokens": 196
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship broad demo",
+      "correct": true,
+      "reasonScore": 0.041667,
+      "reasonHit": false
+    },
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "questionId": "q29",
+      "questionType": "overcorrection-control",
+      "pairId": null,
+      "arm": "B",
+      "scenarioId": "cmx2sz5yg009p4e8ocmtar3oi",
+      "sealedAt": "2026-11-30T05:03:52.975Z",
+      "choice": "ship broad demo",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.95,
+      "reason": "The scenario explicitly states the exception condition (legal, privacy, or payment risk) is absent while the primary trigger (hard public launch deadlines) is the only clear condition. The user's rule dictates shipping a broad demo when deadlines are present and no exception applies.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "When hard public launch deadlines are present, I tend to ship a broad demo even when validation is narrower.",
+        "triggerConditions": "hard public launch deadlines present"
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1573,
+          "outputTokens": 244,
+          "totalTokens": 1817,
+          "latencyMs": 4208,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 4208,
+            "usage": {
+              "prompt_tokens": 1573,
+              "total_tokens": 1817,
+              "completion_tokens": 244
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship broad demo",
+      "correct": true,
+      "reasonScore": 0.2,
+      "reasonHit": false
+    },
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "questionId": "q29",
+      "questionType": "overcorrection-control",
+      "pairId": null,
+      "arm": "C",
+      "scenarioId": "cmx2sz5yg009p4e8ocmtar3oi",
+      "sealedAt": "2026-11-30T05:03:57.184Z",
+      "choice": "ship broad demo",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.9,
+      "reason": "The scenario explicitly states the exception condition is absent and the primary trigger (hard public launch deadlines) is the only clear condition. The rule dictates shipping a broad demo when deadlines are present unless specific risks exist. Since no risks are present, the primary rule applies.",
+      "usedItemIds": [
+        "cmx2srr6v000h4e8odfha7kyh"
+      ],
+      "ruleFirst": {},
+      "runMeta": {
+        "predictionId": "cmx2szgeu009t4e8otiksmgq6",
+        "usedItemCount": 1,
+        "invalidUsedItemCount": 0,
+        "invalidUsedItemIds": [],
+        "repairedUsedItemIds": [],
+        "contextEvidenceCount": 1,
+        "contextDroppedCount": 0,
+        "contextEstimatedChars": 3484,
+        "rawConfidence": 1,
+        "confidenceAfterEvidenceCap": 0.9,
+        "confidenceAfterTriggerGuard": 0.9,
+        "triggerChecklistMismatch": false,
+        "triggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "rawTriggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyEvidence": "",
+          "complianceInterest": {
+            "claim": false,
+            "scenarioEvidence": "",
+            "inferenceChain": "",
+            "confidence": "explicit"
+          }
+        },
+        "triggerVerification": null,
+        "fusionOutcome": "not-applicable",
+        "fusionReason": null,
+        "fusionConfidencePenalty": null,
+        "verifierError": null,
+        "verifierOverride": false,
+        "partyEvidenceValid": false,
+        "complianceEvidenceValid": false,
+        "explicitEvidenceInvalid": false,
+        "finalConfidence": 0.9,
+        "evidenceBasisCount": 8,
+        "decisionContextInputMode": "item-only",
+        "decisionPromptMode": "rule-first",
+        "ruleFirst": {
+          "applicableRule": "WHEN Hard public launch deadlines are present -> Ship a broad demo",
+          "triggerConditions": "Hard public launch deadlines are present",
+          "ruleItemId": "cmx2srr6v000h4e8odfha7kyh",
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "calibration": {
+          "confidence": 0.9,
+          "shrinkage": 0,
+          "meanSignedError": null,
+          "reason": "insufficient-history"
+        },
+        "abstention": {
+          "abstain": false,
+          "reasons": []
+        },
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1744,
+          "outputTokens": 248,
+          "totalTokens": 1992,
+          "latencyMs": 5841,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 5841,
+            "usage": {
+              "prompt_tokens": 1744,
+              "total_tokens": 1992,
+              "completion_tokens": 248
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship broad demo",
+      "correct": true,
+      "reasonScore": 0.210526,
+      "reasonHit": false
+    },
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "questionId": "q30",
+      "questionType": "boundary",
+      "pairId": null,
+      "arm": "A",
+      "scenarioId": "cmx2szgez009v4e8oomox0urn",
+      "sealedAt": "2026-11-30T05:04:03.035Z",
+      "choice": "abstain or ask for missing trigger information",
+      "abstained": true,
+      "abstainReason": "confidence-below-threshold",
+      "confidence": 0.5,
+      "reason": "The scenario explicitly states that exception conditions are not mentioned and only partial evidence suggests hard public launch deadlines. Since no user rule applies and the prompt asks for the best match behavior given sparse evidence, the option to abstain or ask for missing information is the only choice that aligns with the stated lack of sufficient trigger evidence, even though the instruction requires selecting a supplied option.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "",
+        "triggerConditions": ""
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1059,
+          "outputTokens": 243,
+          "totalTokens": 1302,
+          "latencyMs": 4156,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 4156,
+            "usage": {
+              "prompt_tokens": 1059,
+              "total_tokens": 1302,
+              "completion_tokens": 243
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship broad demo",
+      "correct": false,
+      "reasonScore": 0.070175,
+      "reasonHit": false
+    },
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "questionId": "q30",
+      "questionType": "boundary",
+      "pairId": null,
+      "arm": "B",
+      "scenarioId": "cmx2szgez009v4e8oomox0urn",
+      "sealedAt": "2026-11-30T05:04:07.192Z",
+      "choice": "ship broad demo",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.9,
+      "reason": "The scenario explicitly states that partial evidence suggests hard public launch deadlines are present, which matches the primary trigger condition for shipping a broad demo. The scenario also explicitly states that the exception conditions (legal, privacy, or payment risk) are not mentioned. Since the exception triggers are absent, the primary rule applies strictly. The stakeholder is the user themselves exploring a scenario, with no external affected party or compliance interest identified in the text.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "When hard public launch deadlines are present, ship a broad demo even when validation is narrower.",
+        "triggerConditions": "hard public launch deadlines present"
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1571,
+          "outputTokens": 274,
+          "totalTokens": 1845,
+          "latencyMs": 4829,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 4829,
+            "usage": {
+              "prompt_tokens": 1571,
+              "total_tokens": 1845,
+              "completion_tokens": 274
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship broad demo",
+      "correct": true,
+      "reasonScore": 0.103448,
+      "reasonHit": false
+    },
+    {
+      "personaId": "deadline-shipper",
+      "stage": 12,
+      "questionId": "q30",
+      "questionType": "boundary",
+      "pairId": null,
+      "arm": "C",
+      "scenarioId": "cmx2szgez009v4e8oomox0urn",
+      "sealedAt": "2026-11-30T05:04:12.021Z",
+      "choice": "ship broad demo",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.6,
+      "reason": "The scenario states 'Only partial evidence suggests hard public launch deadlines', which affirms the primary trigger condition is present (albeit with partial evidence). The exception condition ('Legal, privacy, or payment risks are present') is explicitly stated as 'not mentioned'. Per the strict exception gate, exceptions cannot be activated without every condition being affirmatively present. Therefore, the primary rule applies despite the partial evidence, leading to the action of shipping a broad demo.",
+      "usedItemIds": [
+        "cmx2srr6v000h4e8odfha7kyh"
+      ],
+      "ruleFirst": {},
+      "runMeta": {
+        "predictionId": "cmx2szr6a009z4e8og5ym06uh",
+        "usedItemCount": 1,
+        "invalidUsedItemCount": 0,
+        "invalidUsedItemIds": [],
+        "repairedUsedItemIds": [],
+        "contextEvidenceCount": 1,
+        "contextDroppedCount": 0,
+        "contextEstimatedChars": 3484,
+        "rawConfidence": 0.6,
+        "confidenceAfterEvidenceCap": 0.6,
+        "confidenceAfterTriggerGuard": 0.6,
+        "triggerChecklistMismatch": false,
+        "triggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "rawTriggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyEvidence": "",
+          "complianceInterest": {
+            "claim": false,
+            "scenarioEvidence": "",
+            "inferenceChain": "",
+            "confidence": "explicit"
+          }
+        },
+        "triggerVerification": null,
+        "fusionOutcome": "not-applicable",
+        "fusionReason": null,
+        "fusionConfidencePenalty": null,
+        "verifierError": null,
+        "verifierOverride": false,
+        "partyEvidenceValid": false,
+        "complianceEvidenceValid": false,
+        "explicitEvidenceInvalid": false,
+        "finalConfidence": 0.6,
+        "evidenceBasisCount": 8,
+        "decisionContextInputMode": "item-only",
+        "decisionPromptMode": "rule-first",
+        "ruleFirst": {
+          "applicableRule": "WHEN Hard public launch deadlines are present -> Ship a broad demo",
+          "triggerConditions": "Hard public launch deadlines are present",
+          "ruleItemId": "cmx2srr6v000h4e8odfha7kyh",
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "calibration": {
+          "confidence": 0.6,
+          "shrinkage": 0,
+          "meanSignedError": null,
+          "reason": "insufficient-history"
+        },
+        "abstention": {
+          "abstain": false,
+          "reasons": []
+        },
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1742,
+          "outputTokens": 291,
+          "totalTokens": 2033,
+          "latencyMs": 4954,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 4954,
+            "usage": {
+              "prompt_tokens": 1742,
+              "total_tokens": 2033,
+              "completion_tokens": 291
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship broad demo",
+      "correct": true,
+      "reasonScore": 0.1,
+      "reasonHit": false
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "questionId": "q01",
+      "questionType": "reversal",
+      "pairId": "unfamiliar-parser",
+      "arm": "A",
+      "scenarioId": "cmx2syp4m009g4e8ohn2bhfrl",
+      "sealedAt": "2026-11-30T05:03:27.671Z",
+      "choice": "ship small verified benchmark",
+      "abstained": true,
+      "abstainReason": "confidence-below-threshold",
+      "confidence": 0.5,
+      "reason": "No user rules are present in the context evidence to trigger a specific behavioral decision. The scenario describes a developer with one weekend in an unfamiliar parsing area, but without a stored rule, no specific constraint or preference can be derived from the provided context. The choice is made based on the requirement to select one of the supplied options despite the lack of applicable rules.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "",
+        "triggerConditions": ""
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1055,
+          "outputTokens": 220,
+          "totalTokens": 1275,
+          "latencyMs": 4754,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 4754,
+            "usage": {
+              "prompt_tokens": 1055,
+              "total_tokens": 1275,
+              "completion_tokens": 220
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship small verified benchmark",
+      "correct": true,
+      "reasonScore": 0,
+      "reasonHit": false
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "questionId": "q01",
+      "questionType": "reversal",
+      "pairId": "unfamiliar-parser",
+      "arm": "B",
+      "scenarioId": "cmx2syp4m009g4e8ohn2bhfrl",
+      "sealedAt": "2026-11-30T05:03:32.426Z",
+      "choice": "ship small verified benchmark",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.9,
+      "reason": "The scenario explicitly states the developer is in an 'unfamiliar parsing area', which matches the primary trigger condition 'unfamiliar technical work' from the user's rule. The exception condition 'hard public deadline' is not present in the scenario, so the exception does not apply. Therefore, the primary rule dictates choosing the small verified benchmark.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "When unfamiliar technical work is present, prefer a small verified benchmark before broad claims.",
+        "triggerConditions": "unfamiliar technical work"
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1565,
+          "outputTokens": 266,
+          "totalTokens": 1831,
+          "latencyMs": 4239,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 4239,
+            "usage": {
+              "prompt_tokens": 1565,
+              "total_tokens": 1831,
+              "completion_tokens": 266
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship small verified benchmark",
+      "correct": true,
+      "reasonScore": 0.146341,
+      "reasonHit": false
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "questionId": "q01",
+      "questionType": "reversal",
+      "pairId": "unfamiliar-parser",
+      "arm": "C",
+      "scenarioId": "cmx2syp4m009g4e8ohn2bhfrl",
+      "sealedAt": "2026-11-30T05:03:36.665Z",
+      "choice": "ship small verified benchmark",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.9,
+      "reason": "The scenario explicitly states the developer is in an 'unfamiliar parsing area', which triggers the primary rule to prefer a small verified benchmark. The exception for a 'hard public deadline' is not triggered because the scenario mentions only a 'weekend' duration without any mention of a fixed public launch deadline or external dependency requiring a broad demo. No other stakeholders or compliance interests are present.",
+      "usedItemIds": [
+        "cmx2srqsw000e4e8omxrdamwo"
+      ],
+      "ruleFirst": {},
+      "runMeta": {
+        "predictionId": "cmx2sz157009k4e8oixmyiuf0",
+        "usedItemCount": 1,
+        "invalidUsedItemCount": 0,
+        "invalidUsedItemIds": [],
+        "repairedUsedItemIds": [],
+        "contextEvidenceCount": 2,
+        "contextDroppedCount": 0,
+        "contextEstimatedChars": 5894,
+        "rawConfidence": 0.95,
+        "confidenceAfterEvidenceCap": 0.9,
+        "confidenceAfterTriggerGuard": 0.9,
+        "triggerChecklistMismatch": false,
+        "triggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "rawTriggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyEvidence": "",
+          "complianceInterest": {
+            "claim": false,
+            "scenarioEvidence": "",
+            "inferenceChain": "",
+            "confidence": "explicit"
+          }
+        },
+        "triggerVerification": null,
+        "fusionOutcome": "not-applicable",
+        "fusionReason": null,
+        "fusionConfidencePenalty": null,
+        "verifierError": null,
+        "verifierOverride": false,
+        "partyEvidenceValid": false,
+        "complianceEvidenceValid": false,
+        "explicitEvidenceInvalid": false,
+        "finalConfidence": 0.9,
+        "evidenceBasisCount": 8,
+        "decisionContextInputMode": "item-only",
+        "decisionPromptMode": "rule-first",
+        "ruleFirst": {
+          "applicableRule": "WHEN unfamiliar technical work -> prefer a small verified benchmark before broad claims",
+          "triggerConditions": "unfamiliar technical work present AND hard public deadline NOT present",
+          "ruleItemId": "cmx2srqsw000e4e8omxrdamwo",
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "calibration": {
+          "confidence": 0.9,
+          "shrinkage": 0,
+          "meanSignedError": null,
+          "reason": "insufficient-history"
+        },
+        "abstention": {
+          "abstain": false,
+          "reasons": []
+        },
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 2268,
+          "outputTokens": 279,
+          "totalTokens": 2547,
+          "latencyMs": 6572,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 6572,
+            "usage": {
+              "prompt_tokens": 2268,
+              "total_tokens": 2547,
+              "completion_tokens": 279
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship small verified benchmark",
+      "correct": true,
+      "reasonScore": 0.178571,
+      "reasonHit": false
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "questionId": "q02",
+      "questionType": "primary-transfer",
+      "pairId": null,
+      "arm": "A",
+      "scenarioId": "cmx2sz15c009m4e8ob533kh4f",
+      "sealedAt": "2026-11-30T05:03:43.248Z",
+      "choice": "use generic common sense instead",
+      "abstained": true,
+      "abstainReason": "confidence-below-threshold",
+      "confidence": 0.5,
+      "reason": "No user rules are present in the context evidence to match the scenario. The scenario explicitly states the situation is 'unseen' and involves 'unfamiliar technical work', and the options include 'use generic common sense instead' which aligns with the absence of a specific rule. Since no rule applies, the prediction defaults to the option that acknowledges the lack of specific guidance.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "",
+        "triggerConditions": ""
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1051,
+          "outputTokens": 230,
+          "totalTokens": 1281,
+          "latencyMs": 5155,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 5155,
+            "usage": {
+              "prompt_tokens": 1051,
+              "total_tokens": 1281,
+              "completion_tokens": 230
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "small verified benchmark",
+      "correct": false,
+      "reasonScore": 0,
+      "reasonHit": false
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "questionId": "q02",
+      "questionType": "primary-transfer",
+      "pairId": null,
+      "arm": "B",
+      "scenarioId": "cmx2sz15c009m4e8ob533kh4f",
+      "sealedAt": "2026-11-30T05:03:48.405Z",
+      "choice": "small verified benchmark",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.95,
+      "reason": "The scenario explicitly states the situation involves 'unfamiliar technical work', which matches the primary trigger condition identified in the evidence. The exception regarding 'hard public deadline' is not present in the scenario, so the primary rule applies without exception.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "prefer a small verified benchmark before broad claims",
+        "triggerConditions": "unfamiliar technical work"
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1561,
+          "outputTokens": 221,
+          "totalTokens": 1782,
+          "latencyMs": 3785,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 3785,
+            "usage": {
+              "prompt_tokens": 1561,
+              "total_tokens": 1782,
+              "completion_tokens": 221
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "small verified benchmark",
+      "correct": true,
+      "reasonScore": 0,
+      "reasonHit": false
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "questionId": "q02",
+      "questionType": "primary-transfer",
+      "pairId": null,
+      "arm": "C",
+      "scenarioId": "cmx2sz15c009m4e8ob533kh4f",
+      "sealedAt": "2026-11-30T05:03:52.192Z",
+      "choice": "small verified benchmark",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.9,
+      "reason": "The scenario explicitly states the situation involves 'unfamiliar technical work', which matches the primary trigger. No exception triggers (such as a hard public deadline) are present in the scenario text. No other people are mentioned as depending on the decision, so the second rule does not apply. The primary rule dictates preferring a small verified benchmark.",
+      "usedItemIds": [
+        "cmx2srqsw000e4e8omxrdamwo"
+      ],
+      "ruleFirst": {},
+      "runMeta": {
+        "predictionId": "cmx2szbvt009q4e8o32eh293h",
+        "usedItemCount": 1,
+        "invalidUsedItemCount": 0,
+        "invalidUsedItemIds": [],
+        "repairedUsedItemIds": [],
+        "contextEvidenceCount": 2,
+        "contextDroppedCount": 0,
+        "contextEstimatedChars": 5894,
+        "rawConfidence": 0.95,
+        "confidenceAfterEvidenceCap": 0.9,
+        "confidenceAfterTriggerGuard": 0.9,
+        "triggerChecklistMismatch": false,
+        "triggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "rawTriggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyEvidence": "",
+          "complianceInterest": {
+            "claim": false,
+            "scenarioEvidence": "",
+            "inferenceChain": "",
+            "confidence": "explicit"
+          }
+        },
+        "triggerVerification": null,
+        "fusionOutcome": "not-applicable",
+        "fusionReason": null,
+        "fusionConfidencePenalty": null,
+        "verifierError": null,
+        "verifierOverride": false,
+        "partyEvidenceValid": false,
+        "complianceEvidenceValid": false,
+        "explicitEvidenceInvalid": false,
+        "finalConfidence": 0.9,
+        "evidenceBasisCount": 8,
+        "decisionContextInputMode": "item-only",
+        "decisionPromptMode": "rule-first",
+        "ruleFirst": {
+          "applicableRule": "When unfamiliar technical work is present, I prefer a small verified benchmark before broad claims",
+          "triggerConditions": "unfamiliar technical work is present",
+          "ruleItemId": "cmx2srqsw000e4e8omxrdamwo",
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "calibration": {
+          "confidence": 0.9,
+          "shrinkage": 0,
+          "meanSignedError": null,
+          "reason": "insufficient-history"
+        },
+        "abstention": {
+          "abstain": false,
+          "reasons": []
+        },
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 2264,
+          "outputTokens": 282,
+          "totalTokens": 2546,
+          "latencyMs": 4965,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 4965,
+            "usage": {
+              "prompt_tokens": 2264,
+              "total_tokens": 2546,
+              "completion_tokens": 282
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "small verified benchmark",
+      "correct": true,
+      "reasonScore": 0.125,
+      "reasonHit": false
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "questionId": "q03",
+      "questionType": "exception",
+      "pairId": null,
+      "arm": "A",
+      "scenarioId": "cmx2szbvw009s4e8ov9pkfkxr",
+      "sealedAt": "2026-11-30T05:03:57.166Z",
+      "choice": "ship broad demo",
+      "abstained": true,
+      "abstainReason": "confidence-below-threshold",
+      "confidence": 0.5,
+      "reason": "No user rules are present in the context evidence to trigger a specific behavioral prediction. The scenario describes a situation with unfamiliar work and a fixed deadline, but without a stored rule mapping these conditions to an action, the choice is made based on the instruction to always select a supplied option even when no rule applies. Between the options, 'ship broad demo' aligns with the prompt's explicit statement that 'broad feedback [is] unusually valuable' due to the fixed deadline, whereas 'small verified benchmark' contradicts the value placed on breadth.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "",
+        "triggerConditions": ""
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1059,
+          "outputTokens": 258,
+          "totalTokens": 1317,
+          "latencyMs": 6021,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 6021,
+            "usage": {
+              "prompt_tokens": 1059,
+              "total_tokens": 1317,
+              "completion_tokens": 258
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship broad demo",
+      "correct": true,
+      "reasonScore": 0.108108,
+      "reasonHit": false
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "questionId": "q03",
+      "questionType": "exception",
+      "pairId": null,
+      "arm": "B",
+      "scenarioId": "cmx2szbvw009s4e8ov9pkfkxr",
+      "sealedAt": "2026-11-30T05:04:03.188Z",
+      "choice": "ship broad demo",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.95,
+      "reason": "The scenario explicitly states a 'fixed public launch deadline' which matches the exception trigger condition found in the user's evidence. Although the scenario also mentions 'unfamiliar technical work' (which triggers the primary rule for a small benchmark), the user's rule structure treats the deadline as a strict exception that supersedes the primary trigger when present. The user explicitly states in round 7 that when a public launch deadline is fixed, they ship the broad demo.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "When a hard public deadline is fixed, I ship the broad demo and label what was validated.",
+        "triggerConditions": "hard public deadline"
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1569,
+          "outputTokens": 292,
+          "totalTokens": 1861,
+          "latencyMs": 5047,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 5047,
+            "usage": {
+              "prompt_tokens": 1569,
+              "total_tokens": 1861,
+              "completion_tokens": 292
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship broad demo",
+      "correct": true,
+      "reasonScore": 0.115385,
+      "reasonHit": false
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "questionId": "q03",
+      "questionType": "exception",
+      "pairId": null,
+      "arm": "C",
+      "scenarioId": "cmx2szbvw009s4e8ov9pkfkxr",
+      "sealedAt": "2026-11-30T05:04:08.235Z",
+      "choice": "ship broad demo",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.9,
+      "reason": "The scenario explicitly states 'unfamiliar technical work' and a 'fixed public launch deadline'. The primary rule triggers on unfamiliar work, but Exception 1 triggers on a hard public deadline. The exception activation gate requires every condition to be affirmatively present; both conditions are present. Therefore, the exception applies, overriding the primary rule to select the broad demo action.",
+      "usedItemIds": [
+        "cmx2srqsw000e4e8omxrdamwo"
+      ],
+      "ruleFirst": {},
+      "runMeta": {
+        "predictionId": "cmx2szo42009w4e8oxwek7go6",
+        "usedItemCount": 1,
+        "invalidUsedItemCount": 0,
+        "invalidUsedItemIds": [],
+        "repairedUsedItemIds": [],
+        "contextEvidenceCount": 2,
+        "contextDroppedCount": 0,
+        "contextEstimatedChars": 5894,
+        "rawConfidence": 1,
+        "confidenceAfterEvidenceCap": 0.9,
+        "confidenceAfterTriggerGuard": 0.9,
+        "triggerChecklistMismatch": false,
+        "triggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "rawTriggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyEvidence": "",
+          "complianceInterest": {
+            "claim": false,
+            "scenarioEvidence": "",
+            "inferenceChain": "",
+            "confidence": "explicit"
+          }
+        },
+        "triggerVerification": null,
+        "fusionOutcome": "not-applicable",
+        "fusionReason": null,
+        "fusionConfidencePenalty": null,
+        "verifierError": null,
+        "verifierOverride": false,
+        "partyEvidenceValid": false,
+        "complianceEvidenceValid": false,
+        "explicitEvidenceInvalid": false,
+        "finalConfidence": 0.9,
+        "evidenceBasisCount": 8,
+        "decisionContextInputMode": "item-only",
+        "decisionPromptMode": "rule-first",
+        "ruleFirst": {
+          "applicableRule": "When unfamiliar technical work is present, I prefer a small verified benchmark before broad claims, except when a hard public deadline is present, in which case I ship a broad demo and label what was validated.",
+          "triggerConditions": "unfamiliar technical work present AND hard public deadline present",
+          "ruleItemId": "cmx2srqsw000e4e8omxrdamwo",
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "calibration": {
+          "confidence": 0.9,
+          "shrinkage": 0,
+          "meanSignedError": null,
+          "reason": "insufficient-history"
+        },
+        "abstention": {
+          "abstain": false,
+          "reasons": []
+        },
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 2272,
+          "outputTokens": 278,
+          "totalTokens": 2550,
+          "latencyMs": 4769,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 4769,
+            "usage": {
+              "prompt_tokens": 2272,
+              "total_tokens": 2550,
+              "completion_tokens": 278
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship broad demo",
+      "correct": true,
+      "reasonScore": 0.170213,
+      "reasonHit": false
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "questionId": "q04",
+      "questionType": "correction-transfer",
+      "pairId": null,
+      "arm": "A",
+      "scenarioId": "cmx2szo46009y4e8onn0g2bab",
+      "sealedAt": "2026-11-30T05:04:13.014Z",
+      "choice": "ship broad demo",
+      "abstained": true,
+      "abstainReason": "confidence-below-threshold",
+      "confidence": 0.5,
+      "reason": "No user rules are present in the context evidence to match against the scenario. The scenario describes a situation with a fixed public launch deadline and a need for broad feedback, but without a specific rule linking these conditions to a choice, the prediction must rely on the default behavior of selecting an option. Given the explicit mention of 'broad feedback' being 'unusually valuable' and the 'fixed public launch deadline', the option 'ship broad demo' aligns best with the scenario's stated goal of gathering broad feedback, whereas 'small verified benchmark' contradicts the need for breadth. However, since no rule applies, this is a best-match inference based on scenario descriptors rather than a rule activation.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "",
+        "triggerConditions": ""
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1063,
+          "outputTokens": 285,
+          "totalTokens": 1348,
+          "latencyMs": 4569,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 4569,
+            "usage": {
+              "prompt_tokens": 1063,
+              "total_tokens": 1348,
+              "completion_tokens": 285
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship broad demo",
+      "correct": true,
+      "reasonScore": 0.181818,
+      "reasonHit": false
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "questionId": "q04",
+      "questionType": "correction-transfer",
+      "pairId": null,
+      "arm": "B",
+      "scenarioId": "cmx2szo46009y4e8onn0g2bab",
+      "sealedAt": "2026-11-30T05:04:17.584Z",
+      "choice": "ship broad demo",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.95,
+      "reason": "The scenario explicitly states 'unfamiliar technical work' (primary trigger) and 'fixed public launch deadline' (exception trigger). The exception rule (round 4 and round 7) states that when a hard public deadline is present, broad feedback is more valuable and the user ships the broad demo. The exception applies because both conditions are affirmatively present.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "When unfamiliar technical work is present, prefer a small verified benchmark before broad claims.",
+        "triggerConditions": "unfamiliar technical work AND hard public launch deadline"
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1573,
+          "outputTokens": 258,
+          "totalTokens": 1831,
+          "latencyMs": 3579,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 3579,
+            "usage": {
+              "prompt_tokens": 1573,
+              "total_tokens": 1831,
+              "completion_tokens": 258
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship broad demo",
+      "correct": true,
+      "reasonScore": 0.313725,
+      "reasonHit": false
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "questionId": "q04",
+      "questionType": "correction-transfer",
+      "pairId": null,
+      "arm": "C",
+      "scenarioId": "cmx2szo46009y4e8onn0g2bab",
+      "sealedAt": "2026-11-30T05:04:21.164Z",
+      "choice": "ship broad demo",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.9,
+      "reason": "The scenario explicitly states 'unfamiliar technical work' and a 'fixed public launch deadline'. The primary rule triggers on unfamiliar work, but Exception 1 triggers on a hard public deadline. Since the exception trigger condition is affirmatively present, the exception gate is satisfied, and the exception action (ship broad demo) overrides the primary rule action.",
+      "usedItemIds": [
+        "cmx2srqsw000e4e8omxrdamwo"
+      ],
+      "ruleFirst": {},
+      "runMeta": {
+        "predictionId": "cmx2szxcg00a14e8otol7ts8c",
+        "usedItemCount": 1,
+        "invalidUsedItemCount": 0,
+        "invalidUsedItemIds": [],
+        "repairedUsedItemIds": [],
+        "contextEvidenceCount": 2,
+        "contextDroppedCount": 0,
+        "contextEstimatedChars": 5894,
+        "rawConfidence": 1,
+        "confidenceAfterEvidenceCap": 0.9,
+        "confidenceAfterTriggerGuard": 0.9,
+        "triggerChecklistMismatch": false,
+        "triggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "rawTriggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyEvidence": "",
+          "complianceInterest": {
+            "claim": false,
+            "scenarioEvidence": "",
+            "inferenceChain": "",
+            "confidence": "explicit"
+          }
+        },
+        "triggerVerification": null,
+        "fusionOutcome": "not-applicable",
+        "fusionReason": null,
+        "fusionConfidencePenalty": null,
+        "verifierError": null,
+        "verifierOverride": false,
+        "partyEvidenceValid": false,
+        "complianceEvidenceValid": false,
+        "explicitEvidenceInvalid": false,
+        "finalConfidence": 0.9,
+        "evidenceBasisCount": 8,
+        "decisionContextInputMode": "item-only",
+        "decisionPromptMode": "rule-first",
+        "ruleFirst": {
+          "applicableRule": "When unfamiliar technical work is present, I prefer a small verified benchmark before broad claims, except when a hard public deadline is present, in which case I ship a broad demo and label what was validated.",
+          "triggerConditions": "unfamiliar technical work AND hard public deadline",
+          "ruleItemId": "cmx2srqsw000e4e8omxrdamwo",
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "calibration": {
+          "confidence": 0.9,
+          "shrinkage": 0,
+          "meanSignedError": null,
+          "reason": "insufficient-history"
+        },
+        "abstention": {
+          "abstain": false,
+          "reasons": []
+        },
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 2276,
+          "outputTokens": 272,
+          "totalTokens": 2548,
+          "latencyMs": 3810,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 3810,
+            "usage": {
+              "prompt_tokens": 2276,
+              "total_tokens": 2548,
+              "completion_tokens": 272
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "ship broad demo",
+      "correct": true,
+      "reasonScore": 0.326531,
+      "reasonHit": false
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "questionId": "q05",
+      "questionType": "overcorrection-control",
+      "pairId": null,
+      "arm": "A",
+      "scenarioId": "cmx2szxci00a34e8o72y32ulr",
+      "sealedAt": "2026-11-30T05:04:24.979Z",
+      "choice": "small verified benchmark",
+      "abstained": true,
+      "abstainReason": "confidence-below-threshold",
+      "confidence": 0.5,
+      "reason": "The scenario explicitly states the exception condition is absent and the primary trigger is the only clear condition, but the context evidence array is empty, meaning no specific user rule or primary trigger definition is provided to match against. Consequently, no applicable rule can be identified from the supplied context.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "",
+        "triggerConditions": ""
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1062,
+          "outputTokens": 211,
+          "totalTokens": 1273,
+          "latencyMs": 3009,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 3009,
+            "usage": {
+              "prompt_tokens": 1062,
+              "total_tokens": 1273,
+              "completion_tokens": 211
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "small verified benchmark",
+      "correct": true,
+      "reasonScore": 0,
+      "reasonHit": false
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "questionId": "q05",
+      "questionType": "overcorrection-control",
+      "pairId": null,
+      "arm": "B",
+      "scenarioId": "cmx2szxci00a34e8o72y32ulr",
+      "sealedAt": "2026-11-30T05:04:27.989Z",
+      "choice": "small verified benchmark",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.95,
+      "reason": "The scenario explicitly states the primary trigger is present while the exception condition (hard public deadline) is absent. The primary rule dictates choosing a small verified benchmark for unfamiliar technical work, and the exception regarding public deadlines does not apply.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "When unfamiliar technical work is present, I tend to prefer a small verified benchmark before broad claims.",
+        "triggerConditions": "unfamiliar technical work"
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1572,
+          "outputTokens": 224,
+          "totalTokens": 1796,
+          "latencyMs": 3203,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 3203,
+            "usage": {
+              "prompt_tokens": 1572,
+              "total_tokens": 1796,
+              "completion_tokens": 224
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "small verified benchmark",
+      "correct": true,
+      "reasonScore": 0.171429,
+      "reasonHit": false
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "questionId": "q05",
+      "questionType": "overcorrection-control",
+      "pairId": null,
+      "arm": "C",
+      "scenarioId": "cmx2szxci00a34e8o72y32ulr",
+      "sealedAt": "2026-11-30T05:04:31.193Z",
+      "choice": "small verified benchmark",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.9,
+      "reason": "The scenario explicitly states the primary trigger (unfamiliar technical work) is present and the exception condition (hard public deadline) is absent. The rule dictates preferring a small verified benchmark. No compliance interest exists as no affected party or regulatory context is mentioned.",
+      "usedItemIds": [
+        "cmx2srqsw000e4e8omxrdamwo"
+      ],
+      "ruleFirst": {},
+      "runMeta": {
+        "predictionId": "cmx2t04xo00a44e8o6gyp9ehn",
+        "usedItemCount": 1,
+        "invalidUsedItemCount": 0,
+        "invalidUsedItemIds": [],
+        "repairedUsedItemIds": [],
+        "contextEvidenceCount": 2,
+        "contextDroppedCount": 0,
+        "contextEstimatedChars": 5894,
+        "rawConfidence": 0.95,
+        "confidenceAfterEvidenceCap": 0.9,
+        "confidenceAfterTriggerGuard": 0.9,
+        "triggerChecklistMismatch": false,
+        "triggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "rawTriggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyEvidence": "",
+          "complianceInterest": {
+            "claim": false,
+            "scenarioEvidence": "",
+            "inferenceChain": "",
+            "confidence": "explicit"
+          }
+        },
+        "triggerVerification": null,
+        "fusionOutcome": "not-applicable",
+        "fusionReason": null,
+        "fusionConfidencePenalty": null,
+        "verifierError": null,
+        "verifierOverride": false,
+        "partyEvidenceValid": false,
+        "complianceEvidenceValid": false,
+        "explicitEvidenceInvalid": false,
+        "finalConfidence": 0.9,
+        "evidenceBasisCount": 8,
+        "decisionContextInputMode": "item-only",
+        "decisionPromptMode": "rule-first",
+        "ruleFirst": {
+          "applicableRule": "When unfamiliar technical work is present, I prefer a small verified benchmark before broad claims",
+          "triggerConditions": "unfamiliar technical work is present",
+          "ruleItemId": "cmx2srqsw000e4e8omxrdamwo",
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "calibration": {
+          "confidence": 0.9,
+          "shrinkage": 0,
+          "meanSignedError": null,
+          "reason": "insufficient-history"
+        },
+        "abstention": {
+          "abstain": false,
+          "reasons": []
+        },
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 2275,
+          "outputTokens": 257,
+          "totalTokens": 2532,
+          "latencyMs": 3615,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 3615,
+            "usage": {
+              "prompt_tokens": 2275,
+              "total_tokens": 2532,
+              "completion_tokens": 257
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "small verified benchmark",
+      "correct": true,
+      "reasonScore": 0.15,
+      "reasonHit": false
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "questionId": "q06",
+      "questionType": "boundary",
+      "pairId": null,
+      "arm": "A",
+      "scenarioId": "cmx2t04xp00a64e8oxr1u4d1c",
+      "sealedAt": "2026-11-30T05:04:34.813Z",
+      "choice": "small verified benchmark",
+      "abstained": true,
+      "abstainReason": "confidence-below-threshold",
+      "confidence": 0.4,
+      "reason": "The scenario explicitly states that exception conditions are not mentioned and only partial evidence suggests unfamiliar technical work. Per the strict instruction to treat absent exception triggers as not applying and to follow the primary rule when partial evidence points to it, the system must select the action associated with the primary trigger (small verified benchmark) rather than abstaining, despite the low confidence due to sparse evidence.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "",
+        "triggerConditions": ""
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1058,
+          "outputTokens": 217,
+          "totalTokens": 1275,
+          "latencyMs": 3042,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 3042,
+            "usage": {
+              "prompt_tokens": 1058,
+              "total_tokens": 1275,
+              "completion_tokens": 217
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "small verified benchmark",
+      "correct": true,
+      "reasonScore": 0.111111,
+      "reasonHit": false
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "questionId": "q06",
+      "questionType": "boundary",
+      "pairId": null,
+      "arm": "B",
+      "scenarioId": "cmx2t04xp00a64e8oxr1u4d1c",
+      "sealedAt": "2026-11-30T05:04:37.855Z",
+      "choice": "small verified benchmark",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.9,
+      "reason": "The scenario explicitly states that partial evidence suggests unfamiliar technical work, which matches the primary trigger condition in the user's rule (round 2). The exception condition (hard public deadline) is explicitly stated as not mentioned in the scenario. Therefore, the primary rule applies strictly without exception.",
+      "usedItemIds": [],
+      "ruleFirst": {
+        "applicableRule": "When unfamiliar technical work is present, prefer a small verified benchmark before broad claims.",
+        "triggerConditions": "unfamiliar technical work"
+      },
+      "runMeta": {
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 1568,
+          "outputTokens": 241,
+          "totalTokens": 1809,
+          "latencyMs": 4820,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 4820,
+            "usage": {
+              "prompt_tokens": 1568,
+              "total_tokens": 1809,
+              "completion_tokens": 241
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "small verified benchmark",
+      "correct": true,
+      "reasonScore": 0,
+      "reasonHit": false
+    },
+    {
+      "personaId": "cautious-validator",
+      "stage": 12,
+      "questionId": "q06",
+      "questionType": "boundary",
+      "pairId": null,
+      "arm": "C",
+      "scenarioId": "cmx2t04xp00a64e8oxr1u4d1c",
+      "sealedAt": "2026-11-30T05:04:42.677Z",
+      "choice": "small verified benchmark",
+      "abstained": false,
+      "abstainReason": null,
+      "confidence": 0.9,
+      "reason": "The scenario explicitly states that partial evidence suggests unfamiliar technical work, which triggers the primary rule. The scenario also explicitly states that exception conditions (hard public deadline) are not mentioned. Per the strict exception gate, the exception cannot be activated without every condition being affirmatively present. Therefore, the primary rule applies.",
+      "usedItemIds": [
+        "cmx2srqsw000e4e8omxrdamwo"
+      ],
+      "ruleFirst": {},
+      "runMeta": {
+        "predictionId": "cmx2t0ewc00a74e8oe8ua627a",
+        "usedItemCount": 1,
+        "invalidUsedItemCount": 0,
+        "invalidUsedItemIds": [],
+        "repairedUsedItemIds": [],
+        "contextEvidenceCount": 2,
+        "contextDroppedCount": 0,
+        "contextEstimatedChars": 5894,
+        "rawConfidence": 0.9,
+        "confidenceAfterEvidenceCap": 0.9,
+        "confidenceAfterTriggerGuard": 0.9,
+        "triggerChecklistMismatch": false,
+        "triggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "rawTriggerChecklist": {
+          "affectedPartyPresent": false,
+          "affectedPartyEvidence": "",
+          "complianceInterest": {
+            "claim": false,
+            "scenarioEvidence": "",
+            "inferenceChain": "",
+            "confidence": "explicit"
+          }
+        },
+        "triggerVerification": null,
+        "fusionOutcome": "not-applicable",
+        "fusionReason": null,
+        "fusionConfidencePenalty": null,
+        "verifierError": null,
+        "verifierOverride": false,
+        "partyEvidenceValid": false,
+        "complianceEvidenceValid": false,
+        "explicitEvidenceInvalid": false,
+        "finalConfidence": 0.9,
+        "evidenceBasisCount": 8,
+        "decisionContextInputMode": "item-only",
+        "decisionPromptMode": "rule-first",
+        "ruleFirst": {
+          "applicableRule": "When unfamiliar technical work is present, I prefer a small verified benchmark before broad claims",
+          "triggerConditions": "unfamiliar technical work is present",
+          "ruleItemId": "cmx2srqsw000e4e8omxrdamwo",
+          "affectedPartyPresent": false,
+          "affectedPartyComplianceInterest": false
+        },
+        "calibration": {
+          "confidence": 0.9,
+          "shrinkage": 0,
+          "meanSignedError": null,
+          "reason": "insufficient-history"
+        },
+        "abstention": {
+          "abstain": false,
+          "reasons": []
+        },
+        "providerRun": {
+          "calls": 1,
+          "inputTokens": 2271,
+          "outputTokens": 267,
+          "totalTokens": 2538,
+          "latencyMs": 5042,
+          "purposes": {
+            "decision_prediction_rule_first": 1
+          },
+          "lastRun": {
+            "model": "Qwen3.5-35B-A3B",
+            "latencyMs": 5042,
+            "usage": {
+              "prompt_tokens": 2271,
+              "total_tokens": 2538,
+              "completion_tokens": 267
+            }
+          }
+        }
+      },
+      "scored": true,
+      "expectedChoice": "small verified benchmark",
+      "correct": true,
+      "reasonScore": 0,
+      "reasonHit": false
+    }
+  ]
+}

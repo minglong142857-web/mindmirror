@@ -24,6 +24,13 @@ describe('model provider boundary', () => {
     expect(prompt.indexOf('\"predictedReason\"')).toBeLessThan(prompt.indexOf('\"predictedChoice\"'));
   });
 
+  it('mirrors the tightened exception-activation gate in the rule-first decision prompt', () => {
+    const prompt = buildPurposePrompt('decision_prediction_rule_first', { scenario: { title: 't', prompt: 'p', options: ['a', 'b'] }, context: '' });
+    expect(prompt).toContain('affirmatively present in the scenario');
+    expect(prompt).toContain('Never activate an exception from memory or evidence alone');
+    expect(prompt).not.toContain('directly grounded in the scenario');
+  });
+
   it('rejects malformed structured output and retries once', async () => {
     const schema = z.object({ answer: z.string() });
     const run = vi.fn().mockResolvedValueOnce({ answer: 1 }).mockResolvedValueOnce({ answer: 'valid' });
