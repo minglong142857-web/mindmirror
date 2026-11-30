@@ -68,6 +68,21 @@ describe('canonical consolidation primitives', () => {
     expect(formatted).toContain('newer explicit user corrections, reversals, and boundary refinements have already superseded');
   });
 
+  it('gates exception activation on affirmative scenario presence and never on memory or evidence alone', () => {
+    // The activation semantics tightened after M14: linked user evidence may only establish
+    // wording equivalence for a condition the scenario itself affirmatively states. Evidence
+    // or memory alone must never activate an exception whose condition is absent from the scenario.
+    expect(DEFAULT_EXCEPTION_ACTIVATION).toContain('affirmatively present in the scenario');
+    expect(DEFAULT_EXCEPTION_ACTIVATION).toContain('Never activate an exception from memory or evidence alone');
+    expect(DEFAULT_EXCEPTION_ACTIVATION).toContain('linked user evidence');
+    expect(DEFAULT_EXCEPTION_ACTIVATION).toContain('scenario-stated wording');
+    expect(DEFAULT_EXCEPTION_ACTIVATION).not.toContain('directly grounded by linked user evidence');
+    const affirmative = DEFAULT_EXCEPTION_ACTIVATION.indexOf('affirmatively present in the scenario');
+    const neverAlone = DEFAULT_EXCEPTION_ACTIVATION.indexOf('Never activate an exception from memory or evidence alone');
+    expect(affirmative).toBeGreaterThanOrEqual(0);
+    expect(neverAlone).toBeGreaterThan(affirmative);
+  });
+
   it('limits canonical evidence excerpts to the latest four compact quotes', () => {
     const payload = canonicalPayloadFromRule(plan({}));
     const formatted = formatCanonicalRuleForContext(payload, [1, 2, 3, 4, 5].map((index) => ({
