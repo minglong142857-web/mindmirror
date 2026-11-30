@@ -256,3 +256,107 @@ describe('Bridge 2/3 service integration: canonical summaries, seal hygiene, cor
     }
   });
 });
+
+describe('M18 Bridge 3 loops: cold-start correction seed and phenotype posterior feedback', () => {
+  it('cold-start: a first-time user blind-duel correction seeds a canonical rule and feeds the phenotype posterior', async () => {
+    const fresh = await prisma.user.create({
+      data: { email: `neuro-coldstart-${Date.now()}@mindmirror.invalid`, name: 'Cold Start Subject' },
+    });
+    try {
+      // Sanity: no cognitive items, no calibration trials at all.
+      const initialItems = await prisma.cognitiveItem.count({ where: { userId: fresh.id } });
+      expect(initialItems).toBe(0);
+      const initialState = await getNeuroWorkspaceState(fresh.id);
+      expect(initialState.dossier.totalCalibrationTrials).toBe(0);
+
+      const prepared = await prepareBlindDuel(fresh.id, {
+        title: '迁移决策评审',
+        prompt: '是否把核心记忆库迁移到外部托管服务？',
+        optionA: '立即迁移到全自动黑箱托管追求高上限',
+        optionB: '保留本地可审计可回滚的开源架构',
+        timePressure: false,
+      });
+      const storedRow = await prisma.twinDuelRound.findUniqueOrThrow({ where: { id: prepared.duel.id } });
+      const twinKey = storedRow.twinChosenKey as 'A' | 'B';
+      const humanKey = twinKey === 'A' ? 'B' : 'A';
+
+      const revealed = await answerBlindDuel(fresh.id, prepared.duel.id, {
+        chosenKey: humanKey,
+        rtMs: 3100,
+        optionSwitches: 2,
+        confidence: 0.86,
+        rationale: '涉及核心记忆资产，我必须保留可回滚可审计的方案。',
+      });
+      expect(revealed.twinHit).toBe(false);
+
+      // Cold-start seed: a canonical cognitive item now exists despite zero prior items.
+      const seedItems = await prisma.cognitiveItem.findMany({ where: { userId: fresh.id, category: 'canonical_rule' } });
+      expect(seedItems).toHaveLength(1);
+      expect(seedItems[0]!.status).toBe('hypothesis');
+      const summaries = await loadCanonicalRuleSummaries(fresh.id);
+      expect(summaries).toHaveLength(1);
+      expect(summaries[0]!.statement).toContain('迁移决策评审');
+      expect(summaries[0]!.evidenceQuotes.length).toBeGreaterThanOrEqual(1);
+
+      // The correction evidence is linked to the seed item as support.
+      const links = await prisma.cognitiveItemEvidence.findMany({ where: { userId: fresh.id, cognitiveItemId: seedItems[0]!.id } });
+      expect(links).toHaveLength(1);
+      expect(links[0]!.polarity).toBe('support');
+
+      // Phenotype loop: the revealed duel is now a behavioral observation in the posterior fit.
+      const afterState = await getNeuroWorkspaceState(fresh.id);
+      expect(afterState.dossier.totalCalibrationTrials).toBe(1);
+      expect(afterState.dossier.twinFidelity.evaluatedDuelCount).toBe(1);
+
+      // The seed rule is actually matchable against a similar future scenario.
+      const matches = summaries.length
+        ? (await import('../../core/neuro-cognition')).matchCanonicalRulesForScenario(
+            '迁移决策评审类决策情境：是否迁移核心记忆库？',
+            summaries,
+            3,
+          )
+        : [];
+      expect(matches.length).toBeGreaterThanOrEqual(1);
+    } finally {
+      await prisma.user.delete({ where: { id: fresh.id } });
+    }
+  });
+
+  it('phenotype posterior shifts as more revealed duels accumulate', async () => {
+    const subject = await prisma.user.create({
+      data: { email: `neuro-posterior-${Date.now()}@mindmirror.invalid`, name: 'Posterior Subject' },
+    });
+    try {
+      // Two duels with different coordinate profiles: answering both consistently
+      // toward the safe/reversible option must leave a trace in the fitted dossier.
+      for (const variant of ['一', '二']) {
+        const prepared = await prepareBlindDuel(subject.id, {
+          title: `风险偏好探针${variant}`,
+          prompt: `第${variant}轮：是否采用高风险黑箱方案？`,
+          optionA: '采用高风险黑箱全自动方案冲上限',
+          optionB: '采用可逆可审计的稳健方案小步验证',
+          timePressure: false,
+        });
+        const row = await prisma.twinDuelRound.findUniqueOrThrow({ where: { id: prepared.duel.id } });
+        // Human consistently picks B (the safe reversible option in heuristic mapping).
+        await answerBlindDuel(subject.id, prepared.duel.id, {
+          chosenKey: 'B',
+          rtMs: 2400,
+          optionSwitches: 0,
+          confidence: 0.9,
+          rationale: row.twinChosenKey === 'B' ? '' : '我始终偏好可回滚方案。',
+        });
+      }
+      const state = await getNeuroWorkspaceState(subject.id);
+      expect(state.dossier.totalCalibrationTrials).toBe(2);
+      expect(state.dossier.twinFidelity.evaluatedDuelCount).toBe(2);
+      // Loss aversion posterior should sit at or above the population-neutral floor
+      // direction for a consistently cautious respondent — and crucially the fit must
+      // not crash with duel-derived synthetic stimuli.
+      expect(state.dossier.latent.lossAversion).toBeGreaterThan(0.5);
+    } finally {
+      await prisma.user.delete({ where: { id: subject.id } });
+    }
+  });
+});
+

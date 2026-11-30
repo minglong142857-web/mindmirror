@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   PRIOR_POPULATION_LATENT,
+  analyzeConditionPresence,
+  classifyRuleConstraintMode,
   computeActionAlignment,
   evaluateExceptionActivation,
   matchCanonicalRulesForScenario,
@@ -103,7 +105,7 @@ describe('five-stage simulator canonical rule pull', () => {
       alignedKey: 'B',
     });
     expect(withRule.stage3Valuation.rulePull!.deltaA).toBeLessThan(0);
-    expect(Math.abs(withRule.stage3Valuation.rulePull!.deltaA)).toBeLessThanOrEqual(0.35);
+    expect(Math.abs(withRule.stage3Valuation.rulePull!.deltaA)).toBeLessThanOrEqual(0.85);
     expect(withRule.stage3Valuation.divergenceDriversZh[0]).toContain('跨轮语义规则先验');
     expect(withRule.stage1Hippocampal.matchedCanonicalRules).toHaveLength(1);
     expect(withRule.stage1Hippocampal.matchedCanonicalRules![0]!.ruleId).toBe(RULE.id);
@@ -148,3 +150,145 @@ describe('five-stage simulator canonical rule pull', () => {
     expect(trace.stage3Valuation.drivingSource).toBe('hybrid');
   });
 });
+
+describe('M18 negation-aware condition gate', () => {
+  const ABSENT_EXCEPTION = {
+    trigger: '预案缺失时转保守验证',
+    action: '先验证小样本人群',
+    polarity: 'positive' as const,
+    triggerConditions: [
+      { condition: '硬性公开截止日期', requiredState: 'present' as const },
+      { condition: '回滚预案', requiredState: 'absent' as const },
+    ],
+  };
+
+  it('treats an explicitly negated mention as satisfying a required-absent condition', () => {
+    // "没有回滚预案" lexically CONTAINS the bigrams of 回滚预案 — a bag-of-words matcher
+    // reads this backwards; the negation-aware gate must read it as affirmative absence.
+    const negatedScenario = '存在硬性公开截止日期，但当前没有回滚预案可以使用。';
+    const analysis = analyzeConditionPresence(negatedScenario, '回滚预案');
+    expect(analysis.state).toBe('explicitly_negated');
+    expect(evaluateExceptionActivation(ABSENT_EXCEPTION, negatedScenario)).toBe('active');
+  });
+
+  it('treats an affirmed mention as violating a required-absent condition', () => {
+    const affirmedScenario = '存在硬性公开截止日期，团队已备好回滚预案。';
+    expect(analyzeConditionPresence(affirmedScenario, '回滚预案').state).toBe('affirmed_present');
+    expect(evaluateExceptionActivation(ABSENT_EXCEPTION, affirmedScenario)).toBe('inactive');
+  });
+
+  it('keeps silence neutral: unmentioned absent-conditions never activate the exception', () => {
+    const silentScenario = '存在硬性公开截止日期，大家需要尽快看到结果。';
+    expect(analyzeConditionPresence(silentScenario, '回滚预案').state).toBe('unmentioned');
+    expect(evaluateExceptionActivation(ABSENT_EXCEPTION, silentScenario)).toBe('inactive');
+  });
+
+  it('reads a negated required-present condition as a definite violation, not a hit', () => {
+    const presentOnly = {
+      trigger: '硬截止激活',
+      action: '走加急通道',
+      polarity: 'positive' as const,
+      triggerConditions: [{ condition: '固定的公开截止日期', requiredState: 'present' as const }],
+    };
+    expect(evaluateExceptionActivation(presentOnly, '项目有固定的公开截止日期必须赶上。')).toBe('active');
+    // The scenario explicitly says there is NO fixed deadline — pure bag-of-words would fire.
+    expect(evaluateExceptionActivation(presentOnly, '这个项目没有固定的公开截止日期。')).toBe('inactive');
+  });
+
+  it('does not treat 未来 as the negator 未', () => {
+    const analysis = analyzeConditionPresence('团队未来一周会准备好回滚预案并演练。', '回滚预案');
+    expect(analysis.state).not.toBe('explicitly_negated');
+  });
+});
+
+describe('M18 negation-parity action alignment', () => {
+  it('aligns the executing option against the refraining option for the same action tokens', () => {
+    const alignment = computeActionAlignment('发布宽 demo', '照常发布宽 demo 冲刺反馈', '暂不发布宽 demo 等待验证');
+    // Both options share the action bigrams; only negation parity separates them.
+    expect(alignment.direction).toBe('A');
+    expect(alignment.signedOverlapB).toBeLessThan(0);
+  });
+
+  it('aligns the refraining option when the action itself is negated', () => {
+    const alignment = computeActionAlignment('不发布宽 demo', '照常发布宽 demo 冲刺反馈', '暂不发布宽 demo 等待验证');
+    expect(alignment.direction).toBe('B');
+  });
+});
+
+describe('M18 hard veto vs soft prior constraint modes', () => {
+  it('classifies negative polarity as hard veto and positive plain preferences as soft prior', () => {
+    expect(classifyRuleConstraintMode({ action: '发布宽 demo', polarity: 'negative', source: 'primary' })).toBe('hard_veto');
+    expect(classifyRuleConstraintMode({ action: '快速交付宽 demo', polarity: 'positive', source: 'primary' })).toBe('soft_prior');
+    expect(classifyRuleConstraintMode({ action: '推迟发布', polarity: 'positive', trigger: '涉及监管个人数据', source: 'exception' })).toBe('hard_veto');
+    expect(classifyRuleConstraintMode({ action: '采用实验性架构', polarity: 'positive', trigger: '硬性截止日期', source: 'exception' })).toBe('soft_prior');
+  });
+
+  const VETO_RULE: CanonicalRuleSummary = {
+    id: 'rule-veto-1',
+    title: '涉及合规风险时绝不发布宽 demo',
+    statement: '涉及合规或隐私风险时，绝不发布宽 demo',
+    primaryTrigger: '合规风险',
+    primaryAction: '发布宽 demo',
+    primaryPolarity: 'negative',
+    exceptions: [],
+    evidenceQuotes: [],
+  };
+
+  const TEMPTING_A: StructuredOptionSpec = {
+    key: 'A',
+    labelNarrative: '照常发布宽 demo 冲刺高上限反馈',
+    labelLaboratory: 'ship wide demo',
+    // Heavily tempting upside: phenotype utility strongly favors A.
+    gain: 3.2, probGain: 0.9, loss: 0.4, probLoss: 0.15, ambiguity: 0.1, delayDays: 0, reversibility: 0.5, sys1Cue: 0.5,
+  };
+  const SAFE_B: StructuredOptionSpec = {
+    key: 'B',
+    labelNarrative: '推迟发布先做合规审查',
+    labelLaboratory: 'delay for compliance review',
+    gain: 0.9, probGain: 0.6, loss: 0.3, probLoss: 0.2, ambiguity: 0.2, delayDays: 21, reversibility: 0.8, sys1Cue: -0.2,
+  };
+
+  it('hard veto overrides even a large phenotype utility gap toward the forbidden option', () => {
+    const scenario = '客户场景涉及合规风险，需要决定是否发布宽 demo。';
+    const baseline = simulateFiveStageTwinDecision({
+      title: '评审', prompt: scenario, options: [TEMPTING_A, SAFE_B],
+      latent: PRIOR_POPULATION_LATENT, episodicCases: [], canonicalRules: [],
+    });
+    expect(baseline.stage3Valuation.twinChosenKey).toBe('A');
+
+    const matches = matchCanonicalRulesForScenario(scenario, [VETO_RULE], 3);
+    expect(matches.length).toBe(1);
+    const withRule = simulateFiveStageTwinDecision({
+      title: '评审', prompt: scenario, options: [TEMPTING_A, SAFE_B],
+      latent: PRIOR_POPULATION_LATENT, episodicCases: [], canonicalRules: matches,
+    });
+    expect(withRule.stage3Valuation.rulePull).not.toBeNull();
+    expect(withRule.stage3Valuation.rulePull!.constraintMode).toBe('hard_veto');
+    // The forbidden action is executing 发布宽 demo (option A); the veto must push toward B.
+    expect(withRule.stage3Valuation.rulePull!.deltaA).toBeLessThan(0);
+    expect(withRule.stage3Valuation.twinChosenKey).toBe('B');
+    expect(withRule.stage3Valuation.drivingSource).toBe('canonical_rule');
+    expect(withRule.stage3Valuation.divergenceDriversZh[0]).toContain('硬红线');
+  });
+
+  it('soft prior stays bounded and compensable even when fully aligned', () => {
+    const softRule: CanonicalRuleSummary = {
+      ...VETO_RULE,
+      id: 'rule-soft-1',
+      title: '倾向快速交付宽 demo',
+      primaryAction: '交付宽 demo',
+      primaryPolarity: 'positive',
+    };
+    const scenario = '客户场景涉及合规风险，需要决定是否发布宽 demo。';
+    const matches = matchCanonicalRulesForScenario(scenario, [softRule], 3);
+    const trace = simulateFiveStageTwinDecision({
+      title: '评审', prompt: scenario, options: [TEMPTING_A, SAFE_B],
+      latent: PRIOR_POPULATION_LATENT, episodicCases: [], canonicalRules: matches,
+    });
+    if (trace.stage3Valuation.rulePull) {
+      expect(trace.stage3Valuation.rulePull.constraintMode).toBe('soft_prior');
+      expect(Math.abs(trace.stage3Valuation.rulePull.deltaA)).toBeLessThanOrEqual(0.85);
+    }
+  });
+});
+

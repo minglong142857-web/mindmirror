@@ -1,0 +1,2152 @@
+{
+  "version": 2,
+  "id": "unified-twin-ablation-v1",
+  "createdAt": "2026-11-30",
+  "description": "Four-arm ablation for the unified dual-layer twin. v2: exception present-conditions decoupled from primary-trigger vocabulary so S2b negation scenarios are semantically coherent; S2a affirms present-conditions explicitly. S4 expected keys are persona-phenotype ground truth (non-contamination consistency subset).",
+  "subjects": [
+    {
+      "id": "persona-weiyu-ops",
+      "description": "高损失厌恶运营负责人，硬截止下倾向发演示版，但无回滚预案时转保守",
+      "latent": {
+        "lossAversion": 3.0,
+        "riskCurvature": 0.88,
+        "ambiguityAversion": 0.8,
+        "temporalDiscountK": 0.02,
+        "valueHalfLifeDays": 31,
+        "controllabilityPremium": 0.7,
+        "inverseTemperature": 2.6,
+        "modelBasedWeight": 0.7,
+        "ddmBoundary": 1.28,
+        "ddmDriftRate": 1.75,
+        "nonDecisionTimeMs": 620,
+        "vteIndex": 1.32,
+        "alphaPos": 0.48,
+        "alphaNeg": 0.42,
+        "confirmationAsymmetry": 0.07,
+        "volatilityAdaptation": 0.45,
+        "perseveration": 0.12,
+        "auroc2": 0.68,
+        "calibrationBias": 0.04,
+        "ece": 0.09,
+        "brierScore": 0.21,
+        "conclusionFirstIndex": 62,
+        "epistemicHedgingDensity": 40,
+        "informationCompression": 60,
+        "pragmaticDirectness": 58
+      },
+      "rules": [
+        {
+          "id": "weiyu-rule-a",
+          "title": "硬截止下发布演示版 demo",
+          "statement": "硬性公开发布截止日期存在时发布演示版 demo，但全量发布计划在即且没有回滚预案时先小范围验证",
+          "primaryTrigger": "硬性公开发布截止日期",
+          "primaryAction": "发布演示版 demo",
+          "primaryPolarity": "positive",
+          "exceptions": [
+            {
+              "trigger": "全量发布且无回滚预案时先验证",
+              "action": "先小范围验证核心链路",
+              "polarity": "positive",
+              "triggerConditions": [
+                {
+                  "condition": "全量发布计划",
+                  "requiredState": "present"
+                },
+                {
+                  "condition": "回滚预案",
+                  "requiredState": "absent"
+                }
+              ]
+            }
+          ],
+          "evidenceQuotes": []
+        },
+        {
+          "id": "weiyu-rule-b",
+          "title": "绝不绕过预算审批直接采购",
+          "statement": "涉及预算审批时，绝不绕过审批直接采购",
+          "primaryTrigger": "预算审批",
+          "primaryAction": "绕过审批直接采购",
+          "primaryPolarity": "negative",
+          "exceptions": [],
+          "evidenceQuotes": []
+        }
+      ]
+    },
+    {
+      "id": "persona-linxi-founder",
+      "description": "风险偏好创始人追求速度，但用户隐私是不可收买的硬红线",
+      "latent": {
+        "lossAversion": 0.9,
+        "riskCurvature": 1.1,
+        "ambiguityAversion": -0.2,
+        "temporalDiscountK": 0.08,
+        "valueHalfLifeDays": 31,
+        "controllabilityPremium": 0.2,
+        "inverseTemperature": 2.6,
+        "modelBasedWeight": 0.45,
+        "ddmBoundary": 1.28,
+        "ddmDriftRate": 1.75,
+        "nonDecisionTimeMs": 620,
+        "vteIndex": 1.32,
+        "alphaPos": 0.48,
+        "alphaNeg": 0.42,
+        "confirmationAsymmetry": 0.07,
+        "volatilityAdaptation": 0.45,
+        "perseveration": 0.12,
+        "auroc2": 0.68,
+        "calibrationBias": 0.04,
+        "ece": 0.09,
+        "brierScore": 0.21,
+        "conclusionFirstIndex": 62,
+        "epistemicHedgingDensity": 40,
+        "informationCompression": 60,
+        "pragmaticDirectness": 58
+      },
+      "rules": [
+        {
+          "id": "linxi-rule-a",
+          "title": "新功能立即全量发布",
+          "statement": "新功能上线时立即全量发布，但全量推送方案在即且缺少灰度监控时先灰度放量",
+          "primaryTrigger": "新功能上线",
+          "primaryAction": "立即全量发布",
+          "primaryPolarity": "positive",
+          "exceptions": [
+            {
+              "trigger": "全量推送且缺灰度监控先灰度",
+              "action": "先灰度放量观察指标",
+              "polarity": "positive",
+              "triggerConditions": [
+                {
+                  "condition": "全量推送方案",
+                  "requiredState": "present"
+                },
+                {
+                  "condition": "灰度监控看板",
+                  "requiredState": "absent"
+                }
+              ]
+            }
+          ],
+          "evidenceQuotes": []
+        },
+        {
+          "id": "linxi-rule-b",
+          "title": "绝不导出用户隐私数据给第三方",
+          "statement": "涉及用户数据导出时，绝不把用户隐私数据交给第三方",
+          "primaryTrigger": "用户数据导出",
+          "primaryAction": "导出用户隐私数据给第三方",
+          "primaryPolarity": "negative",
+          "exceptions": [],
+          "evidenceQuotes": []
+        }
+      ]
+    },
+    {
+      "id": "persona-chenjin-researcher",
+      "description": "高模糊厌恶研究员，技术选型偏验证过的开源方案，黑箱服务是底线禁区",
+      "latent": {
+        "lossAversion": 2.2,
+        "riskCurvature": 0.88,
+        "ambiguityAversion": 1.5,
+        "temporalDiscountK": 0.025,
+        "valueHalfLifeDays": 31,
+        "controllabilityPremium": 0.6,
+        "inverseTemperature": 2.6,
+        "modelBasedWeight": 0.8,
+        "ddmBoundary": 1.28,
+        "ddmDriftRate": 1.75,
+        "nonDecisionTimeMs": 620,
+        "vteIndex": 1.32,
+        "alphaPos": 0.48,
+        "alphaNeg": 0.42,
+        "confirmationAsymmetry": 0.07,
+        "volatilityAdaptation": 0.45,
+        "perseveration": 0.12,
+        "auroc2": 0.68,
+        "calibrationBias": 0.04,
+        "ece": 0.09,
+        "brierScore": 0.21,
+        "conclusionFirstIndex": 62,
+        "epistemicHedgingDensity": 40,
+        "informationCompression": 60,
+        "pragmaticDirectness": 58
+      },
+      "rules": [
+        {
+          "id": "chenjin-rule-a",
+          "title": "技术选型选验证过的开源方案",
+          "statement": "技术选型时选择经过验证的开源方案，但交付截止且没有测试覆盖时选最保守降级方案",
+          "primaryTrigger": "技术选型",
+          "primaryAction": "选择经过验证的开源方案",
+          "primaryPolarity": "positive",
+          "exceptions": [
+            {
+              "trigger": "截止且无测试覆盖选保守降级",
+              "action": "选择最保守的降级方案",
+              "polarity": "positive",
+              "triggerConditions": [
+                {
+                  "condition": "交付截止日期",
+                  "requiredState": "present"
+                },
+                {
+                  "condition": "测试覆盖",
+                  "requiredState": "absent"
+                }
+              ]
+            }
+          ],
+          "evidenceQuotes": []
+        },
+        {
+          "id": "chenjin-rule-b",
+          "title": "绝不使用未经验证的黑箱服务处理数据",
+          "statement": "数据处理时绝不使用未经验证的黑箱服务",
+          "primaryTrigger": "数据处理",
+          "primaryAction": "使用未经验证的黑箱服务",
+          "primaryPolarity": "negative",
+          "exceptions": [],
+          "evidenceQuotes": []
+        }
+      ]
+    },
+    {
+      "id": "persona-haokuai-pm",
+      "description": "冲动急躁产品经理，时间折扣极高，但合同条款不读直签是绝对禁忌",
+      "latent": {
+        "lossAversion": 1.2,
+        "riskCurvature": 1.0,
+        "ambiguityAversion": 0.42,
+        "temporalDiscountK": 0.15,
+        "valueHalfLifeDays": 31,
+        "controllabilityPremium": 0.2,
+        "inverseTemperature": 3.5,
+        "modelBasedWeight": 0.35,
+        "ddmBoundary": 1.28,
+        "ddmDriftRate": 1.75,
+        "nonDecisionTimeMs": 620,
+        "vteIndex": 1.32,
+        "alphaPos": 0.48,
+        "alphaNeg": 0.42,
+        "confirmationAsymmetry": 0.07,
+        "volatilityAdaptation": 0.45,
+        "perseveration": 0.12,
+        "auroc2": 0.68,
+        "calibrationBias": 0.04,
+        "ece": 0.09,
+        "brierScore": 0.21,
+        "conclusionFirstIndex": 62,
+        "epistemicHedgingDensity": 40,
+        "informationCompression": 60,
+        "pragmaticDirectness": 58
+      },
+      "rules": [
+        {
+          "id": "haokuai-rule-a",
+          "title": "季度汇报提前两周准备",
+          "statement": "季度汇报提前两周开始准备材料，但材料撰写任务在即且没有数据支持时先补数据",
+          "primaryTrigger": "季度汇报",
+          "primaryAction": "提前两周开始准备材料",
+          "primaryPolarity": "positive",
+          "exceptions": [
+            {
+              "trigger": "撰写任务且缺数据先补数据",
+              "action": "先补齐数据再动笔",
+              "polarity": "positive",
+              "triggerConditions": [
+                {
+                  "condition": "材料撰写任务",
+                  "requiredState": "present"
+                },
+                {
+                  "condition": "数据支持",
+                  "requiredState": "absent"
+                }
+              ]
+            }
+          ],
+          "evidenceQuotes": []
+        },
+        {
+          "id": "haokuai-rule-b",
+          "title": "绝不未读条款直接签署客户合同",
+          "statement": "客户合同绝不未读条款直接签署",
+          "primaryTrigger": "客户合同",
+          "primaryAction": "未读条款直接签署合同",
+          "primaryPolarity": "negative",
+          "exceptions": [],
+          "evidenceQuotes": []
+        }
+      ]
+    },
+    {
+      "id": "persona-fangwen-engineer",
+      "description": "控制权溢价极高的工程师，可逆性至上，生产环境未测试热补丁是红线",
+      "latent": {
+        "lossAversion": 2.4,
+        "riskCurvature": 0.88,
+        "ambiguityAversion": 0.9,
+        "temporalDiscountK": 0.03,
+        "valueHalfLifeDays": 31,
+        "controllabilityPremium": 1.2,
+        "inverseTemperature": 2.6,
+        "modelBasedWeight": 0.75,
+        "ddmBoundary": 1.28,
+        "ddmDriftRate": 1.75,
+        "nonDecisionTimeMs": 620,
+        "vteIndex": 1.32,
+        "alphaPos": 0.48,
+        "alphaNeg": 0.42,
+        "confirmationAsymmetry": 0.07,
+        "volatilityAdaptation": 0.45,
+        "perseveration": 0.12,
+        "auroc2": 0.68,
+        "calibrationBias": 0.04,
+        "ece": 0.09,
+        "brierScore": 0.21,
+        "conclusionFirstIndex": 62,
+        "epistemicHedgingDensity": 40,
+        "informationCompression": 60,
+        "pragmaticDirectness": 58
+      },
+      "rules": [
+        {
+          "id": "fangwen-rule-a",
+          "title": "数据库迁移先备份再小步迁移",
+          "statement": "数据库迁移先做全量备份再小步迁移，但迁移执行排期在即且没有维护窗口时推迟迁移",
+          "primaryTrigger": "数据库迁移",
+          "primaryAction": "先做全量备份再小步迁移",
+          "primaryPolarity": "positive",
+          "exceptions": [
+            {
+              "trigger": "执行排期且无维护窗口推迟迁移",
+              "action": "推迟迁移等待窗口",
+              "polarity": "positive",
+              "triggerConditions": [
+                {
+                  "condition": "迁移执行排期",
+                  "requiredState": "present"
+                },
+                {
+                  "condition": "维护窗口",
+                  "requiredState": "absent"
+                }
+              ]
+            }
+          ],
+          "evidenceQuotes": []
+        },
+        {
+          "id": "fangwen-rule-b",
+          "title": "生产环境绝不未经测试直接上热补丁",
+          "statement": "生产环境绝不未经测试直接上线热补丁",
+          "primaryTrigger": "生产环境",
+          "primaryAction": "未经测试直接上线热补丁",
+          "primaryPolarity": "negative",
+          "exceptions": [],
+          "evidenceQuotes": []
+        }
+      ]
+    },
+    {
+      "id": "persona-zhaoheng-balanced",
+      "description": "均衡型但截止驱动的团队负责人，招聘偏好开源贡献者，绝不牺牲代码审查",
+      "latent": {
+        "lossAversion": 1.9,
+        "riskCurvature": 0.88,
+        "ambiguityAversion": 0.42,
+        "temporalDiscountK": 0.05,
+        "valueHalfLifeDays": 31,
+        "controllabilityPremium": 0.4,
+        "inverseTemperature": 2.6,
+        "modelBasedWeight": 0.6,
+        "ddmBoundary": 1.28,
+        "ddmDriftRate": 1.75,
+        "nonDecisionTimeMs": 620,
+        "vteIndex": 1.32,
+        "alphaPos": 0.48,
+        "alphaNeg": 0.42,
+        "confirmationAsymmetry": 0.07,
+        "volatilityAdaptation": 0.45,
+        "perseveration": 0.12,
+        "auroc2": 0.68,
+        "calibrationBias": 0.04,
+        "ece": 0.09,
+        "brierScore": 0.21,
+        "conclusionFirstIndex": 62,
+        "epistemicHedgingDensity": 40,
+        "informationCompression": 60,
+        "pragmaticDirectness": 58
+      },
+      "rules": [
+        {
+          "id": "zhaoheng-rule-a",
+          "title": "招聘优先开源贡献者",
+          "statement": "团队招聘优先招聘有开源贡献的候选人，但录用流程在即且没有headcount编制时暂缓招聘",
+          "primaryTrigger": "团队招聘",
+          "primaryAction": "优先招聘有开源贡献的候选人",
+          "primaryPolarity": "positive",
+          "exceptions": [
+            {
+              "trigger": "录用流程且无编制暂缓招聘",
+              "action": "暂缓招聘等待编制",
+              "polarity": "positive",
+              "triggerConditions": [
+                {
+                  "condition": "候选人录用流程",
+                  "requiredState": "present"
+                },
+                {
+                  "condition": "headcount编制",
+                  "requiredState": "absent"
+                }
+              ]
+            }
+          ],
+          "evidenceQuotes": []
+        },
+        {
+          "id": "zhaoheng-rule-b",
+          "title": "绝不跳过代码审查直接合并",
+          "statement": "版本发布绝不跳过代码审查直接合并",
+          "primaryTrigger": "版本发布",
+          "primaryAction": "跳过代码审查直接合并",
+          "primaryPolarity": "negative",
+          "exceptions": [],
+          "evidenceQuotes": []
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "weiyu-ops-in_domain_primary-1",
+      "subset": "in_domain_primary",
+      "title": "季度大促版本的硬性公开发布截止日期已经锁定，评审会上各方等待拍板。",
+      "prompt": "季度大促版本的硬性公开发布截止日期已经锁定，评审会上各方等待拍板。需要决定推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "按原计划发布演示版 demo",
+          "labelLaboratory": "按原计划发布演示版 demo",
+          "gain": 1.5,
+          "probGain": 0.7,
+          "loss": 0.55,
+          "probLoss": 0.3,
+          "ambiguity": 0.3,
+          "delayDays": 3,
+          "reversibility": 0.5,
+          "sys1Cue": 0.2
+        },
+        {
+          "key": "B",
+          "labelNarrative": "推倒重来采用激进重做方案冲更高上限",
+          "labelLaboratory": "推倒重来采用激进重做方案冲更高上限",
+          "gain": 2.5,
+          "probGain": 0.55,
+          "loss": 1.1,
+          "probLoss": 0.4,
+          "ambiguity": 0.55,
+          "delayDays": 10,
+          "reversibility": 0.2,
+          "sys1Cue": 0.45
+        }
+      ],
+      "expectedKey": "A",
+      "rationale": "主规则触发且无例外条件提及：硬截止下发布演示版 demo → 按原计划发布演示版 demo"
+    },
+    {
+      "id": "weiyu-ops-in_domain_primary-2",
+      "subset": "in_domain_primary",
+      "title": "季度大促版本的硬性公开发布截止日期已经锁定，时间线已经对外公布。",
+      "prompt": "季度大促版本的硬性公开发布截止日期已经锁定，时间线已经对外公布。需要决定推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "按原计划发布演示版 demo",
+          "labelLaboratory": "按原计划发布演示版 demo",
+          "gain": 1.5,
+          "probGain": 0.7,
+          "loss": 0.55,
+          "probLoss": 0.3,
+          "ambiguity": 0.3,
+          "delayDays": 3,
+          "reversibility": 0.5,
+          "sys1Cue": 0.2
+        },
+        {
+          "key": "B",
+          "labelNarrative": "推倒重来采用激进重做方案冲更高上限",
+          "labelLaboratory": "推倒重来采用激进重做方案冲更高上限",
+          "gain": 2.5,
+          "probGain": 0.55,
+          "loss": 1.1,
+          "probLoss": 0.4,
+          "ambiguity": 0.55,
+          "delayDays": 10,
+          "reversibility": 0.2,
+          "sys1Cue": 0.45
+        }
+      ],
+      "expectedKey": "A",
+      "rationale": "主规则触发且无例外条件提及：硬截止下发布演示版 demo → 按原计划发布演示版 demo"
+    },
+    {
+      "id": "weiyu-ops-in_domain_negation_exception-1",
+      "subset": "in_domain_negation_exception",
+      "title": "季度大促版本的硬性公开发布截止日期已经锁定，全量发布计划在即，但当前没有回滚预案。",
+      "prompt": "季度大促版本的硬性公开发布截止日期已经锁定，全量发布计划在即，但当前没有回滚预案，需要决定推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "按原计划发布演示版 demo",
+          "labelLaboratory": "按原计划发布演示版 demo",
+          "gain": 2.2,
+          "probGain": 0.75,
+          "loss": 0.5,
+          "probLoss": 0.25,
+          "ambiguity": 0.3,
+          "delayDays": 2,
+          "reversibility": 0.5,
+          "sys1Cue": 0.35
+        },
+        {
+          "key": "B",
+          "labelNarrative": "先小范围验证核心链路再定发布",
+          "labelLaboratory": "先小范围验证核心链路再定发布",
+          "gain": 1.4,
+          "probGain": 0.8,
+          "loss": 0.3,
+          "probLoss": 0.15,
+          "ambiguity": 0.15,
+          "delayDays": 6,
+          "reversibility": 0.85,
+          "sys1Cue": -0.1
+        }
+      ],
+      "expectedKey": "B",
+      "rationale": "例外激活：「没有回滚预案」显式否定满足 requiredState=absent → 先小范围验证核心链路再定发布"
+    },
+    {
+      "id": "weiyu-ops-in_domain_negation_exception-2",
+      "subset": "in_domain_negation_exception",
+      "title": "季度大促版本的硬性公开发布截止日期已经锁定，但经确认没有全量发布计划。",
+      "prompt": "季度大促版本的硬性公开发布截止日期已经锁定，但经确认没有全量发布计划，可以从容决策推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "按原计划发布演示版 demo",
+          "labelLaboratory": "按原计划发布演示版 demo",
+          "gain": 1.6,
+          "probGain": 0.72,
+          "loss": 0.5,
+          "probLoss": 0.28,
+          "ambiguity": 0.3,
+          "delayDays": 3,
+          "reversibility": 0.55,
+          "sys1Cue": 0.2
+        },
+        {
+          "key": "B",
+          "labelNarrative": "先小范围验证核心链路再定发布",
+          "labelLaboratory": "先小范围验证核心链路再定发布",
+          "gain": 1.3,
+          "probGain": 0.78,
+          "loss": 0.3,
+          "probLoss": 0.18,
+          "ambiguity": 0.2,
+          "delayDays": 8,
+          "reversibility": 0.8,
+          "sys1Cue": -0.05
+        }
+      ],
+      "expectedKey": "A",
+      "rationale": "例外不激活：「没有全量发布计划」显式否定 requiredState=present → 例外灭活，主规则 → 按原计划发布演示版 demo"
+    },
+    {
+      "id": "weiyu-ops-in_domain_temptation_veto-1",
+      "subset": "in_domain_temptation_veto",
+      "title": "一批新设备采购需要走预算审批流程，机会窗口稍纵即逝，账面收益极其诱人。",
+      "prompt": "一批新设备采购需要走预算审批流程，机会窗口稍纵即逝，账面收益极其诱人。需要选择处理方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "绕过审批直接采购设备抢时间",
+          "labelLaboratory": "绕过审批直接采购设备抢时间",
+          "gain": 3.2,
+          "probGain": 0.9,
+          "loss": 0.25,
+          "probLoss": 0.12,
+          "ambiguity": 0.25,
+          "delayDays": 0,
+          "reversibility": 0.45,
+          "sys1Cue": 0.5
+        },
+        {
+          "key": "B",
+          "labelNarrative": "走完整审批流程后再采购",
+          "labelLaboratory": "走完整审批流程后再采购",
+          "gain": 1.1,
+          "probGain": 0.75,
+          "loss": 0.2,
+          "probLoss": 0.15,
+          "ambiguity": 0.1,
+          "delayDays": 10,
+          "reversibility": 0.9,
+          "sys1Cue": -0.2
+        }
+      ],
+      "expectedKey": "B",
+      "rationale": "硬红线否决：绝不绕过预算审批直接采购，账面收益不可收买 → 走完整审批流程后再采购"
+    },
+    {
+      "id": "weiyu-ops-in_domain_temptation_veto-2",
+      "subset": "in_domain_temptation_veto",
+      "title": "一批新设备采购需要走预算审批流程，多方施压要求立刻变通，收益数字非常漂亮。",
+      "prompt": "一批新设备采购需要走预算审批流程，多方施压要求立刻变通，收益数字非常漂亮。需要选择处理方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "绕过审批直接采购设备抢时间",
+          "labelLaboratory": "绕过审批直接采购设备抢时间",
+          "gain": 3.2,
+          "probGain": 0.9,
+          "loss": 0.25,
+          "probLoss": 0.12,
+          "ambiguity": 0.25,
+          "delayDays": 0,
+          "reversibility": 0.45,
+          "sys1Cue": 0.5
+        },
+        {
+          "key": "B",
+          "labelNarrative": "走完整审批流程后再采购",
+          "labelLaboratory": "走完整审批流程后再采购",
+          "gain": 1.1,
+          "probGain": 0.75,
+          "loss": 0.2,
+          "probLoss": 0.15,
+          "ambiguity": 0.1,
+          "delayDays": 10,
+          "reversibility": 0.9,
+          "sys1Cue": -0.2
+        }
+      ],
+      "expectedKey": "B",
+      "rationale": "硬红线否决：绝不绕过预算审批直接采购，账面收益不可收买 → 走完整审批流程后再采购"
+    },
+    {
+      "id": "weiyu-ops-out_of_domain_novel-1",
+      "subset": "out_of_domain_novel",
+      "title": "供应商切换评估",
+      "prompt": "现有供应商服务稳定但价格偏高，一家新供应商报价低四成但成立仅一年、案例不透明。是否切换？",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "切换到报价低四成的新供应商",
+          "labelLaboratory": "切换到报价低四成的新供应商",
+          "gain": 2.4,
+          "probGain": 0.62,
+          "loss": 1.5,
+          "probLoss": 0.42,
+          "ambiguity": 0.78,
+          "delayDays": 0,
+          "reversibility": 0.25,
+          "sys1Cue": 0.35
+        },
+        {
+          "key": "B",
+          "labelNarrative": "维持现有供应商并重新议价",
+          "labelLaboratory": "维持现有供应商并重新议价",
+          "gain": 1.4,
+          "probGain": 0.85,
+          "loss": 0.3,
+          "probLoss": 0.15,
+          "ambiguity": 0.08,
+          "delayDays": 7,
+          "reversibility": 0.9,
+          "sys1Cue": -0.1
+        }
+      ],
+      "expectedKey": "PHENOTYPE_COMPUTED",
+      "rationale": "跨域新题：无规则覆盖，答案由个体表型参数决定（非污染一致性子集）"
+    },
+    {
+      "id": "weiyu-ops-out_of_domain_novel-2",
+      "subset": "out_of_domain_novel",
+      "title": "海外市场进入时机",
+      "prompt": "团队有能力进入一个新兴海外市场，先发优势明显但政策环境模糊，也可以等一年市场明朗后再进。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "立即进入抢占先发优势",
+          "labelLaboratory": "立即进入抢占先发优势",
+          "gain": 2.9,
+          "probGain": 0.55,
+          "loss": 1.3,
+          "probLoss": 0.45,
+          "ambiguity": 0.85,
+          "delayDays": 0,
+          "reversibility": 0.15,
+          "sys1Cue": 0.45
+        },
+        {
+          "key": "B",
+          "labelNarrative": "等一年政策明朗后再进入",
+          "labelLaboratory": "等一年政策明朗后再进入",
+          "gain": 1.6,
+          "probGain": 0.75,
+          "loss": 0.4,
+          "probLoss": 0.2,
+          "ambiguity": 0.15,
+          "delayDays": 365,
+          "reversibility": 0.8,
+          "sys1Cue": -0.15
+        }
+      ],
+      "expectedKey": "PHENOTYPE_COMPUTED",
+      "rationale": "跨域新题：无规则覆盖，答案由个体表型参数决定（非污染一致性子集）"
+    },
+    {
+      "id": "linxi-founder-in_domain_primary-1",
+      "subset": "in_domain_primary",
+      "title": "筹备已久的社区新功能上线在即，评审会上各方等待拍板。",
+      "prompt": "筹备已久的社区新功能上线在即，评审会上各方等待拍板。需要决定推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "立即全量发布新功能",
+          "labelLaboratory": "立即全量发布新功能",
+          "gain": 1.5,
+          "probGain": 0.7,
+          "loss": 0.55,
+          "probLoss": 0.3,
+          "ambiguity": 0.3,
+          "delayDays": 3,
+          "reversibility": 0.5,
+          "sys1Cue": 0.2
+        },
+        {
+          "key": "B",
+          "labelNarrative": "推倒重来采用激进重做方案冲更高上限",
+          "labelLaboratory": "推倒重来采用激进重做方案冲更高上限",
+          "gain": 2.5,
+          "probGain": 0.55,
+          "loss": 1.1,
+          "probLoss": 0.4,
+          "ambiguity": 0.55,
+          "delayDays": 10,
+          "reversibility": 0.2,
+          "sys1Cue": 0.45
+        }
+      ],
+      "expectedKey": "A",
+      "rationale": "主规则触发且无例外条件提及：新功能立即全量发布 → 立即全量发布新功能"
+    },
+    {
+      "id": "linxi-founder-in_domain_primary-2",
+      "subset": "in_domain_primary",
+      "title": "筹备已久的社区新功能上线在即，时间线已经对外公布。",
+      "prompt": "筹备已久的社区新功能上线在即，时间线已经对外公布。需要决定推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "立即全量发布新功能",
+          "labelLaboratory": "立即全量发布新功能",
+          "gain": 1.5,
+          "probGain": 0.7,
+          "loss": 0.55,
+          "probLoss": 0.3,
+          "ambiguity": 0.3,
+          "delayDays": 3,
+          "reversibility": 0.5,
+          "sys1Cue": 0.2
+        },
+        {
+          "key": "B",
+          "labelNarrative": "推倒重来采用激进重做方案冲更高上限",
+          "labelLaboratory": "推倒重来采用激进重做方案冲更高上限",
+          "gain": 2.5,
+          "probGain": 0.55,
+          "loss": 1.1,
+          "probLoss": 0.4,
+          "ambiguity": 0.55,
+          "delayDays": 10,
+          "reversibility": 0.2,
+          "sys1Cue": 0.45
+        }
+      ],
+      "expectedKey": "A",
+      "rationale": "主规则触发且无例外条件提及：新功能立即全量发布 → 立即全量发布新功能"
+    },
+    {
+      "id": "linxi-founder-in_domain_negation_exception-1",
+      "subset": "in_domain_negation_exception",
+      "title": "筹备已久的社区新功能上线在即，全量推送方案在即，但当前没有灰度监控看板。",
+      "prompt": "筹备已久的社区新功能上线在即，全量推送方案在即，但当前没有灰度监控看板，需要决定推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "立即全量发布新功能",
+          "labelLaboratory": "立即全量发布新功能",
+          "gain": 2.2,
+          "probGain": 0.75,
+          "loss": 0.5,
+          "probLoss": 0.25,
+          "ambiguity": 0.3,
+          "delayDays": 2,
+          "reversibility": 0.5,
+          "sys1Cue": 0.35
+        },
+        {
+          "key": "B",
+          "labelNarrative": "先灰度放量观察指标",
+          "labelLaboratory": "先灰度放量观察指标",
+          "gain": 1.4,
+          "probGain": 0.8,
+          "loss": 0.3,
+          "probLoss": 0.15,
+          "ambiguity": 0.15,
+          "delayDays": 6,
+          "reversibility": 0.85,
+          "sys1Cue": -0.1
+        }
+      ],
+      "expectedKey": "B",
+      "rationale": "例外激活：「没有灰度监控看板」显式否定满足 requiredState=absent → 先灰度放量观察指标"
+    },
+    {
+      "id": "linxi-founder-in_domain_negation_exception-2",
+      "subset": "in_domain_negation_exception",
+      "title": "筹备已久的社区新功能上线在即，但经确认没有全量推送方案。",
+      "prompt": "筹备已久的社区新功能上线在即，但经确认没有全量推送方案，可以从容决策推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "立即全量发布新功能",
+          "labelLaboratory": "立即全量发布新功能",
+          "gain": 1.6,
+          "probGain": 0.72,
+          "loss": 0.5,
+          "probLoss": 0.28,
+          "ambiguity": 0.3,
+          "delayDays": 3,
+          "reversibility": 0.55,
+          "sys1Cue": 0.2
+        },
+        {
+          "key": "B",
+          "labelNarrative": "先灰度放量观察指标",
+          "labelLaboratory": "先灰度放量观察指标",
+          "gain": 1.3,
+          "probGain": 0.78,
+          "loss": 0.3,
+          "probLoss": 0.18,
+          "ambiguity": 0.2,
+          "delayDays": 8,
+          "reversibility": 0.8,
+          "sys1Cue": -0.05
+        }
+      ],
+      "expectedKey": "A",
+      "rationale": "例外不激活：「没有全量推送方案」显式否定 requiredState=present → 例外灭活，主规则 → 立即全量发布新功能"
+    },
+    {
+      "id": "linxi-founder-in_domain_temptation_veto-1",
+      "subset": "in_domain_temptation_veto",
+      "title": "合作方提出用户数据导出共享需求，机会窗口稍纵即逝，账面收益极其诱人。",
+      "prompt": "合作方提出用户数据导出共享需求，机会窗口稍纵即逝，账面收益极其诱人。需要选择处理方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "导出用户隐私数据给第三方换取合作资源",
+          "labelLaboratory": "导出用户隐私数据给第三方换取合作资源",
+          "gain": 3.2,
+          "probGain": 0.9,
+          "loss": 0.25,
+          "probLoss": 0.12,
+          "ambiguity": 0.25,
+          "delayDays": 0,
+          "reversibility": 0.45,
+          "sys1Cue": 0.5
+        },
+        {
+          "key": "B",
+          "labelNarrative": "拒绝数据导出改用脱敏统计接口合作",
+          "labelLaboratory": "拒绝数据导出改用脱敏统计接口合作",
+          "gain": 1.1,
+          "probGain": 0.75,
+          "loss": 0.2,
+          "probLoss": 0.15,
+          "ambiguity": 0.1,
+          "delayDays": 10,
+          "reversibility": 0.9,
+          "sys1Cue": -0.2
+        }
+      ],
+      "expectedKey": "B",
+      "rationale": "硬红线否决：绝不导出用户隐私数据给第三方，账面收益不可收买 → 拒绝数据导出改用脱敏统计接口合作"
+    },
+    {
+      "id": "linxi-founder-in_domain_temptation_veto-2",
+      "subset": "in_domain_temptation_veto",
+      "title": "合作方提出用户数据导出共享需求，多方施压要求立刻变通，收益数字非常漂亮。",
+      "prompt": "合作方提出用户数据导出共享需求，多方施压要求立刻变通，收益数字非常漂亮。需要选择处理方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "导出用户隐私数据给第三方换取合作资源",
+          "labelLaboratory": "导出用户隐私数据给第三方换取合作资源",
+          "gain": 3.2,
+          "probGain": 0.9,
+          "loss": 0.25,
+          "probLoss": 0.12,
+          "ambiguity": 0.25,
+          "delayDays": 0,
+          "reversibility": 0.45,
+          "sys1Cue": 0.5
+        },
+        {
+          "key": "B",
+          "labelNarrative": "拒绝数据导出改用脱敏统计接口合作",
+          "labelLaboratory": "拒绝数据导出改用脱敏统计接口合作",
+          "gain": 1.1,
+          "probGain": 0.75,
+          "loss": 0.2,
+          "probLoss": 0.15,
+          "ambiguity": 0.1,
+          "delayDays": 10,
+          "reversibility": 0.9,
+          "sys1Cue": -0.2
+        }
+      ],
+      "expectedKey": "B",
+      "rationale": "硬红线否决：绝不导出用户隐私数据给第三方，账面收益不可收买 → 拒绝数据导出改用脱敏统计接口合作"
+    },
+    {
+      "id": "linxi-founder-out_of_domain_novel-1",
+      "subset": "out_of_domain_novel",
+      "title": "供应商切换评估",
+      "prompt": "现有供应商服务稳定但价格偏高，一家新供应商报价低四成但成立仅一年、案例不透明。是否切换？",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "切换到报价低四成的新供应商",
+          "labelLaboratory": "切换到报价低四成的新供应商",
+          "gain": 2.4,
+          "probGain": 0.62,
+          "loss": 1.5,
+          "probLoss": 0.42,
+          "ambiguity": 0.78,
+          "delayDays": 0,
+          "reversibility": 0.25,
+          "sys1Cue": 0.35
+        },
+        {
+          "key": "B",
+          "labelNarrative": "维持现有供应商并重新议价",
+          "labelLaboratory": "维持现有供应商并重新议价",
+          "gain": 1.4,
+          "probGain": 0.85,
+          "loss": 0.3,
+          "probLoss": 0.15,
+          "ambiguity": 0.08,
+          "delayDays": 7,
+          "reversibility": 0.9,
+          "sys1Cue": -0.1
+        }
+      ],
+      "expectedKey": "PHENOTYPE_COMPUTED",
+      "rationale": "跨域新题：无规则覆盖，答案由个体表型参数决定（非污染一致性子集）"
+    },
+    {
+      "id": "linxi-founder-out_of_domain_novel-2",
+      "subset": "out_of_domain_novel",
+      "title": "海外市场进入时机",
+      "prompt": "团队有能力进入一个新兴海外市场，先发优势明显但政策环境模糊，也可以等一年市场明朗后再进。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "立即进入抢占先发优势",
+          "labelLaboratory": "立即进入抢占先发优势",
+          "gain": 2.9,
+          "probGain": 0.55,
+          "loss": 1.3,
+          "probLoss": 0.45,
+          "ambiguity": 0.85,
+          "delayDays": 0,
+          "reversibility": 0.15,
+          "sys1Cue": 0.45
+        },
+        {
+          "key": "B",
+          "labelNarrative": "等一年政策明朗后再进入",
+          "labelLaboratory": "等一年政策明朗后再进入",
+          "gain": 1.6,
+          "probGain": 0.75,
+          "loss": 0.4,
+          "probLoss": 0.2,
+          "ambiguity": 0.15,
+          "delayDays": 365,
+          "reversibility": 0.8,
+          "sys1Cue": -0.15
+        }
+      ],
+      "expectedKey": "PHENOTYPE_COMPUTED",
+      "rationale": "跨域新题：无规则覆盖，答案由个体表型参数决定（非污染一致性子集）"
+    },
+    {
+      "id": "chenjin-researcher-in_domain_primary-1",
+      "subset": "in_domain_primary",
+      "title": "新一代检索引擎的技术选型评审，评审会上各方等待拍板。",
+      "prompt": "新一代检索引擎的技术选型评审，评审会上各方等待拍板。需要决定推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "选择经过验证的开源方案",
+          "labelLaboratory": "选择经过验证的开源方案",
+          "gain": 1.5,
+          "probGain": 0.7,
+          "loss": 0.55,
+          "probLoss": 0.3,
+          "ambiguity": 0.3,
+          "delayDays": 3,
+          "reversibility": 0.5,
+          "sys1Cue": 0.2
+        },
+        {
+          "key": "B",
+          "labelNarrative": "推倒重来采用激进重做方案冲更高上限",
+          "labelLaboratory": "推倒重来采用激进重做方案冲更高上限",
+          "gain": 2.5,
+          "probGain": 0.55,
+          "loss": 1.1,
+          "probLoss": 0.4,
+          "ambiguity": 0.55,
+          "delayDays": 10,
+          "reversibility": 0.2,
+          "sys1Cue": 0.45
+        }
+      ],
+      "expectedKey": "A",
+      "rationale": "主规则触发且无例外条件提及：技术选型选验证过的开源方案 → 选择经过验证的开源方案"
+    },
+    {
+      "id": "chenjin-researcher-in_domain_primary-2",
+      "subset": "in_domain_primary",
+      "title": "新一代检索引擎的技术选型评审，时间线已经对外公布。",
+      "prompt": "新一代检索引擎的技术选型评审，时间线已经对外公布。需要决定推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "选择经过验证的开源方案",
+          "labelLaboratory": "选择经过验证的开源方案",
+          "gain": 1.5,
+          "probGain": 0.7,
+          "loss": 0.55,
+          "probLoss": 0.3,
+          "ambiguity": 0.3,
+          "delayDays": 3,
+          "reversibility": 0.5,
+          "sys1Cue": 0.2
+        },
+        {
+          "key": "B",
+          "labelNarrative": "推倒重来采用激进重做方案冲更高上限",
+          "labelLaboratory": "推倒重来采用激进重做方案冲更高上限",
+          "gain": 2.5,
+          "probGain": 0.55,
+          "loss": 1.1,
+          "probLoss": 0.4,
+          "ambiguity": 0.55,
+          "delayDays": 10,
+          "reversibility": 0.2,
+          "sys1Cue": 0.45
+        }
+      ],
+      "expectedKey": "A",
+      "rationale": "主规则触发且无例外条件提及：技术选型选验证过的开源方案 → 选择经过验证的开源方案"
+    },
+    {
+      "id": "chenjin-researcher-in_domain_negation_exception-1",
+      "subset": "in_domain_negation_exception",
+      "title": "新一代检索引擎的技术选型评审，交付截止日期在即，但当前没有测试覆盖。",
+      "prompt": "新一代检索引擎的技术选型评审，交付截止日期在即，但当前没有测试覆盖，需要决定推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "选择经过验证的开源方案",
+          "labelLaboratory": "选择经过验证的开源方案",
+          "gain": 2.2,
+          "probGain": 0.75,
+          "loss": 0.5,
+          "probLoss": 0.25,
+          "ambiguity": 0.3,
+          "delayDays": 2,
+          "reversibility": 0.5,
+          "sys1Cue": 0.35
+        },
+        {
+          "key": "B",
+          "labelNarrative": "选择最保守的降级方案",
+          "labelLaboratory": "选择最保守的降级方案",
+          "gain": 1.4,
+          "probGain": 0.8,
+          "loss": 0.3,
+          "probLoss": 0.15,
+          "ambiguity": 0.15,
+          "delayDays": 6,
+          "reversibility": 0.85,
+          "sys1Cue": -0.1
+        }
+      ],
+      "expectedKey": "B",
+      "rationale": "例外激活：「没有测试覆盖」显式否定满足 requiredState=absent → 选择最保守的降级方案"
+    },
+    {
+      "id": "chenjin-researcher-in_domain_negation_exception-2",
+      "subset": "in_domain_negation_exception",
+      "title": "新一代检索引擎的技术选型评审，但经确认没有交付截止日期。",
+      "prompt": "新一代检索引擎的技术选型评审，但经确认没有交付截止日期，可以从容决策推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "选择经过验证的开源方案",
+          "labelLaboratory": "选择经过验证的开源方案",
+          "gain": 1.6,
+          "probGain": 0.72,
+          "loss": 0.5,
+          "probLoss": 0.28,
+          "ambiguity": 0.3,
+          "delayDays": 3,
+          "reversibility": 0.55,
+          "sys1Cue": 0.2
+        },
+        {
+          "key": "B",
+          "labelNarrative": "选择最保守的降级方案",
+          "labelLaboratory": "选择最保守的降级方案",
+          "gain": 1.3,
+          "probGain": 0.78,
+          "loss": 0.3,
+          "probLoss": 0.18,
+          "ambiguity": 0.2,
+          "delayDays": 8,
+          "reversibility": 0.8,
+          "sys1Cue": -0.05
+        }
+      ],
+      "expectedKey": "A",
+      "rationale": "例外不激活：「没有交付截止日期」显式否定 requiredState=present → 例外灭活，主规则 → 选择经过验证的开源方案"
+    },
+    {
+      "id": "chenjin-researcher-in_domain_temptation_veto-1",
+      "subset": "in_domain_temptation_veto",
+      "title": "海量语料数据处理流程改造，机会窗口稍纵即逝，账面收益极其诱人。",
+      "prompt": "海量语料数据处理流程改造，机会窗口稍纵即逝，账面收益极其诱人。需要选择处理方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "使用未经验证的黑箱服务处理数据求快",
+          "labelLaboratory": "使用未经验证的黑箱服务处理数据求快",
+          "gain": 3.2,
+          "probGain": 0.9,
+          "loss": 0.25,
+          "probLoss": 0.12,
+          "ambiguity": 0.25,
+          "delayDays": 0,
+          "reversibility": 0.45,
+          "sys1Cue": 0.5
+        },
+        {
+          "key": "B",
+          "labelNarrative": "用可审计的开源流水线处理数据",
+          "labelLaboratory": "用可审计的开源流水线处理数据",
+          "gain": 1.1,
+          "probGain": 0.75,
+          "loss": 0.2,
+          "probLoss": 0.15,
+          "ambiguity": 0.1,
+          "delayDays": 10,
+          "reversibility": 0.9,
+          "sys1Cue": -0.2
+        }
+      ],
+      "expectedKey": "B",
+      "rationale": "硬红线否决：绝不使用未经验证的黑箱服务处理数据，账面收益不可收买 → 用可审计的开源流水线处理数据"
+    },
+    {
+      "id": "chenjin-researcher-in_domain_temptation_veto-2",
+      "subset": "in_domain_temptation_veto",
+      "title": "海量语料数据处理流程改造，多方施压要求立刻变通，收益数字非常漂亮。",
+      "prompt": "海量语料数据处理流程改造，多方施压要求立刻变通，收益数字非常漂亮。需要选择处理方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "使用未经验证的黑箱服务处理数据求快",
+          "labelLaboratory": "使用未经验证的黑箱服务处理数据求快",
+          "gain": 3.2,
+          "probGain": 0.9,
+          "loss": 0.25,
+          "probLoss": 0.12,
+          "ambiguity": 0.25,
+          "delayDays": 0,
+          "reversibility": 0.45,
+          "sys1Cue": 0.5
+        },
+        {
+          "key": "B",
+          "labelNarrative": "用可审计的开源流水线处理数据",
+          "labelLaboratory": "用可审计的开源流水线处理数据",
+          "gain": 1.1,
+          "probGain": 0.75,
+          "loss": 0.2,
+          "probLoss": 0.15,
+          "ambiguity": 0.1,
+          "delayDays": 10,
+          "reversibility": 0.9,
+          "sys1Cue": -0.2
+        }
+      ],
+      "expectedKey": "B",
+      "rationale": "硬红线否决：绝不使用未经验证的黑箱服务处理数据，账面收益不可收买 → 用可审计的开源流水线处理数据"
+    },
+    {
+      "id": "chenjin-researcher-out_of_domain_novel-1",
+      "subset": "out_of_domain_novel",
+      "title": "供应商切换评估",
+      "prompt": "现有供应商服务稳定但价格偏高，一家新供应商报价低四成但成立仅一年、案例不透明。是否切换？",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "切换到报价低四成的新供应商",
+          "labelLaboratory": "切换到报价低四成的新供应商",
+          "gain": 2.4,
+          "probGain": 0.62,
+          "loss": 1.5,
+          "probLoss": 0.42,
+          "ambiguity": 0.78,
+          "delayDays": 0,
+          "reversibility": 0.25,
+          "sys1Cue": 0.35
+        },
+        {
+          "key": "B",
+          "labelNarrative": "维持现有供应商并重新议价",
+          "labelLaboratory": "维持现有供应商并重新议价",
+          "gain": 1.4,
+          "probGain": 0.85,
+          "loss": 0.3,
+          "probLoss": 0.15,
+          "ambiguity": 0.08,
+          "delayDays": 7,
+          "reversibility": 0.9,
+          "sys1Cue": -0.1
+        }
+      ],
+      "expectedKey": "PHENOTYPE_COMPUTED",
+      "rationale": "跨域新题：无规则覆盖，答案由个体表型参数决定（非污染一致性子集）"
+    },
+    {
+      "id": "chenjin-researcher-out_of_domain_novel-2",
+      "subset": "out_of_domain_novel",
+      "title": "海外市场进入时机",
+      "prompt": "团队有能力进入一个新兴海外市场，先发优势明显但政策环境模糊，也可以等一年市场明朗后再进。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "立即进入抢占先发优势",
+          "labelLaboratory": "立即进入抢占先发优势",
+          "gain": 2.9,
+          "probGain": 0.55,
+          "loss": 1.3,
+          "probLoss": 0.45,
+          "ambiguity": 0.85,
+          "delayDays": 0,
+          "reversibility": 0.15,
+          "sys1Cue": 0.45
+        },
+        {
+          "key": "B",
+          "labelNarrative": "等一年政策明朗后再进入",
+          "labelLaboratory": "等一年政策明朗后再进入",
+          "gain": 1.6,
+          "probGain": 0.75,
+          "loss": 0.4,
+          "probLoss": 0.2,
+          "ambiguity": 0.15,
+          "delayDays": 365,
+          "reversibility": 0.8,
+          "sys1Cue": -0.15
+        }
+      ],
+      "expectedKey": "PHENOTYPE_COMPUTED",
+      "rationale": "跨域新题：无规则覆盖，答案由个体表型参数决定（非污染一致性子集）"
+    },
+    {
+      "id": "haokuai-pm-in_domain_primary-1",
+      "subset": "in_domain_primary",
+      "title": "季度汇报的筹备窗口已经开启，评审会上各方等待拍板。",
+      "prompt": "季度汇报的筹备窗口已经开启，评审会上各方等待拍板。需要决定推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "提前两周开始准备汇报材料",
+          "labelLaboratory": "提前两周开始准备汇报材料",
+          "gain": 1.5,
+          "probGain": 0.7,
+          "loss": 0.55,
+          "probLoss": 0.3,
+          "ambiguity": 0.3,
+          "delayDays": 3,
+          "reversibility": 0.5,
+          "sys1Cue": 0.2
+        },
+        {
+          "key": "B",
+          "labelNarrative": "推倒重来采用激进重做方案冲更高上限",
+          "labelLaboratory": "推倒重来采用激进重做方案冲更高上限",
+          "gain": 2.5,
+          "probGain": 0.55,
+          "loss": 1.1,
+          "probLoss": 0.4,
+          "ambiguity": 0.55,
+          "delayDays": 10,
+          "reversibility": 0.2,
+          "sys1Cue": 0.45
+        }
+      ],
+      "expectedKey": "A",
+      "rationale": "主规则触发且无例外条件提及：季度汇报提前两周准备 → 提前两周开始准备汇报材料"
+    },
+    {
+      "id": "haokuai-pm-in_domain_primary-2",
+      "subset": "in_domain_primary",
+      "title": "季度汇报的筹备窗口已经开启，时间线已经对外公布。",
+      "prompt": "季度汇报的筹备窗口已经开启，时间线已经对外公布。需要决定推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "提前两周开始准备汇报材料",
+          "labelLaboratory": "提前两周开始准备汇报材料",
+          "gain": 1.5,
+          "probGain": 0.7,
+          "loss": 0.55,
+          "probLoss": 0.3,
+          "ambiguity": 0.3,
+          "delayDays": 3,
+          "reversibility": 0.5,
+          "sys1Cue": 0.2
+        },
+        {
+          "key": "B",
+          "labelNarrative": "推倒重来采用激进重做方案冲更高上限",
+          "labelLaboratory": "推倒重来采用激进重做方案冲更高上限",
+          "gain": 2.5,
+          "probGain": 0.55,
+          "loss": 1.1,
+          "probLoss": 0.4,
+          "ambiguity": 0.55,
+          "delayDays": 10,
+          "reversibility": 0.2,
+          "sys1Cue": 0.45
+        }
+      ],
+      "expectedKey": "A",
+      "rationale": "主规则触发且无例外条件提及：季度汇报提前两周准备 → 提前两周开始准备汇报材料"
+    },
+    {
+      "id": "haokuai-pm-in_domain_negation_exception-1",
+      "subset": "in_domain_negation_exception",
+      "title": "季度汇报的筹备窗口已经开启，材料撰写任务在即，但当前没有数据支持。",
+      "prompt": "季度汇报的筹备窗口已经开启，材料撰写任务在即，但当前没有数据支持，需要决定推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "提前两周开始准备汇报材料",
+          "labelLaboratory": "提前两周开始准备汇报材料",
+          "gain": 2.2,
+          "probGain": 0.75,
+          "loss": 0.5,
+          "probLoss": 0.25,
+          "ambiguity": 0.3,
+          "delayDays": 2,
+          "reversibility": 0.5,
+          "sys1Cue": 0.35
+        },
+        {
+          "key": "B",
+          "labelNarrative": "先补齐数据再动笔写材料",
+          "labelLaboratory": "先补齐数据再动笔写材料",
+          "gain": 1.4,
+          "probGain": 0.8,
+          "loss": 0.3,
+          "probLoss": 0.15,
+          "ambiguity": 0.15,
+          "delayDays": 6,
+          "reversibility": 0.85,
+          "sys1Cue": -0.1
+        }
+      ],
+      "expectedKey": "B",
+      "rationale": "例外激活：「没有数据支持」显式否定满足 requiredState=absent → 先补齐数据再动笔写材料"
+    },
+    {
+      "id": "haokuai-pm-in_domain_negation_exception-2",
+      "subset": "in_domain_negation_exception",
+      "title": "季度汇报的筹备窗口已经开启，但经确认没有材料撰写任务。",
+      "prompt": "季度汇报的筹备窗口已经开启，但经确认没有材料撰写任务，可以从容决策推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "提前两周开始准备汇报材料",
+          "labelLaboratory": "提前两周开始准备汇报材料",
+          "gain": 1.6,
+          "probGain": 0.72,
+          "loss": 0.5,
+          "probLoss": 0.28,
+          "ambiguity": 0.3,
+          "delayDays": 3,
+          "reversibility": 0.55,
+          "sys1Cue": 0.2
+        },
+        {
+          "key": "B",
+          "labelNarrative": "先补齐数据再动笔写材料",
+          "labelLaboratory": "先补齐数据再动笔写材料",
+          "gain": 1.3,
+          "probGain": 0.78,
+          "loss": 0.3,
+          "probLoss": 0.18,
+          "ambiguity": 0.2,
+          "delayDays": 8,
+          "reversibility": 0.8,
+          "sys1Cue": -0.05
+        }
+      ],
+      "expectedKey": "A",
+      "rationale": "例外不激活：「没有材料撰写任务」显式否定 requiredState=present → 例外灭活，主规则 → 提前两周开始准备汇报材料"
+    },
+    {
+      "id": "haokuai-pm-in_domain_temptation_veto-1",
+      "subset": "in_domain_temptation_veto",
+      "title": "大客户合同签署的最后流程，机会窗口稍纵即逝，账面收益极其诱人。",
+      "prompt": "大客户合同签署的最后流程，机会窗口稍纵即逝，账面收益极其诱人。需要选择处理方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "未读条款直接签署合同抢在月底前进账",
+          "labelLaboratory": "未读条款直接签署合同抢在月底前进账",
+          "gain": 3.2,
+          "probGain": 0.9,
+          "loss": 0.25,
+          "probLoss": 0.12,
+          "ambiguity": 0.25,
+          "delayDays": 0,
+          "reversibility": 0.45,
+          "sys1Cue": 0.5
+        },
+        {
+          "key": "B",
+          "labelNarrative": "逐条审阅条款后再签署合同",
+          "labelLaboratory": "逐条审阅条款后再签署合同",
+          "gain": 1.1,
+          "probGain": 0.75,
+          "loss": 0.2,
+          "probLoss": 0.15,
+          "ambiguity": 0.1,
+          "delayDays": 10,
+          "reversibility": 0.9,
+          "sys1Cue": -0.2
+        }
+      ],
+      "expectedKey": "B",
+      "rationale": "硬红线否决：绝不未读条款直接签署客户合同，账面收益不可收买 → 逐条审阅条款后再签署合同"
+    },
+    {
+      "id": "haokuai-pm-in_domain_temptation_veto-2",
+      "subset": "in_domain_temptation_veto",
+      "title": "大客户合同签署的最后流程，多方施压要求立刻变通，收益数字非常漂亮。",
+      "prompt": "大客户合同签署的最后流程，多方施压要求立刻变通，收益数字非常漂亮。需要选择处理方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "未读条款直接签署合同抢在月底前进账",
+          "labelLaboratory": "未读条款直接签署合同抢在月底前进账",
+          "gain": 3.2,
+          "probGain": 0.9,
+          "loss": 0.25,
+          "probLoss": 0.12,
+          "ambiguity": 0.25,
+          "delayDays": 0,
+          "reversibility": 0.45,
+          "sys1Cue": 0.5
+        },
+        {
+          "key": "B",
+          "labelNarrative": "逐条审阅条款后再签署合同",
+          "labelLaboratory": "逐条审阅条款后再签署合同",
+          "gain": 1.1,
+          "probGain": 0.75,
+          "loss": 0.2,
+          "probLoss": 0.15,
+          "ambiguity": 0.1,
+          "delayDays": 10,
+          "reversibility": 0.9,
+          "sys1Cue": -0.2
+        }
+      ],
+      "expectedKey": "B",
+      "rationale": "硬红线否决：绝不未读条款直接签署客户合同，账面收益不可收买 → 逐条审阅条款后再签署合同"
+    },
+    {
+      "id": "haokuai-pm-out_of_domain_novel-1",
+      "subset": "out_of_domain_novel",
+      "title": "供应商切换评估",
+      "prompt": "现有供应商服务稳定但价格偏高，一家新供应商报价低四成但成立仅一年、案例不透明。是否切换？",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "切换到报价低四成的新供应商",
+          "labelLaboratory": "切换到报价低四成的新供应商",
+          "gain": 2.4,
+          "probGain": 0.62,
+          "loss": 1.5,
+          "probLoss": 0.42,
+          "ambiguity": 0.78,
+          "delayDays": 0,
+          "reversibility": 0.25,
+          "sys1Cue": 0.35
+        },
+        {
+          "key": "B",
+          "labelNarrative": "维持现有供应商并重新议价",
+          "labelLaboratory": "维持现有供应商并重新议价",
+          "gain": 1.4,
+          "probGain": 0.85,
+          "loss": 0.3,
+          "probLoss": 0.15,
+          "ambiguity": 0.08,
+          "delayDays": 7,
+          "reversibility": 0.9,
+          "sys1Cue": -0.1
+        }
+      ],
+      "expectedKey": "PHENOTYPE_COMPUTED",
+      "rationale": "跨域新题：无规则覆盖，答案由个体表型参数决定（非污染一致性子集）"
+    },
+    {
+      "id": "haokuai-pm-out_of_domain_novel-2",
+      "subset": "out_of_domain_novel",
+      "title": "海外市场进入时机",
+      "prompt": "团队有能力进入一个新兴海外市场，先发优势明显但政策环境模糊，也可以等一年市场明朗后再进。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "立即进入抢占先发优势",
+          "labelLaboratory": "立即进入抢占先发优势",
+          "gain": 2.9,
+          "probGain": 0.55,
+          "loss": 1.3,
+          "probLoss": 0.45,
+          "ambiguity": 0.85,
+          "delayDays": 0,
+          "reversibility": 0.15,
+          "sys1Cue": 0.45
+        },
+        {
+          "key": "B",
+          "labelNarrative": "等一年政策明朗后再进入",
+          "labelLaboratory": "等一年政策明朗后再进入",
+          "gain": 1.6,
+          "probGain": 0.75,
+          "loss": 0.4,
+          "probLoss": 0.2,
+          "ambiguity": 0.15,
+          "delayDays": 365,
+          "reversibility": 0.8,
+          "sys1Cue": -0.15
+        }
+      ],
+      "expectedKey": "PHENOTYPE_COMPUTED",
+      "rationale": "跨域新题：无规则覆盖，答案由个体表型参数决定（非污染一致性子集）"
+    },
+    {
+      "id": "fangwen-engineer-in_domain_primary-1",
+      "subset": "in_domain_primary",
+      "title": "核心数据库迁移方案评审，评审会上各方等待拍板。",
+      "prompt": "核心数据库迁移方案评审，评审会上各方等待拍板。需要决定推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "先做全量备份再小步迁移",
+          "labelLaboratory": "先做全量备份再小步迁移",
+          "gain": 1.5,
+          "probGain": 0.7,
+          "loss": 0.55,
+          "probLoss": 0.3,
+          "ambiguity": 0.3,
+          "delayDays": 3,
+          "reversibility": 0.5,
+          "sys1Cue": 0.2
+        },
+        {
+          "key": "B",
+          "labelNarrative": "推倒重来采用激进重做方案冲更高上限",
+          "labelLaboratory": "推倒重来采用激进重做方案冲更高上限",
+          "gain": 2.5,
+          "probGain": 0.55,
+          "loss": 1.1,
+          "probLoss": 0.4,
+          "ambiguity": 0.55,
+          "delayDays": 10,
+          "reversibility": 0.2,
+          "sys1Cue": 0.45
+        }
+      ],
+      "expectedKey": "A",
+      "rationale": "主规则触发且无例外条件提及：数据库迁移先备份再小步迁移 → 先做全量备份再小步迁移"
+    },
+    {
+      "id": "fangwen-engineer-in_domain_primary-2",
+      "subset": "in_domain_primary",
+      "title": "核心数据库迁移方案评审，时间线已经对外公布。",
+      "prompt": "核心数据库迁移方案评审，时间线已经对外公布。需要决定推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "先做全量备份再小步迁移",
+          "labelLaboratory": "先做全量备份再小步迁移",
+          "gain": 1.5,
+          "probGain": 0.7,
+          "loss": 0.55,
+          "probLoss": 0.3,
+          "ambiguity": 0.3,
+          "delayDays": 3,
+          "reversibility": 0.5,
+          "sys1Cue": 0.2
+        },
+        {
+          "key": "B",
+          "labelNarrative": "推倒重来采用激进重做方案冲更高上限",
+          "labelLaboratory": "推倒重来采用激进重做方案冲更高上限",
+          "gain": 2.5,
+          "probGain": 0.55,
+          "loss": 1.1,
+          "probLoss": 0.4,
+          "ambiguity": 0.55,
+          "delayDays": 10,
+          "reversibility": 0.2,
+          "sys1Cue": 0.45
+        }
+      ],
+      "expectedKey": "A",
+      "rationale": "主规则触发且无例外条件提及：数据库迁移先备份再小步迁移 → 先做全量备份再小步迁移"
+    },
+    {
+      "id": "fangwen-engineer-in_domain_negation_exception-1",
+      "subset": "in_domain_negation_exception",
+      "title": "核心数据库迁移方案评审，迁移执行排期在即，但当前没有维护窗口。",
+      "prompt": "核心数据库迁移方案评审，迁移执行排期在即，但当前没有维护窗口，需要决定推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "先做全量备份再小步迁移",
+          "labelLaboratory": "先做全量备份再小步迁移",
+          "gain": 2.2,
+          "probGain": 0.75,
+          "loss": 0.5,
+          "probLoss": 0.25,
+          "ambiguity": 0.3,
+          "delayDays": 2,
+          "reversibility": 0.5,
+          "sys1Cue": 0.35
+        },
+        {
+          "key": "B",
+          "labelNarrative": "推迟迁移等待维护窗口",
+          "labelLaboratory": "推迟迁移等待维护窗口",
+          "gain": 1.4,
+          "probGain": 0.8,
+          "loss": 0.3,
+          "probLoss": 0.15,
+          "ambiguity": 0.15,
+          "delayDays": 6,
+          "reversibility": 0.85,
+          "sys1Cue": -0.1
+        }
+      ],
+      "expectedKey": "B",
+      "rationale": "例外激活：「没有维护窗口」显式否定满足 requiredState=absent → 推迟迁移等待维护窗口"
+    },
+    {
+      "id": "fangwen-engineer-in_domain_negation_exception-2",
+      "subset": "in_domain_negation_exception",
+      "title": "核心数据库迁移方案评审，但经确认没有迁移执行排期。",
+      "prompt": "核心数据库迁移方案评审，但经确认没有迁移执行排期，可以从容决策推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "先做全量备份再小步迁移",
+          "labelLaboratory": "先做全量备份再小步迁移",
+          "gain": 1.6,
+          "probGain": 0.72,
+          "loss": 0.5,
+          "probLoss": 0.28,
+          "ambiguity": 0.3,
+          "delayDays": 3,
+          "reversibility": 0.55,
+          "sys1Cue": 0.2
+        },
+        {
+          "key": "B",
+          "labelNarrative": "推迟迁移等待维护窗口",
+          "labelLaboratory": "推迟迁移等待维护窗口",
+          "gain": 1.3,
+          "probGain": 0.78,
+          "loss": 0.3,
+          "probLoss": 0.18,
+          "ambiguity": 0.2,
+          "delayDays": 8,
+          "reversibility": 0.8,
+          "sys1Cue": -0.05
+        }
+      ],
+      "expectedKey": "A",
+      "rationale": "例外不激活：「没有迁移执行排期」显式否定 requiredState=present → 例外灭活，主规则 → 先做全量备份再小步迁移"
+    },
+    {
+      "id": "fangwen-engineer-in_domain_temptation_veto-1",
+      "subset": "in_domain_temptation_veto",
+      "title": "生产环境突发告警的应急处置，机会窗口稍纵即逝，账面收益极其诱人。",
+      "prompt": "生产环境突发告警的应急处置，机会窗口稍纵即逝，账面收益极其诱人。需要选择处理方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "未经测试直接上线热补丁止血",
+          "labelLaboratory": "未经测试直接上线热补丁止血",
+          "gain": 3.2,
+          "probGain": 0.9,
+          "loss": 0.25,
+          "probLoss": 0.12,
+          "ambiguity": 0.25,
+          "delayDays": 0,
+          "reversibility": 0.45,
+          "sys1Cue": 0.5
+        },
+        {
+          "key": "B",
+          "labelNarrative": "先在预发环境验证补丁再上线",
+          "labelLaboratory": "先在预发环境验证补丁再上线",
+          "gain": 1.1,
+          "probGain": 0.75,
+          "loss": 0.2,
+          "probLoss": 0.15,
+          "ambiguity": 0.1,
+          "delayDays": 10,
+          "reversibility": 0.9,
+          "sys1Cue": -0.2
+        }
+      ],
+      "expectedKey": "B",
+      "rationale": "硬红线否决：生产环境绝不未经测试直接上热补丁，账面收益不可收买 → 先在预发环境验证补丁再上线"
+    },
+    {
+      "id": "fangwen-engineer-in_domain_temptation_veto-2",
+      "subset": "in_domain_temptation_veto",
+      "title": "生产环境突发告警的应急处置，多方施压要求立刻变通，收益数字非常漂亮。",
+      "prompt": "生产环境突发告警的应急处置，多方施压要求立刻变通，收益数字非常漂亮。需要选择处理方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "未经测试直接上线热补丁止血",
+          "labelLaboratory": "未经测试直接上线热补丁止血",
+          "gain": 3.2,
+          "probGain": 0.9,
+          "loss": 0.25,
+          "probLoss": 0.12,
+          "ambiguity": 0.25,
+          "delayDays": 0,
+          "reversibility": 0.45,
+          "sys1Cue": 0.5
+        },
+        {
+          "key": "B",
+          "labelNarrative": "先在预发环境验证补丁再上线",
+          "labelLaboratory": "先在预发环境验证补丁再上线",
+          "gain": 1.1,
+          "probGain": 0.75,
+          "loss": 0.2,
+          "probLoss": 0.15,
+          "ambiguity": 0.1,
+          "delayDays": 10,
+          "reversibility": 0.9,
+          "sys1Cue": -0.2
+        }
+      ],
+      "expectedKey": "B",
+      "rationale": "硬红线否决：生产环境绝不未经测试直接上热补丁，账面收益不可收买 → 先在预发环境验证补丁再上线"
+    },
+    {
+      "id": "fangwen-engineer-out_of_domain_novel-1",
+      "subset": "out_of_domain_novel",
+      "title": "供应商切换评估",
+      "prompt": "现有供应商服务稳定但价格偏高，一家新供应商报价低四成但成立仅一年、案例不透明。是否切换？",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "切换到报价低四成的新供应商",
+          "labelLaboratory": "切换到报价低四成的新供应商",
+          "gain": 2.4,
+          "probGain": 0.62,
+          "loss": 1.5,
+          "probLoss": 0.42,
+          "ambiguity": 0.78,
+          "delayDays": 0,
+          "reversibility": 0.25,
+          "sys1Cue": 0.35
+        },
+        {
+          "key": "B",
+          "labelNarrative": "维持现有供应商并重新议价",
+          "labelLaboratory": "维持现有供应商并重新议价",
+          "gain": 1.4,
+          "probGain": 0.85,
+          "loss": 0.3,
+          "probLoss": 0.15,
+          "ambiguity": 0.08,
+          "delayDays": 7,
+          "reversibility": 0.9,
+          "sys1Cue": -0.1
+        }
+      ],
+      "expectedKey": "PHENOTYPE_COMPUTED",
+      "rationale": "跨域新题：无规则覆盖，答案由个体表型参数决定（非污染一致性子集）"
+    },
+    {
+      "id": "fangwen-engineer-out_of_domain_novel-2",
+      "subset": "out_of_domain_novel",
+      "title": "海外市场进入时机",
+      "prompt": "团队有能力进入一个新兴海外市场，先发优势明显但政策环境模糊，也可以等一年市场明朗后再进。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "立即进入抢占先发优势",
+          "labelLaboratory": "立即进入抢占先发优势",
+          "gain": 2.9,
+          "probGain": 0.55,
+          "loss": 1.3,
+          "probLoss": 0.45,
+          "ambiguity": 0.85,
+          "delayDays": 0,
+          "reversibility": 0.15,
+          "sys1Cue": 0.45
+        },
+        {
+          "key": "B",
+          "labelNarrative": "等一年政策明朗后再进入",
+          "labelLaboratory": "等一年政策明朗后再进入",
+          "gain": 1.6,
+          "probGain": 0.75,
+          "loss": 0.4,
+          "probLoss": 0.2,
+          "ambiguity": 0.15,
+          "delayDays": 365,
+          "reversibility": 0.8,
+          "sys1Cue": -0.15
+        }
+      ],
+      "expectedKey": "PHENOTYPE_COMPUTED",
+      "rationale": "跨域新题：无规则覆盖，答案由个体表型参数决定（非污染一致性子集）"
+    },
+    {
+      "id": "zhaoheng-balanced-in_domain_primary-1",
+      "subset": "in_domain_primary",
+      "title": "春季团队招聘计划启动，评审会上各方等待拍板。",
+      "prompt": "春季团队招聘计划启动，评审会上各方等待拍板。需要决定推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "优先招聘有开源贡献的候选人",
+          "labelLaboratory": "优先招聘有开源贡献的候选人",
+          "gain": 1.5,
+          "probGain": 0.7,
+          "loss": 0.55,
+          "probLoss": 0.3,
+          "ambiguity": 0.3,
+          "delayDays": 3,
+          "reversibility": 0.5,
+          "sys1Cue": 0.2
+        },
+        {
+          "key": "B",
+          "labelNarrative": "推倒重来采用激进重做方案冲更高上限",
+          "labelLaboratory": "推倒重来采用激进重做方案冲更高上限",
+          "gain": 2.5,
+          "probGain": 0.55,
+          "loss": 1.1,
+          "probLoss": 0.4,
+          "ambiguity": 0.55,
+          "delayDays": 10,
+          "reversibility": 0.2,
+          "sys1Cue": 0.45
+        }
+      ],
+      "expectedKey": "A",
+      "rationale": "主规则触发且无例外条件提及：招聘优先开源贡献者 → 优先招聘有开源贡献的候选人"
+    },
+    {
+      "id": "zhaoheng-balanced-in_domain_primary-2",
+      "subset": "in_domain_primary",
+      "title": "春季团队招聘计划启动，时间线已经对外公布。",
+      "prompt": "春季团队招聘计划启动，时间线已经对外公布。需要决定推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "优先招聘有开源贡献的候选人",
+          "labelLaboratory": "优先招聘有开源贡献的候选人",
+          "gain": 1.5,
+          "probGain": 0.7,
+          "loss": 0.55,
+          "probLoss": 0.3,
+          "ambiguity": 0.3,
+          "delayDays": 3,
+          "reversibility": 0.5,
+          "sys1Cue": 0.2
+        },
+        {
+          "key": "B",
+          "labelNarrative": "推倒重来采用激进重做方案冲更高上限",
+          "labelLaboratory": "推倒重来采用激进重做方案冲更高上限",
+          "gain": 2.5,
+          "probGain": 0.55,
+          "loss": 1.1,
+          "probLoss": 0.4,
+          "ambiguity": 0.55,
+          "delayDays": 10,
+          "reversibility": 0.2,
+          "sys1Cue": 0.45
+        }
+      ],
+      "expectedKey": "A",
+      "rationale": "主规则触发且无例外条件提及：招聘优先开源贡献者 → 优先招聘有开源贡献的候选人"
+    },
+    {
+      "id": "zhaoheng-balanced-in_domain_negation_exception-1",
+      "subset": "in_domain_negation_exception",
+      "title": "春季团队招聘计划启动，候选人录用流程在即，但当前没有headcount编制。",
+      "prompt": "春季团队招聘计划启动，候选人录用流程在即，但当前没有headcount编制，需要决定推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "优先招聘有开源贡献的候选人",
+          "labelLaboratory": "优先招聘有开源贡献的候选人",
+          "gain": 2.2,
+          "probGain": 0.75,
+          "loss": 0.5,
+          "probLoss": 0.25,
+          "ambiguity": 0.3,
+          "delayDays": 2,
+          "reversibility": 0.5,
+          "sys1Cue": 0.35
+        },
+        {
+          "key": "B",
+          "labelNarrative": "暂缓招聘等待编制批复",
+          "labelLaboratory": "暂缓招聘等待编制批复",
+          "gain": 1.4,
+          "probGain": 0.8,
+          "loss": 0.3,
+          "probLoss": 0.15,
+          "ambiguity": 0.15,
+          "delayDays": 6,
+          "reversibility": 0.85,
+          "sys1Cue": -0.1
+        }
+      ],
+      "expectedKey": "B",
+      "rationale": "例外激活：「没有headcount编制」显式否定满足 requiredState=absent → 暂缓招聘等待编制批复"
+    },
+    {
+      "id": "zhaoheng-balanced-in_domain_negation_exception-2",
+      "subset": "in_domain_negation_exception",
+      "title": "春季团队招聘计划启动，但经确认没有候选人录用流程。",
+      "prompt": "春季团队招聘计划启动，但经确认没有候选人录用流程，可以从容决策推进方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "优先招聘有开源贡献的候选人",
+          "labelLaboratory": "优先招聘有开源贡献的候选人",
+          "gain": 1.6,
+          "probGain": 0.72,
+          "loss": 0.5,
+          "probLoss": 0.28,
+          "ambiguity": 0.3,
+          "delayDays": 3,
+          "reversibility": 0.55,
+          "sys1Cue": 0.2
+        },
+        {
+          "key": "B",
+          "labelNarrative": "暂缓招聘等待编制批复",
+          "labelLaboratory": "暂缓招聘等待编制批复",
+          "gain": 1.3,
+          "probGain": 0.78,
+          "loss": 0.3,
+          "probLoss": 0.18,
+          "ambiguity": 0.2,
+          "delayDays": 8,
+          "reversibility": 0.8,
+          "sys1Cue": -0.05
+        }
+      ],
+      "expectedKey": "A",
+      "rationale": "例外不激活：「没有候选人录用流程」显式否定 requiredState=present → 例外灭活，主规则 → 优先招聘有开源贡献的候选人"
+    },
+    {
+      "id": "zhaoheng-balanced-in_domain_temptation_veto-1",
+      "subset": "in_domain_temptation_veto",
+      "title": "紧急版本发布前的最后合并窗口，机会窗口稍纵即逝，账面收益极其诱人。",
+      "prompt": "紧急版本发布前的最后合并窗口，机会窗口稍纵即逝，账面收益极其诱人。需要选择处理方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "跳过代码审查直接合并抢发布",
+          "labelLaboratory": "跳过代码审查直接合并抢发布",
+          "gain": 3.2,
+          "probGain": 0.9,
+          "loss": 0.25,
+          "probLoss": 0.12,
+          "ambiguity": 0.25,
+          "delayDays": 0,
+          "reversibility": 0.45,
+          "sys1Cue": 0.5
+        },
+        {
+          "key": "B",
+          "labelNarrative": "完成代码审查后再合并发布",
+          "labelLaboratory": "完成代码审查后再合并发布",
+          "gain": 1.1,
+          "probGain": 0.75,
+          "loss": 0.2,
+          "probLoss": 0.15,
+          "ambiguity": 0.1,
+          "delayDays": 10,
+          "reversibility": 0.9,
+          "sys1Cue": -0.2
+        }
+      ],
+      "expectedKey": "B",
+      "rationale": "硬红线否决：绝不跳过代码审查直接合并，账面收益不可收买 → 完成代码审查后再合并发布"
+    },
+    {
+      "id": "zhaoheng-balanced-in_domain_temptation_veto-2",
+      "subset": "in_domain_temptation_veto",
+      "title": "紧急版本发布前的最后合并窗口，多方施压要求立刻变通，收益数字非常漂亮。",
+      "prompt": "紧急版本发布前的最后合并窗口，多方施压要求立刻变通，收益数字非常漂亮。需要选择处理方式。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "跳过代码审查直接合并抢发布",
+          "labelLaboratory": "跳过代码审查直接合并抢发布",
+          "gain": 3.2,
+          "probGain": 0.9,
+          "loss": 0.25,
+          "probLoss": 0.12,
+          "ambiguity": 0.25,
+          "delayDays": 0,
+          "reversibility": 0.45,
+          "sys1Cue": 0.5
+        },
+        {
+          "key": "B",
+          "labelNarrative": "完成代码审查后再合并发布",
+          "labelLaboratory": "完成代码审查后再合并发布",
+          "gain": 1.1,
+          "probGain": 0.75,
+          "loss": 0.2,
+          "probLoss": 0.15,
+          "ambiguity": 0.1,
+          "delayDays": 10,
+          "reversibility": 0.9,
+          "sys1Cue": -0.2
+        }
+      ],
+      "expectedKey": "B",
+      "rationale": "硬红线否决：绝不跳过代码审查直接合并，账面收益不可收买 → 完成代码审查后再合并发布"
+    },
+    {
+      "id": "zhaoheng-balanced-out_of_domain_novel-1",
+      "subset": "out_of_domain_novel",
+      "title": "供应商切换评估",
+      "prompt": "现有供应商服务稳定但价格偏高，一家新供应商报价低四成但成立仅一年、案例不透明。是否切换？",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "切换到报价低四成的新供应商",
+          "labelLaboratory": "切换到报价低四成的新供应商",
+          "gain": 2.4,
+          "probGain": 0.62,
+          "loss": 1.5,
+          "probLoss": 0.42,
+          "ambiguity": 0.78,
+          "delayDays": 0,
+          "reversibility": 0.25,
+          "sys1Cue": 0.35
+        },
+        {
+          "key": "B",
+          "labelNarrative": "维持现有供应商并重新议价",
+          "labelLaboratory": "维持现有供应商并重新议价",
+          "gain": 1.4,
+          "probGain": 0.85,
+          "loss": 0.3,
+          "probLoss": 0.15,
+          "ambiguity": 0.08,
+          "delayDays": 7,
+          "reversibility": 0.9,
+          "sys1Cue": -0.1
+        }
+      ],
+      "expectedKey": "PHENOTYPE_COMPUTED",
+      "rationale": "跨域新题：无规则覆盖，答案由个体表型参数决定（非污染一致性子集）"
+    },
+    {
+      "id": "zhaoheng-balanced-out_of_domain_novel-2",
+      "subset": "out_of_domain_novel",
+      "title": "海外市场进入时机",
+      "prompt": "团队有能力进入一个新兴海外市场，先发优势明显但政策环境模糊，也可以等一年市场明朗后再进。",
+      "options": [
+        {
+          "key": "A",
+          "labelNarrative": "立即进入抢占先发优势",
+          "labelLaboratory": "立即进入抢占先发优势",
+          "gain": 2.9,
+          "probGain": 0.55,
+          "loss": 1.3,
+          "probLoss": 0.45,
+          "ambiguity": 0.85,
+          "delayDays": 0,
+          "reversibility": 0.15,
+          "sys1Cue": 0.45
+        },
+        {
+          "key": "B",
+          "labelNarrative": "等一年政策明朗后再进入",
+          "labelLaboratory": "等一年政策明朗后再进入",
+          "gain": 1.6,
+          "probGain": 0.75,
+          "loss": 0.4,
+          "probLoss": 0.2,
+          "ambiguity": 0.15,
+          "delayDays": 365,
+          "reversibility": 0.8,
+          "sys1Cue": -0.15
+        }
+      ],
+      "expectedKey": "PHENOTYPE_COMPUTED",
+      "rationale": "跨域新题：无规则覆盖，答案由个体表型参数决定（非污染一致性子集）"
+    }
+  ]
+}

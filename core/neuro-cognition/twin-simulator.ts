@@ -13,9 +13,11 @@ import {
 } from './valuation-ado';
 import { tokenizeBilingual } from './text-tokens';
 import {
+  classifyRuleConstraintMode,
   computeActionAlignment,
   evaluateExceptionActivation,
   type CanonicalRuleMatch,
+  type RuleConstraintMode,
 } from './canonical-rules';
 
 function clamp(value: number, min: number, max: number): number {
@@ -135,6 +137,7 @@ export interface CanonicalRulePullBreakdown {
   matchScore: number;
   actionSource: 'primary' | 'exception';
   polarity: 'positive' | 'negative';
+  constraintMode: RuleConstraintMode;
   alignedKey: 'A' | 'B';
   alignmentStrength: number;
   deltaA: number;
@@ -202,7 +205,18 @@ export interface FiveStageThoughtTrace {
 }
 
 const RULE_PULL_SCORE_THRESHOLD = 0.3;
-const RULE_PULL_MAX_DELTA = 0.35;
+// Positive rules are the user's own explicit behavioral commitments: they are
+// strong priors meant to dominate everyday phenotype-level preference gaps
+// (typically 0.3–0.9). They remain compensable in principle — an extreme utility
+// asymmetry can still overturn a mere preference — unlike hard vetoes, which no
+// upside may buy out.
+const SOFT_PRIOR_MAX_DELTA = 0.85;
+const HARD_VETO_MAX_DELTA = 1.65;
+// Match scores saturate at 0.5 for hard vetoes: once the scenario clearly matches
+// the rule trigger, the veto applies at full strength rather than scaling linearly
+// with lexical coverage. Weak matches still grade down so spurious low-coverage
+// hits cannot slam the decision.
+const HARD_VETO_SCORE_SATURATION = 0.5;
 
 export function simulateFiveStageTwinDecision(input: {
   title: string;
@@ -275,12 +289,28 @@ export function simulateFiveStageTwinDecision(input: {
     if (!hasUncertainException) {
       const operativeAction = activeException ? activeException.exception.action : topRuleMatch.rule.primaryAction;
       const operativePolarity = activeException ? activeException.exception.polarity : topRuleMatch.rule.primaryPolarity;
+      const operativeTrigger = activeException ? activeException.exception.trigger : topRuleMatch.rule.primaryTrigger;
+      const constraintMode = classifyRuleConstraintMode({
+        action: operativeAction,
+        polarity: operativePolarity,
+        trigger: operativeTrigger,
+        source: activeException ? 'exception' : 'primary',
+      });
       const alignment = computeActionAlignment(operativeAction, optA.labelNarrative, optB.labelNarrative);
       if (alignment.direction !== 'neutral' && alignment.strength > 0) {
-        const magnitude = RULE_PULL_MAX_DELTA * topRuleMatch.score * alignment.strength;
+        // Hard vetoes are near-lexicographic red lines: they must outweigh the
+        // phenotype utility gap (typically 0.6–1.2) so that账面收益 cannot buy out
+        // a prohibition. Soft priors stay compensable — upside can legitimately
+        // overturn a mere preference. Both grade down with match/alignment confidence.
+        const cap = constraintMode === 'hard_veto' ? HARD_VETO_MAX_DELTA : SOFT_PRIOR_MAX_DELTA;
+        const scoreGain =
+          constraintMode === 'hard_veto'
+            ? clamp(topRuleMatch.score / HARD_VETO_SCORE_SATURATION, 0, 1)
+            : topRuleMatch.score;
+        const magnitude = cap * scoreGain * alignment.strength;
         let directionSign = alignment.direction === 'A' ? 1 : -1;
         if (operativePolarity === 'negative') directionSign *= -1;
-        ruleDeltaA = round(clamp(directionSign * magnitude, -RULE_PULL_MAX_DELTA, RULE_PULL_MAX_DELTA), 3);
+        ruleDeltaA = round(clamp(directionSign * magnitude, -cap, cap), 3);
         const pulledKey: 'A' | 'B' = ruleDeltaA >= 0 ? 'A' : 'B';
         rulePull = {
           ruleId: topRuleMatch.rule.id,
@@ -288,10 +318,13 @@ export function simulateFiveStageTwinDecision(input: {
           matchScore: topRuleMatch.score,
           actionSource: activeException ? 'exception' : 'primary',
           polarity: operativePolarity,
+          constraintMode,
           alignedKey: alignment.direction,
           alignmentStrength: alignment.strength,
           deltaA: ruleDeltaA,
-          summaryZh: `canonical 规则「${topRuleMatch.rule.title}」（${activeException ? '例外条款' : '主规则'}·${operativePolarity === 'positive' ? '正向偏好' : '负向回避'}）经词汇对齐拉向选项 ${pulledKey}`,
+          summaryZh: constraintMode === 'hard_veto'
+            ? `canonical 硬红线「${topRuleMatch.rule.title}」（${activeException ? '例外条款' : '主规则'}·${operativePolarity === 'positive' ? '正向指令' : '负向禁令'}）触发字典序否决，压制选项 ${pulledKey === 'A' ? 'B' : 'A'} 的账面收益诱惑`
+            : `canonical 规则「${topRuleMatch.rule.title}」（${activeException ? '例外条款' : '主规则'}·${operativePolarity === 'positive' ? '正向偏好' : '负向回避'}）经词汇对齐拉向选项 ${pulledKey}`,
         };
       }
     }
@@ -322,7 +355,9 @@ export function simulateFiveStageTwinDecision(input: {
   const divergenceDriversZh: string[] = [];
   if (rulePull) {
     divergenceDriversZh.push(
-      `跨轮语义规则先验：「${rulePull.ruleTitle}」${rulePull.actionSource === 'exception' ? '例外条款经肯定性条件校验激活' : '主规则'}对选项 ${rulePull.deltaA >= 0 ? 'A' : 'B'} 施加 ΔSV_rule = ${rulePull.deltaA >= 0 ? '+' : ''}${rulePull.deltaA} 的有界拉力（触发共振 ${Math.round(rulePull.matchScore * 100)}%，动作对齐强度 ${rulePull.alignmentStrength}）`,
+      rulePull.constraintMode === 'hard_veto'
+        ? `跨轮语义硬红线：「${rulePull.ruleTitle}」${rulePull.actionSource === 'exception' ? '例外条款经肯定性条件校验激活' : '主规则禁令'}触发字典序否决，对选项 ${rulePull.deltaA >= 0 ? 'A' : 'B'} 施加 ΔSV_rule = ${rulePull.deltaA >= 0 ? '+' : ''}${rulePull.deltaA} 的压制性偏置（触发共振 ${Math.round(rulePull.matchScore * 100)}%，动作对齐强度 ${rulePull.alignmentStrength}；账面收益无法收买该红线）`
+        : `跨轮语义规则先验：「${rulePull.ruleTitle}」${rulePull.actionSource === 'exception' ? '例外条款经肯定性条件校验激活' : '主规则'}对选项 ${rulePull.deltaA >= 0 ? 'A' : 'B'} 施加 ΔSV_rule = ${rulePull.deltaA >= 0 ? '+' : ''}${rulePull.deltaA} 的有界可补偿拉力（触发共振 ${Math.round(rulePull.matchScore * 100)}%，动作对齐强度 ${rulePull.alignmentStrength}）`,
     );
   }
   if (Math.abs((twinOptionA.lossPenalty - twinOptionB.lossPenalty) - (baseOptionA.lossPenalty - baseOptionB.lossPenalty)) > 0.12) {
