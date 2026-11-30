@@ -201,6 +201,16 @@ Interpretation is in `docs/reports/`. These artifacts should be cited as researc
 - Selective abstention is implemented and displayed after answer reveal, but it is not yet a proactive pre-answer user-facing workflow.
 - Rule-first has not proven incremental benefit on the newest generalization pairs because both baseline and rule-first were already at ceiling in that controlled setting.
 
+## Unified dual-layer twin architecture (M17)
+
+The repository additionally contains a deterministic neuro-cognitive phenotyping layer (`core/neuro-cognition/`): CPT/Ellsberg/hyperbolic-discounting valuation, Bayesian adaptive design optimization, EZ-DDM dynamics, reversal learning, Type-2 metacognition, and psycholinguistic profiling drive a five-stage digital-twin simulator and a SHA-256-sealed blind-duel arena. Three bridges connect it to the semantic memory layer:
+
+1. **Neuroeconomic option mapping (`neuro_option_mapping` purpose)**: free-text custom scenario options are mapped to normalized neuroeconomic coordinates by the configured provider, with silent deterministic-heuristic fallback on any failure and provenance recorded on the trace (`optionMappingSource`). The mock provider returns fixed mid-range placeholder coordinates and must not be interpreted as real language understanding. Offline flows never attempt a network call.
+2. **Canonical rule injection**: active canonical rules are lexically matched against scenario text inside `core/` (deterministic, no LLM) and can apply a rule-prior pull of at most ±0.35 subjective-value swing in the simulator's valuation stage. Exception activation follows the same conservative affirmative-presence semantics as the canonical gate, with a partial-presence gray zone in which no pull is applied. Lexical matching cannot represent negation or paraphrase; pull thresholds and caps are hand-chosen constants. The trace records `drivingSource` (`canonical_rule`/`hybrid`/`phenotype`).
+3. **Bidirectional loop**: non-high-sensitivity interview rounds feed the psycholinguistic corpus (deduplicated); blind-duel mispredictions with a human rationale atomically persist counter evidence and fire-and-forget trigger memory consolidation only when a real provider is configured, never blocking the reveal response.
+
+The unified architecture has no behavioral validation yet: whether canonical-rule injection improves sealed-duel twin fidelity is unmeasured future work. See `docs/research/external-review/milestone-17-unified-twin.md` for design and verification details.
+
 ## Adversarial trigger verification architecture (M9/M10)
 
 Three-mode verification of stakeholder-exception triggers:
