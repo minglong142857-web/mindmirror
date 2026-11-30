@@ -1,6 +1,13 @@
 import 'dotenv/config';
 import { prisma } from './prisma';
 import { evaluatePrediction } from '../domain/decisions';
+import {
+  DUEL_SCENARIO_BANK,
+  STIMULUS_BY_ID,
+  compileNeuroCognitiveDossier,
+  createPredictionSealHash,
+  simulateFiveStageTwinDecision,
+} from '../../../core/neuro-cognition';
 
 const demoEmail = 'demo@mindmirror.invalid';
 const demo = {
@@ -61,6 +68,143 @@ async function main() {
   });
 
   await prisma.shadowTask.upsert({ where: { id: demo.shadowTask }, update: {}, create: { id: demo.shadowTask, userId: user.id, title: '虚构示例：项目周报开场', prompt: '为团队周报写一段简短开场。', draft: '本周有一些进度，下面介绍具体内容。', finalText: '本周完成接口联调，并确认了两项待跟进风险。', feedback: '补上具体成果和后续关注点。', selfRating: 4, status: 'completed', completedAt: new Date('2026-11-27T10:00:00.000Z') } });
+
+  const seedTrials = [
+    { id: 'seed-neuro-trial-1', stimulusId: 'rla-01', paradigm: 'risk_loss_ambiguity', chosenKey: 'B', rtMs: 2650, optionSwitches: 0, confidence: 0.86, rewardOutcome: null, timePressure: false },
+    { id: 'seed-neuro-trial-2', stimulusId: 'rla-02', paradigm: 'risk_loss_ambiguity', chosenKey: 'B', rtMs: 3420, optionSwitches: 1, confidence: 0.78, rewardOutcome: null, timePressure: false },
+    { id: 'seed-neuro-trial-3', stimulusId: 'rla-05', paradigm: 'risk_loss_ambiguity', chosenKey: 'B', rtMs: 2180, optionSwitches: 0, confidence: 0.92, rewardOutcome: null, timePressure: false },
+    { id: 'seed-neuro-trial-4', stimulusId: 'itc-01', paradigm: 'intertemporal_control', chosenKey: 'A', rtMs: 2890, optionSwitches: 1, confidence: 0.81, rewardOutcome: null, timePressure: false },
+    { id: 'seed-neuro-trial-5', stimulusId: 'itc-03', paradigm: 'intertemporal_control', chosenKey: 'A', rtMs: 1960, optionSwitches: 0, confidence: 0.94, rewardOutcome: null, timePressure: false },
+    { id: 'seed-neuro-trial-6', stimulusId: 'dsc-01', paradigm: 'dual_system_conflict', chosenKey: 'A', rtMs: 4450, optionSwitches: 2, confidence: 0.79, rewardOutcome: null, timePressure: true },
+    { id: 'seed-neuro-trial-7', stimulusId: 'rev-01', paradigm: 'reversal_volatility', chosenKey: 'A', rtMs: 1380, optionSwitches: 0, confidence: 0.70, rewardOutcome: 1, timePressure: false },
+    { id: 'seed-neuro-trial-8', stimulusId: 'rev-03', paradigm: 'reversal_volatility', chosenKey: 'A', rtMs: 1510, optionSwitches: 0, confidence: 0.76, rewardOutcome: 0, timePressure: false },
+    { id: 'seed-neuro-trial-9', stimulusId: 'rev-05', paradigm: 'reversal_volatility', chosenKey: 'A', rtMs: 1460, optionSwitches: 0, confidence: 0.75, rewardOutcome: 0, timePressure: false },
+    { id: 'seed-neuro-trial-10', stimulusId: 'rev-06', paradigm: 'reversal_volatility', chosenKey: 'B', rtMs: 2140, optionSwitches: 1, confidence: 0.74, rewardOutcome: 1, timePressure: false },
+  ];
+  for (const row of seedTrials) {
+    await prisma.calibrationTrial.upsert({
+      where: { id: row.id },
+      update: {},
+      create: { ...row, userId: user.id, provenance: 'seed' },
+    });
+  }
+
+  const seedCorpus = [
+    {
+      id: 'seed-corpus-1',
+      title: '演示语料：研发与费用门控原则',
+      content: '先说结论：调用任何外部计费接口前必须先报出模型、参数与准确预算，等明确确认后再执行。拒绝不可审计的黑箱指标，负结果原样保留，不要用套话粉饰。',
+      sourceLabel: 'seed_demo',
+    },
+    {
+      id: 'seed-corpus-2',
+      title: '演示语料：架构可逆性与验证观',
+      content: '直接给判断：如果两个方案账面差距不大，优先选随时可回滚、每一步权重透明的本地架构；未经验算的宣称一律按待验证假设处理。',
+      sourceLabel: 'seed_demo',
+    },
+  ];
+  for (const row of seedCorpus) {
+    await prisma.corpusSample.upsert({
+      where: { id: row.id },
+      update: {},
+      create: { ...row, userId: user.id, sensitivity: 'low', provenance: 'seed' },
+    });
+  }
+
+  const seedEpisodes = [
+    {
+      id: 'seed-episode-1',
+      title: '演示判例：拒绝黑箱高分接口，坚持本地可审计方案',
+      context: '关键评测演示前夕在闭源黑箱 API 与本地开源透明方案之间拍板',
+      chosenAction: '选用本地可审计开源方案，锁死控制权与可复现证据链',
+      rejectedAlternative: '接入计费与边界不透明的闭源高分接口',
+      outcomeValence: 1.0,
+      rationale: '黑箱失败时无法定位根因，控制权与透明边界高于表面样张分差。',
+      tags: ['控制权', '证据门槛', '模糊厌恶'],
+      sourceType: 'seed',
+    },
+    {
+      id: 'seed-episode-2',
+      title: '演示判例：夜间批处理设置精确费用硬门控',
+      context: '无人值守长任务执行策略选择',
+      chosenAction: '设死精确费用硬门控，超限立即暂停等待人工确认',
+      rejectedAlternative: '放权自动重试扩预算抢时间',
+      outcomeValence: 1.0,
+      rationale: '未确认自动扣费触碰风险底线，宁可延迟半天也不接受失控尾风险。',
+      tags: ['成本与风险边界', '损失防御'],
+      sourceType: 'seed',
+    },
+  ];
+  for (const ep of seedEpisodes) {
+    await prisma.episodicCase.upsert({
+      where: { id: ep.id },
+      update: {},
+      create: { ...ep, userId: user.id, provenance: 'seed' },
+    });
+  }
+
+  const seedDossier = compileNeuroCognitiveDossier({
+    trials: seedTrials.map((t) => ({ ...t, paradigm: t.paradigm as 'risk_loss_ambiguity', chosenKey: t.chosenKey as 'A' | 'B' })),
+    stimulusById: STIMULUS_BY_ID,
+    corpusSamples: seedCorpus.map((c) => c.content),
+    episodicCases: seedEpisodes.map((e) => ({ ...e, sourceType: 'seed' as const })),
+    duels: [],
+  });
+
+  const seedDuelTemplates = [
+    { duelId: 'seed-duel-1', tpl: DUEL_SCENARIO_BANK[0], humanChoice: 'B' as const, humanRtMs: 2480, humanConf: 0.91, humanSwitches: 0, note: '演示样本：黑箱不可控，必须选本地可审计方案。' },
+    { duelId: 'seed-duel-2', tpl: DUEL_SCENARIO_BANK[1], humanChoice: 'B' as const, humanRtMs: 2210, humanConf: 0.95, humanSwitches: 0, note: '演示样本：未经确认绝不允许自动扩充计费预算。' },
+  ];
+  for (const item of seedDuelTemplates) {
+    const trace = simulateFiveStageTwinDecision({
+      title: item.tpl.title,
+      prompt: item.tpl.prompt,
+      options: item.tpl.options,
+      latent: seedDossier.latent,
+      episodicCases: seedEpisodes.map((e) => ({ ...e, sourceType: 'seed' as const })),
+      calibrationSampleCount: seedTrials.length,
+    });
+    const sealedIso = '2026-11-28T09:00:00.000Z';
+    const sealHash = createPredictionSealHash({
+      duelId: item.duelId,
+      twinChosenKey: trace.stage3Valuation.twinChosenKey,
+      baseChosenKey: trace.stage3Valuation.baseChosenKey,
+      twinConfidence: trace.stage4ConflictGate.calibratedConfidence,
+      predictedRtMs: trace.stage4ConflictGate.predictedRtMs,
+      sealedAtIso: sealedIso,
+    });
+    const baseConf = Math.max(trace.stage3Valuation.baseProbA, trace.stage3Valuation.baseProbB);
+    await prisma.twinDuelRound.upsert({
+      where: { id: item.duelId },
+      update: {},
+      create: {
+        id: item.duelId,
+        userId: user.id,
+        templateId: item.tpl.id,
+        title: item.tpl.title,
+        category: item.tpl.category,
+        prompt: item.tpl.prompt,
+        optionsJson: JSON.parse(JSON.stringify(item.tpl.options)),
+        sealHash,
+        sealedAt: new Date(sealedIso),
+        twinChosenKey: trace.stage3Valuation.twinChosenKey,
+        baseChosenKey: trace.stage3Valuation.baseChosenKey,
+        twinConfidence: trace.stage4ConflictGate.calibratedConfidence,
+        baseConfidence: baseConf,
+        predictedRtMs: trace.stage4ConflictGate.predictedRtMs,
+        conflictEntropy: trace.stage4ConflictGate.conflictEntropyBits,
+        thoughtTraceJson: JSON.parse(JSON.stringify(trace)),
+        status: 'revealed',
+        humanChosenKey: item.humanChoice,
+        humanRtMs: item.humanRtMs,
+        humanOptionSwitches: item.humanSwitches,
+        humanConfidence: item.humanConf,
+        humanRationale: item.note,
+        provenance: 'seed',
+        revealedAt: new Date('2026-11-28T09:01:00.000Z'),
+      },
+    });
+  }
 
   console.info('Seeded fictional MindMirror demo data (idempotent).');
 }

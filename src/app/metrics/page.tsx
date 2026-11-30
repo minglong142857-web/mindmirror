@@ -1,12 +1,20 @@
 import { AppShell } from '@/components/app-shell';
 import { MetricChart } from '@/components/metric-chart';
+import { PhenotypeDossierView } from '@/components/phenotype-dossier';
 import { getDemoUserId } from '@/lib/api';
 import { getProvider } from '@/lib/services/shared';
 import { getMetrics } from '@/lib/services/metrics';
+import { getNeuroWorkspaceState } from '@/lib/services/neuro-twin';
+
 export default async function MetricsPage() {
-  const data = await getMetrics(await getDemoUserId());
+  const userId = await getDemoUserId();
+  const [data, neuro] = await Promise.all([
+    getMetrics(userId),
+    getNeuroWorkspaceState(userId),
+  ]);
   return <AppShell provider={getProvider().label}><section className="stack">
-    <header className="page-heading"><div><h1>研究指标</h1><p>包含虚构种子和已保存的演示样本。</p></div></header>
+    <header className="page-heading"><div><h1>研究指标</h1><p>5 大计算神经认知维度（18 项定量分值与 95% 可信区间）及全链路行为评估台账。</p></div></header>
+    <PhenotypeDossierView dossier={neuro.dossier} />
     <div className="metric-grid">
       <MetricChart title="预测评估" description={`已完成 ${data.evaluationCount} 次盲测`} series={[
         { label: '选择命中率', value: data.choiceAccuracy, format: 'percent' },
