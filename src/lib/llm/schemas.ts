@@ -77,6 +77,20 @@ export const shadowGenerationSchema = z.object({ draft: z.string(), styleNotes: 
 export const evaluationSchema = z.object({
   choiceCorrect: z.boolean(), reasonScore: z.number().min(0).max(1), mainMismatch: z.string(), suggestedModelUpdate: z.string(), newEvidence: z.array(z.string()),
 });
+export const neuroOptionCoordinatesSchema = z.object({
+  gain: z.number().min(0).max(4),
+  probGain: z.number().min(0).max(1),
+  loss: z.number().min(0).max(4),
+  probLoss: z.number().min(0).max(1),
+  ambiguity: z.number().min(0).max(1),
+  delayDays: z.number().min(0).max(365),
+  reversibility: z.number().min(0).max(1),
+  sys1Cue: z.number().min(-1).max(1),
+});
+export const neuroOptionMappingSchema = z.object({
+  optionA: neuroOptionCoordinatesSchema,
+  optionB: neuroOptionCoordinatesSchema,
+});
 
 export const purposeSchemas = {
   chat_reply: chatReplySchema,
@@ -90,4 +104,5 @@ export const purposeSchemas = {
   trigger_verification: triggerVerificationSchema,
   shadow_generation: shadowGenerationSchema,
   evaluation: evaluationSchema,
+  neuro_option_mapping: neuroOptionMappingSchema,
 } as const;

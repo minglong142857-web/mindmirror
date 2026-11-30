@@ -1,4 +1,6 @@
 export * from './types';
+export * from './text-tokens';
+export * from './canonical-rules';
 export * from './valuation-ado';
 export * from './ddm-metacognition';
 export * from './reversal-learning';

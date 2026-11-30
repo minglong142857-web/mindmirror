@@ -38,5 +38,10 @@ function mockResult(purpose: ModelPurpose, input: unknown): unknown {
     case 'trigger_verification': return { affectedParty: { verdict: 'insufficient_evidence', evidence: '', rationale: 'Local mock-only placeholder; no real verification was performed.' }, complianceInterest: { verdict: 'insufficient_evidence', evidence: '', rationale: 'Local mock-only placeholder; no real verification was performed.' }, pollutionDetected: false };
     case 'shadow_generation': return { draft: '', styleNotes: [], uncertainties: ['Local mock; no personalized modeling was performed.'] };
     case 'evaluation': return { choiceCorrect: false, reasonScore: 0, mainMismatch: 'No model evaluation was performed.', suggestedModelUpdate: '', newEvidence: [] };
+    case 'neuro_option_mapping': {
+      // Deterministic mid-range placeholder coordinates; NOT real neuroeconomic language understanding.
+      const neutral = { gain: 1.6, probGain: 0.72, loss: 0.45, probLoss: 0.22, ambiguity: 0.3, delayDays: 3, reversibility: 0.6, sys1Cue: 0 };
+      return { optionA: { ...neutral, sys1Cue: 0.1 }, optionB: { ...neutral, sys1Cue: -0.1 } };
+    }
   }
 }

@@ -203,8 +203,8 @@ export function FiveStageCircuitView({ trace }: { trace: FiveStageThoughtTrace }
       <div className="circuit-grid">
         <section className="circuit-node">
           <header>
-            <span className="node-tag">回路 I · Hippocampus</span>
-            <h4>海马体情景模式补全与躯体标记</h4>
+            <span className="node-tag">回路 I · Hippocampus + 语义规则层</span>
+            <h4>海马体情景模式补全与跨轮规则记忆</h4>
           </header>
           <p>{s1.summaryZh}</p>
           {s1.retrievedCases.length ? (
@@ -214,6 +214,17 @@ export function FiveStageCircuitView({ trace }: { trace: FiveStageThoughtTrace }
                   <strong>{m.episode.title}</strong>
                   <span>共振 {Math.round(m.resonanceScore * 100)}% · ΔSV {m.somaticDeltaA >= 0 ? '+' : ''}{m.somaticDeltaA}</span>
                   <small>{m.episode.chosenAction}</small>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {s1.matchedCanonicalRules?.length ? (
+            <ul className="mini-case-list canonical-rule-list">
+              {s1.matchedCanonicalRules.map((rule) => (
+                <li key={rule.ruleId}>
+                  <strong>{rule.title}</strong>
+                  <span>规则触发共振 {Math.round(rule.score * 100)}%</span>
+                  {rule.matchedTerms.length ? <small>命中触发词：{rule.matchedTerms.slice(0, 5).join(' · ')}</small> : null}
                 </li>
               ))}
             </ul>
@@ -236,6 +247,17 @@ export function FiveStageCircuitView({ trace }: { trace: FiveStageThoughtTrace }
           <header>
             <span className="node-tag">回路 III · vmPFC Valuation</span>
             <h4>腹内侧前额叶主观价值折算（你的表型效用 SV vs 默认理性 AI）</h4>
+            {s3.drivingSource ? (
+              <div className="dual-pill-row">
+                <span className={`sys-pill${s3.drivingSource === 'phenotype' ? '' : ' primary'}`}>
+                  {s3.drivingSource === 'canonical_rule'
+                    ? '规则记忆驱动：canonical 规则先验逆转了本局选择'
+                    : s3.drivingSource === 'hybrid'
+                      ? '双层协同：规则记忆与计算表型方向一致'
+                      : '计算表型驱动：本局由 θ_user 参数模型主导'}
+                </span>
+              </div>
+            ) : null}
           </header>
           <div className="valuation-compare">
             {(['A', 'B'] as const).map((key) => {

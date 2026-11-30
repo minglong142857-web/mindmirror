@@ -11,6 +11,12 @@ import {
   sigmoid,
   type OptionValuationBreakdown,
 } from './valuation-ado';
+import { tokenizeBilingual } from './text-tokens';
+import {
+  computeActionAlignment,
+  evaluateExceptionActivation,
+  type CanonicalRuleMatch,
+} from './canonical-rules';
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -19,17 +25,6 @@ function clamp(value: number, min: number, max: number): number {
 function round(value: number, digits = 3): number {
   const factor = 10 ** digits;
   return Math.round(value * factor) / factor;
-}
-
-function tokenizeBilingual(text: string): string[] {
-  const lower = text.toLowerCase();
-  const words = lower.match(/[a-z0-9_]{2,}|[\u4e00-\u9fa5]{2,4}/g) ?? [];
-  const cjkChars = lower.match(/[\u4e00-\u9fa5]/g) ?? [];
-  const bigrams: string[] = [];
-  for (let i = 0; i < cjkChars.length - 1; i += 1) {
-    bigrams.push(cjkChars[i] + cjkChars[i + 1]);
-  }
-  return [...words, ...bigrams];
 }
 
 export interface RetrievedEpisodicMatch {
@@ -124,14 +119,38 @@ export function inferOptionSpecFromText(key: 'A' | 'B', optionText: string, scen
   };
 }
 
+export interface CanonicalRuleTraceEntry {
+  ruleId: string;
+  title: string;
+  score: number;
+  matchedTerms: string[];
+  primaryCoverage: number;
+}
+
+export type TwinDrivingSource = 'canonical_rule' | 'phenotype' | 'hybrid';
+
+export interface CanonicalRulePullBreakdown {
+  ruleId: string;
+  ruleTitle: string;
+  matchScore: number;
+  actionSource: 'primary' | 'exception';
+  polarity: 'positive' | 'negative';
+  alignedKey: 'A' | 'B';
+  alignmentStrength: number;
+  deltaA: number;
+  summaryZh: string;
+}
+
 export interface FiveStageThoughtTrace {
   scenarioTitle: string;
   scenarioPrompt: string;
   options: [StructuredOptionSpec, StructuredOptionSpec];
+  optionMappingSource?: 'llm' | 'heuristic' | 'template';
   stage1Hippocampal: {
     retrievedCases: RetrievedEpisodicMatch[];
     totalSomaticDeltaA: number;
     summaryZh: string;
+    matchedCanonicalRules?: CanonicalRuleTraceEntry[];
   };
   stage2DualProcess: {
     effectiveOmega: number;
@@ -155,6 +174,8 @@ export interface FiveStageThoughtTrace {
     baseChosenKey: 'A' | 'B';
     idiosyncraticDivergence: boolean;
     divergenceDriversZh: string[];
+    rulePull?: CanonicalRulePullBreakdown | null;
+    drivingSource?: TwinDrivingSource;
   };
   stage4ConflictGate: {
     conflictEntropyBits: number;
@@ -180,21 +201,27 @@ export interface FiveStageThoughtTrace {
   };
 }
 
+const RULE_PULL_SCORE_THRESHOLD = 0.3;
+const RULE_PULL_MAX_DELTA = 0.35;
+
 export function simulateFiveStageTwinDecision(input: {
   title: string;
   prompt: string;
   options: [StructuredOptionSpec, StructuredOptionSpec];
   latent: LatentCognitiveVector;
   episodicCases: EpisodicCaseRecord[];
+  canonicalRules?: CanonicalRuleMatch[];
+  optionMappingSource?: 'llm' | 'heuristic' | 'template';
   calibrationSampleCount?: number;
   timePressure?: boolean;
 }): FiveStageThoughtTrace {
   const [optA, optB] = input.options;
   const { latent } = input;
+  const scenarioText = `${input.title} ${input.prompt}`;
 
-  // Stage 1: Hippocampal Episodic Pattern Completion & Somatic Marker
+  // Stage 1: Hippocampal Episodic Pattern Completion & Somatic Marker + Canonical Semantic-Rule Recall
   const retrievedCases = retrieveEpisodicCases(
-    `${input.title} ${input.prompt}`,
+    scenarioText,
     optA.labelNarrative,
     optB.labelNarrative,
     input.episodicCases,
@@ -205,9 +232,21 @@ export function simulateFiveStageTwinDecision(input: {
     -0.55,
     0.55,
   );
-  const stage1SummaryZh = retrievedCases.length
+  const matchedCanonical = input.canonicalRules ?? [];
+  const matchedCanonicalRules: CanonicalRuleTraceEntry[] = matchedCanonical.map((match) => ({
+    ruleId: match.rule.id,
+    title: match.rule.title,
+    score: match.score,
+    matchedTerms: match.matchedTerms,
+    primaryCoverage: match.primaryCoverage,
+  }));
+  const episodicSummaryZh = retrievedCases.length
     ? `唤醒 ${retrievedCases.length} 条高共振个人情景判例（最高共振度 ${Math.round(retrievedCases[0].resonanceScore * 100)}%），躯体标记净偏移 ΔSV_somatic = ${totalSomaticDeltaA >= 0 ? '+' : ''}${round(totalSomaticDeltaA, 3)}（偏向选项 ${totalSomaticDeltaA >= 0 ? 'A' : 'B'}）。`
     : '海马体情景库暂无高相似历史判例，完全交由前额叶参数模型（θ_user）推演。';
+  const canonicalSummaryZh = matchedCanonicalRules.length
+    ? `跨轮语义规则层命中 ${matchedCanonicalRules.length} 条 canonical 条件规则（最高触发共振 ${Math.round(matchedCanonicalRules[0].score * 100)}%：「${matchedCanonicalRules[0].title}」）。`
+    : '';
+  const stage1SummaryZh = `${episodicSummaryZh}${canonicalSummaryZh}`;
 
   // Stage 2 & 3: Dual-Process Arbitration + vmPFC Prospect/Ambiguity/Discount Valuation
   const twinOptionA = evaluateOptionSubjectiveValue(optA, latent, { timePressure: input.timePressure });
@@ -219,8 +258,51 @@ export function simulateFiveStageTwinDecision(input: {
   const system2PreferredKey: 'A' | 'B' = twinOptionA.modelBasedUtility >= twinOptionB.modelBasedUtility ? 'A' : 'B';
   const systemsInConflict = system1PreferredKey !== system2PreferredKey;
 
-  const twinNetSvA = round(twinOptionA.subjectiveValue + totalSomaticDeltaA * 0.5);
-  const twinNetSvB = round(twinOptionB.subjectiveValue - totalSomaticDeltaA * 0.5);
+  // Canonical rule-prior pull: the top lexically matched consolidated rule bends subjective value
+  // toward the option whose text better matches the rule's operative action. Exception actions
+  // govern only when every trigger condition is affirmatively present in the scenario text;
+  // partial (uncertain) exception presence produces NO pull, mirroring the canonical gate.
+  let rulePull: CanonicalRulePullBreakdown | null = null;
+  let ruleDeltaA = 0;
+  const topRuleMatch = matchedCanonical.find((match) => match.score >= RULE_PULL_SCORE_THRESHOLD);
+  if (topRuleMatch) {
+    const exceptionStates = topRuleMatch.rule.exceptions.map((exception) => ({
+      exception,
+      state: evaluateExceptionActivation(exception, scenarioText),
+    }));
+    const activeException = exceptionStates.find((row) => row.state === 'active');
+    const hasUncertainException = !activeException && exceptionStates.some((row) => row.state === 'uncertain');
+    if (!hasUncertainException) {
+      const operativeAction = activeException ? activeException.exception.action : topRuleMatch.rule.primaryAction;
+      const operativePolarity = activeException ? activeException.exception.polarity : topRuleMatch.rule.primaryPolarity;
+      const alignment = computeActionAlignment(operativeAction, optA.labelNarrative, optB.labelNarrative);
+      if (alignment.direction !== 'neutral' && alignment.strength > 0) {
+        const magnitude = RULE_PULL_MAX_DELTA * topRuleMatch.score * alignment.strength;
+        let directionSign = alignment.direction === 'A' ? 1 : -1;
+        if (operativePolarity === 'negative') directionSign *= -1;
+        ruleDeltaA = round(clamp(directionSign * magnitude, -RULE_PULL_MAX_DELTA, RULE_PULL_MAX_DELTA), 3);
+        const pulledKey: 'A' | 'B' = ruleDeltaA >= 0 ? 'A' : 'B';
+        rulePull = {
+          ruleId: topRuleMatch.rule.id,
+          ruleTitle: topRuleMatch.rule.title,
+          matchScore: topRuleMatch.score,
+          actionSource: activeException ? 'exception' : 'primary',
+          polarity: operativePolarity,
+          alignedKey: alignment.direction,
+          alignmentStrength: alignment.strength,
+          deltaA: ruleDeltaA,
+          summaryZh: `canonical 规则「${topRuleMatch.rule.title}」（${activeException ? '例外条款' : '主规则'}·${operativePolarity === 'positive' ? '正向偏好' : '负向回避'}）经词汇对齐拉向选项 ${pulledKey}`,
+        };
+      }
+    }
+  }
+
+  const noRuleNetSvA = twinOptionA.subjectiveValue + totalSomaticDeltaA * 0.5;
+  const noRuleNetSvB = twinOptionB.subjectiveValue - totalSomaticDeltaA * 0.5;
+  const noRuleChosenKey: 'A' | 'B' = noRuleNetSvA - noRuleNetSvB >= 0 ? 'A' : 'B';
+
+  const twinNetSvA = round(noRuleNetSvA + ruleDeltaA * 0.5);
+  const twinNetSvB = round(noRuleNetSvB - ruleDeltaA * 0.5);
   const deltaTwin = twinNetSvA - twinNetSvB;
   const deltaBase = baseOptionA.subjectiveValue - baseOptionB.subjectiveValue;
 
@@ -233,7 +315,16 @@ export function simulateFiveStageTwinDecision(input: {
   const baseChosenKey: 'A' | 'B' = baseProbA >= 0.5 ? 'A' : 'B';
   const idiosyncraticDivergence = twinChosenKey !== baseChosenKey;
 
+  const drivingSource: TwinDrivingSource = ruleDeltaA !== 0
+    ? (twinChosenKey !== noRuleChosenKey ? 'canonical_rule' : 'hybrid')
+    : 'phenotype';
+
   const divergenceDriversZh: string[] = [];
+  if (rulePull) {
+    divergenceDriversZh.push(
+      `跨轮语义规则先验：「${rulePull.ruleTitle}」${rulePull.actionSource === 'exception' ? '例外条款经肯定性条件校验激活' : '主规则'}对选项 ${rulePull.deltaA >= 0 ? 'A' : 'B'} 施加 ΔSV_rule = ${rulePull.deltaA >= 0 ? '+' : ''}${rulePull.deltaA} 的有界拉力（触发共振 ${Math.round(rulePull.matchScore * 100)}%，动作对齐强度 ${rulePull.alignmentStrength}）`,
+    );
+  }
   if (Math.abs((twinOptionA.lossPenalty - twinOptionB.lossPenalty) - (baseOptionA.lossPenalty - baseOptionB.lossPenalty)) > 0.12) {
     divergenceDriversZh.push(`个体损失厌恶系数 λ=${round(latent.lossAversion, 2)} 显著放大了下行回撤权重`);
   }
@@ -309,10 +400,12 @@ export function simulateFiveStageTwinDecision(input: {
     scenarioTitle: input.title,
     scenarioPrompt: input.prompt,
     options: input.options,
+    ...(input.optionMappingSource ? { optionMappingSource: input.optionMappingSource } : {}),
     stage1Hippocampal: {
       retrievedCases,
       totalSomaticDeltaA: round(totalSomaticDeltaA, 3),
       summaryZh: stage1SummaryZh,
+      matchedCanonicalRules,
     },
     stage2DualProcess: {
       effectiveOmega: twinOptionA.effectiveOmega,
@@ -336,6 +429,8 @@ export function simulateFiveStageTwinDecision(input: {
       baseChosenKey,
       idiosyncraticDivergence,
       divergenceDriversZh,
+      rulePull,
+      drivingSource,
     },
     stage4ConflictGate: {
       conflictEntropyBits,

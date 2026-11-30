@@ -3,6 +3,7 @@ import type { z } from 'zod';
 export const MODEL_PURPOSES = [
   'chat_reply', 'extraction', 'hypothesis_update', 'consolidation', 'probe_design',
   'decision_prediction', 'decision_prediction_rule_first', 'decision_prediction_rule_first_legacy', 'trigger_verification', 'shadow_generation', 'evaluation',
+  'neuro_option_mapping',
 ] as const;
 export type ModelPurpose = (typeof MODEL_PURPOSES)[number];
 

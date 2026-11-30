@@ -10,16 +10,23 @@ import {
   createPredictionSealHash,
   fitValuationAndControlPosterior,
   inferOptionSpecFromText,
+  matchCanonicalRulesForScenario,
   renderDossierMarkdown,
   selectNextStimulusByADO,
   simulateFiveStageTwinDecision,
   type CalibrationTrialObservation,
+  type CanonicalRuleSummary,
   type EpisodicCaseRecord,
   type EvaluatedDuelRecord,
   type FiveStageThoughtTrace,
   type ParadigmId,
   type StructuredOptionSpec,
 } from '../../../core/neuro-cognition';
+import { memoryConsolidationEnabled, parseCanonicalRulePayload } from '../../../core/consolidation';
+import { neuroOptionMappingSchema } from '../llm/schemas';
+import type { ModelProvider } from '../llm/types';
+import { consolidateUserMemory } from './consolidation';
+import { getProvider, realProviderConfigured, runStructured } from './shared';
 
 const PARADIGMS: ParadigmId[] = [
   'risk_loss_ambiguity',
@@ -77,7 +84,7 @@ function parseTagsJson(raw: unknown): string[] {
 }
 
 export async function getNeuroWorkspaceState(userId: string) {
-  const [trialRows, corpusRows, episodicRows, duelRows, classicEvidence] = await Promise.all([
+  const [trialRows, corpusRows, episodicRows, duelRows, classicEvidence, interviewRoundEvidence] = await Promise.all([
     prisma.calibrationTrial.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
     prisma.corpusSample.findMany({ where: { userId }, orderBy: { createdAt: 'desc' } }),
     prisma.episodicCase.findMany({ where: { userId }, orderBy: { createdAt: 'desc' } }),
@@ -86,6 +93,14 @@ export async function getNeuroWorkspaceState(userId: string) {
       where: { userId, sourceType: { in: ['interview', 'shadow', 'decision'] } },
       orderBy: { createdAt: 'desc' },
       take: 12,
+    }),
+    // Bridge 3 corpus loop: the user's own interview rounds are first-person decision
+    // language and therefore legitimate psycholinguistic corpus. High-sensitivity rounds
+    // are NEVER mixed in, and exact duplicates of imported corpus samples are skipped.
+    prisma.evidence.findMany({
+      where: { userId, sourceType: 'interview', sensitivity: { not: 'high' } },
+      orderBy: { createdAt: 'desc' },
+      take: 30,
     }),
   ]);
 
@@ -147,10 +162,16 @@ export async function getNeuroWorkspaceState(userId: string) {
     humanConfidence: d.humanConfidence ?? 0.8,
   }));
 
+  const corpusContents = corpusRows.map((c) => c.content);
+  const seenCorpusContent = new Set(corpusContents);
+  const bridgedInterviewCorpus = interviewRoundEvidence
+    .map((ev) => ev.quote)
+    .filter((quote) => quote.trim().length >= 6 && !seenCorpusContent.has(quote));
+
   const dossier = compileNeuroCognitiveDossier({
     trials: observations,
     stimulusById: STIMULUS_BY_ID,
-    corpusSamples: corpusRows.map((c) => c.content),
+    corpusSamples: [...corpusContents, ...bridgedInterviewCorpus],
     episodicCases,
     duels: evaluatedDuelRecords,
   });
@@ -349,14 +370,86 @@ export async function ingestPersonalCorpus(userId: string, rawInput: unknown) {
   };
 }
 
-function resolveScenarioSpec(rawInput: z.infer<typeof sandboxInputSchema>): {
+function clampNumber(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+function sanitizeMappedCoordinates(
+  key: 'A' | 'B',
+  label: string,
+  coords: z.infer<typeof neuroOptionMappingSchema>['optionA'],
+): StructuredOptionSpec {
+  return {
+    key,
+    labelNarrative: label,
+    labelLaboratory: label,
+    gain: clampNumber(coords.gain, 0.1, 4),
+    probGain: clampNumber(coords.probGain, 0, 1),
+    loss: clampNumber(coords.loss, 0, 4),
+    probLoss: clampNumber(coords.probLoss, 0, 1),
+    ambiguity: clampNumber(coords.ambiguity, 0, 1),
+    delayDays: Math.round(clampNumber(coords.delayDays, 0, 365)),
+    reversibility: clampNumber(coords.reversibility, 0, 1),
+    sys1Cue: clampNumber(coords.sys1Cue, -1, 1),
+  };
+}
+
+export interface CustomScenarioMapping {
+  options: [StructuredOptionSpec, StructuredOptionSpec];
+  mappingSource: 'llm' | 'heuristic';
+}
+
+/**
+ * Bridge 1: map free-text custom options into neuroeconomic coordinates. When a real
+ * external provider is configured (or one is injected for tests), the LLM performs the
+ * coordinate mapping; on ANY failure — no key, network error, schema validation error —
+ * the function silently falls back to the deterministic keyword heuristic so offline
+ * and Mock-driven flows are never blocked.
+ */
+export async function mapCustomScenarioOptions(
+  prompt: string,
+  optionAText: string,
+  optionBText: string,
+  opts: { provider?: ModelProvider } = {},
+): Promise<CustomScenarioMapping> {
+  const heuristicFallback = (): CustomScenarioMapping => ({
+    options: [
+      inferOptionSpecFromText('A', optionAText, prompt),
+      inferOptionSpecFromText('B', optionBText, prompt),
+    ],
+    mappingSource: 'heuristic',
+  });
+
+  const provider = opts.provider ?? (realProviderConfigured() ? getProvider() : null);
+  if (!provider) return heuristicFallback();
+
+  try {
+    const mapped = await runStructured(provider, 'neuro_option_mapping', {
+      scenarioPrompt: prompt,
+      optionA: optionAText,
+      optionB: optionBText,
+    }, neuroOptionMappingSchema);
+    return {
+      options: [
+        sanitizeMappedCoordinates('A', optionAText, mapped.optionA),
+        sanitizeMappedCoordinates('B', optionBText, mapped.optionB),
+      ],
+      mappingSource: 'llm',
+    };
+  } catch {
+    return heuristicFallback();
+  }
+}
+
+async function resolveScenarioSpec(rawInput: z.infer<typeof sandboxInputSchema>): Promise<{
   templateId?: string;
   title: string;
   category: string;
   prompt: string;
   options: [StructuredOptionSpec, StructuredOptionSpec];
   timePressure: boolean;
-} {
+  mappingSource: 'template' | 'llm' | 'heuristic';
+}> {
   if (rawInput.templateId) {
     const tpl = DUEL_SCENARIO_BANK.find((item) => item.id === rawInput.templateId);
     if (!tpl) throw new Error('Scenario template not found.');
@@ -367,44 +460,105 @@ function resolveScenarioSpec(rawInput: z.infer<typeof sandboxInputSchema>): {
       prompt: tpl.prompt,
       options: tpl.options,
       timePressure: rawInput.timePressure,
+      mappingSource: 'template',
     };
   }
   if (!rawInput.prompt || !rawInput.optionA || !rawInput.optionB) {
     throw new Error('Custom scenario requires prompt, optionA, and optionB.');
   }
   const title = rawInput.title || rawInput.prompt.slice(0, 32);
+  const mapped = await mapCustomScenarioOptions(rawInput.prompt, rawInput.optionA, rawInput.optionB);
   return {
     title,
     category: '自定义真实情境推演',
     prompt: rawInput.prompt,
-    options: [
-      inferOptionSpecFromText('A', rawInput.optionA, rawInput.prompt),
-      inferOptionSpecFromText('B', rawInput.optionB, rawInput.prompt),
-    ],
+    options: mapped.options,
     timePressure: rawInput.timePressure,
+    mappingSource: mapped.mappingSource,
   };
+}
+
+/**
+ * Bridge 2 loader: project active consolidated canonical rules (M12–M16 memory layer)
+ * into compact summaries for deterministic lexical matching inside the twin simulator.
+ */
+export async function loadCanonicalRuleSummaries(userId: string): Promise<CanonicalRuleSummary[]> {
+  const items = await prisma.cognitiveItem.findMany({
+    where: {
+      userId,
+      archivedAt: null,
+      supersededById: null,
+      status: { notIn: ['rejected', 'expired'] },
+    },
+    include: {
+      evidence: {
+        orderBy: { createdAt: 'desc' },
+        take: 3,
+        include: { evidence: true },
+      },
+    },
+    orderBy: { updatedAt: 'desc' },
+    take: 40,
+  });
+
+  return items.flatMap((item) => {
+    const payload = parseCanonicalRulePayload(item.canonicalRule);
+    if (!payload) return [];
+    return [{
+      id: item.id,
+      title: item.title,
+      statement: payload.statement,
+      primaryTrigger: payload.primaryTrigger,
+      primaryAction: payload.primaryAction,
+      primaryPolarity: payload.primaryPolarity,
+      exceptions: payload.exceptions.map((exception) => ({
+        trigger: exception.trigger,
+        action: exception.action,
+        polarity: exception.polarity,
+        triggerConditions: (exception.triggerConditions ?? []).map((condition) => ({
+          condition: condition.condition,
+          requiredState: condition.requiredState,
+        })),
+      })),
+      evidenceQuotes: item.evidence.slice(0, 3).map((link) => link.evidence.quote.slice(0, 240)),
+    }];
+  });
+}
+
+async function matchCanonicalRulesForSpec(userId: string, spec: { title: string; prompt: string }) {
+  const rules = await loadCanonicalRuleSummaries(userId);
+  if (!rules.length) return [];
+  return matchCanonicalRulesForScenario(`${spec.title} ${spec.prompt}`, rules, 3);
 }
 
 export async function simulateTwinSandbox(userId: string, rawInput: unknown) {
   const parsed = sandboxInputSchema.parse(rawInput);
-  const spec = resolveScenarioSpec(parsed);
-  const current = await getNeuroWorkspaceState(userId);
+  const spec = await resolveScenarioSpec(parsed);
+  const [current, canonicalMatches] = await Promise.all([
+    getNeuroWorkspaceState(userId),
+    matchCanonicalRulesForSpec(userId, spec),
+  ]);
   const trace = simulateFiveStageTwinDecision({
     title: spec.title,
     prompt: spec.prompt,
     options: spec.options,
     latent: current.dossier.latent,
     episodicCases: current.episodicCases,
+    canonicalRules: canonicalMatches,
+    optionMappingSource: spec.mappingSource,
     calibrationSampleCount: current.dossier.totalCalibrationTrials,
     timePressure: spec.timePressure,
   });
-  return { trace };
+  return { trace, mappingSource: spec.mappingSource };
 }
 
 export async function prepareBlindDuel(userId: string, rawInput: unknown) {
   const parsed = sandboxInputSchema.parse(rawInput);
-  const spec = resolveScenarioSpec(parsed);
-  const current = await getNeuroWorkspaceState(userId);
+  const spec = await resolveScenarioSpec(parsed);
+  const [current, canonicalMatches] = await Promise.all([
+    getNeuroWorkspaceState(userId),
+    matchCanonicalRulesForSpec(userId, spec),
+  ]);
 
   const trace = simulateFiveStageTwinDecision({
     title: spec.title,
@@ -412,6 +566,8 @@ export async function prepareBlindDuel(userId: string, rawInput: unknown) {
     options: spec.options,
     latent: current.dossier.latent,
     episodicCases: current.episodicCases,
+    canonicalRules: canonicalMatches,
+    optionMappingSource: spec.mappingSource,
     calibrationSampleCount: current.dossier.totalCalibrationTrials,
     timePressure: spec.timePressure,
   });
@@ -490,6 +646,7 @@ export async function answerBlindDuel(userId: string, duelId: string, rawInput: 
   const twinHit = roundRow.twinChosenKey === input.chosenKey;
   const baseHit = roundRow.baseChosenKey === input.chosenKey;
 
+  let correctionEvidenceId: string | null = null;
   await prisma.$transaction(async (tx) => {
     await tx.twinDuelRound.update({
       where: { id: roundRow.id },
@@ -522,7 +679,36 @@ export async function answerBlindDuel(userId: string, duelId: string, rawInput: 
         provenance: 'human',
       },
     });
+
+    // Bridge 3 duel-correction loop: a mismatch with a human rationale is first-person
+    // correction evidence for the semantic memory layer, not just an episodic case.
+    if (!twinHit && input.rationale.trim()) {
+      const correctionEvidence = await tx.evidence.create({
+        data: {
+          userId,
+          quote: `数字孪生盲测纠偏：在情境「${roundRow.title}」中，数字孪生预测选项 ${roundRow.twinChosenKey}，真身实际选择选项 ${input.chosenKey}（${chosenSpec.labelNarrative}），拒绝 ${rejectedSpec.labelNarrative}。真身理由：${input.rationale}`.slice(0, 2000),
+          sourceType: 'decision',
+          sourceId: roundRow.id,
+          sensitivity: 'low',
+          kind: 'counter',
+        },
+      });
+      correctionEvidenceId = correctionEvidence.id;
+    }
   });
+
+  // Fire-and-forget cross-round consolidation of the correction into canonical memory.
+  // Never blocks or fails the reveal response; skipped silently without a real provider.
+  if (correctionEvidenceId && realProviderConfigured()) {
+    try {
+      if (memoryConsolidationEnabled()) {
+        const evidenceId = correctionEvidenceId;
+        void consolidateUserMemory(userId, evidenceId).catch(() => undefined);
+      }
+    } catch {
+      // Invalid MINDMIRROR_CONSOLIDATION_ENABLED values must not break the reveal path.
+    }
+  }
 
   const state = await getNeuroWorkspaceState(userId);
   const revealed = state.revealedDuelHistory.find((d) => d.id === roundRow.id)!;
