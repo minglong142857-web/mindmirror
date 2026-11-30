@@ -96,7 +96,17 @@ New tests (12): explicitly-negated mentions satisfy required-absent and violate 
 
 ## Live-provider v2-hard stage-12 replication
 
-_(This section is updated with the run outcome; see the final report in the desktop archive.)_
+A full stage-12 replication on the frozen v2-hard benchmark (4 compound-exception personas × 8 sealed questions × 3 arms = 96 rows, Qwen3.5-35B-A3B via an OpenAI-compatible endpoint, consolidation ON, identical protocol to the M15 baseline) completed with zero provider validation errors and zero ingestion errors across 48 ingested rounds:
+
+| metric (stage 12, per 100) | M15 baseline (pre-M16) | M18 result | change |
+|---|---|---|---|
+| correctReleased delta (C−B) | −15.625 | **−6.25** | +9.4 improvement |
+| wrongReleased delta (C−B) | +12.5 | **+3.125** | −9.4 improvement |
+| arm C correct released | — | 30/32 (93.75%) | |
+| arm C wrong released | — | 1/32 | |
+| arm B (raw-transcript ceiling) | — | 32/32 | |
+
+Interpretation, honestly: the compound-polarity failure family that dominated the M15 v2-hard characterization is substantially reduced — wrong releases collapsed from +12.5 to +3.1 per 100 and correct releases rose correspondingly. The remaining negative correct-delta is driven almost entirely by the B arm sitting at a perfect 32/32 ceiling on this benchmark (raw-transcript reading cannot be beaten, only matched), plus one residual wrong release and one abstention in the C arm. **The v2-hard gap is narrowed but not closed; parity with raw-transcript reading on compound-exception scenarios remains open work.** Report: `evals/baselines/learning-curve-m18-v2-hard-stage12-qwen35-2026-11-30.json`.
 
 ## Files
 
