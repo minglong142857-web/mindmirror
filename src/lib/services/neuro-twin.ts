@@ -22,7 +22,7 @@ import {
   type ParadigmId,
   type StructuredOptionSpec,
 } from '../../../core/neuro-cognition';
-import { memoryConsolidationEnabled, parseCanonicalRulePayload } from '../../../core/consolidation';
+import { DEFAULT_EXCEPTION_ACTIVATION, memoryConsolidationEnabled, parseCanonicalRulePayload } from '../../../core/consolidation';
 import { neuroOptionMappingSchema } from '../llm/schemas';
 import type { ModelProvider } from '../llm/types';
 import { consolidateUserMemory } from './consolidation';
@@ -151,16 +151,63 @@ export async function getNeuroWorkspaceState(userId: string) {
   ];
 
   const revealedDuels = duelRows.filter((d) => d.status === 'revealed' && d.humanChosenKey);
-  const evaluatedDuelRecords: EvaluatedDuelRecord[] = revealedDuels.map((d) => ({
-    twinChosenKey: (d.twinChosenKey === 'B' ? 'B' : 'A') as 'A' | 'B',
-    baseChosenKey: (d.baseChosenKey === 'B' ? 'B' : 'A') as 'A' | 'B',
-    humanChosenKey: (d.humanChosenKey === 'B' ? 'B' : 'A') as 'A' | 'B',
-    twinConfidence: d.twinConfidence,
-    baseConfidence: d.baseConfidence,
-    predictedConflictEntropy: d.conflictEntropy,
-    humanRtMs: d.humanRtMs ?? 2500,
-    humanConfidence: d.humanConfidence ?? 0.8,
-  }));
+
+  function parseDuelOptions(raw: unknown): [StructuredOptionSpec, StructuredOptionSpec] | null {
+    if (!Array.isArray(raw) || raw.length !== 2) return null;
+    const rows = raw as Array<Partial<StructuredOptionSpec>>;
+    if (!rows.every((row) => row && typeof row.gain === 'number' && typeof row.loss === 'number' && typeof row.labelNarrative === 'string')) {
+      return null;
+    }
+    return rows as [StructuredOptionSpec, StructuredOptionSpec];
+  }
+
+  const evaluatedDuelRecords: EvaluatedDuelRecord[] = revealedDuels.map((d) => {
+    const options = parseDuelOptions(d.optionsJson);
+    return {
+      twinChosenKey: (d.twinChosenKey === 'B' ? 'B' : 'A') as 'A' | 'B',
+      baseChosenKey: (d.baseChosenKey === 'B' ? 'B' : 'A') as 'A' | 'B',
+      humanChosenKey: (d.humanChosenKey === 'B' ? 'B' : 'A') as 'A' | 'B',
+      twinConfidence: d.twinConfidence,
+      baseConfidence: d.baseConfidence,
+      predictedConflictEntropy: d.conflictEntropy,
+      humanRtMs: d.humanRtMs ?? 2500,
+      humanConfidence: d.humanConfidence ?? 0.8,
+      ...(options ? { options } : {}),
+    };
+  });
+
+  // Bridge 3 phenotype loop: revealed blind duels are real forced-choice behavioral
+  // observations (choice + reaction time + switches + confidence). They are folded
+  // into the posterior fit as synthetic stimuli so the 18-parameter phenotype keeps
+  // learning from the arena. CAUSAL-SEAL INVARIANT: past duel rows were sealed at
+  // creation time and are NEVER recomputed or rewritten — these observations only
+  // shape the current dossier and FUTURE sealed predictions.
+  const augmentedStimulusMap = new Map(STIMULUS_BY_ID);
+  const duelObservations: CalibrationTrialObservation[] = [];
+  for (const duel of revealedDuels) {
+    const options = parseDuelOptions(duel.optionsJson);
+    if (!options) continue;
+    const stimulusId = `duel-stim-${duel.id}`;
+    augmentedStimulusMap.set(stimulusId, {
+      id: stimulusId,
+      paradigm: 'risk_loss_ambiguity',
+      narrative: { title: duel.title, context: duel.prompt, prompt: duel.prompt },
+      laboratory: { title: duel.title, context: duel.prompt, prompt: duel.prompt },
+      options,
+    });
+    duelObservations.push({
+      stimulusId,
+      paradigm: 'risk_loss_ambiguity',
+      chosenKey: (duel.humanChosenKey === 'B' ? 'B' : 'A') as 'A' | 'B',
+      rtMs: duel.humanRtMs ?? 2500,
+      optionSwitches: duel.humanOptionSwitches ?? 0,
+      confidence: duel.humanConfidence ?? 0.8,
+      rewardOutcome: null,
+      timePressure: false,
+      createdAt: (duel.revealedAt ?? duel.createdAt).toISOString(),
+    });
+  }
+  const allObservations = [...observations, ...duelObservations];
 
   const corpusContents = corpusRows.map((c) => c.content);
   const seenCorpusContent = new Set(corpusContents);
@@ -169,14 +216,14 @@ export async function getNeuroWorkspaceState(userId: string) {
     .filter((quote) => quote.trim().length >= 6 && !seenCorpusContent.has(quote));
 
   const dossier = compileNeuroCognitiveDossier({
-    trials: observations,
-    stimulusById: STIMULUS_BY_ID,
+    trials: allObservations,
+    stimulusById: augmentedStimulusMap,
     corpusSamples: [...corpusContents, ...bridgedInterviewCorpus],
     episodicCases,
     duels: evaluatedDuelRecords,
   });
 
-  const posterior = fitValuationAndControlPosterior(observations, STIMULUS_BY_ID);
+  const posterior = fitValuationAndControlPosterior(allObservations, augmentedStimulusMap);
   const completedStimulusIds = new Set(observations.map((o) => o.stimulusId));
 
   const paradigmQueues = PARADIGMS.map((paradigm) => {
@@ -694,6 +741,51 @@ export async function answerBlindDuel(userId: string, duelId: string, rawInput: 
         },
       });
       correctionEvidenceId = correctionEvidence.id;
+
+      // Cold-start guarantee: when the user has no active cognitive items at all,
+      // cross-round consolidation would skip (no items to merge into) and the
+      // correction would silently die. Seed a minimal evidence-grounded canonical
+      // rule directly so the very next similar simulation can already match it;
+      // when a real provider is configured, background consolidation later refines
+      // this seed into a full-precision canonical rule.
+      const activeItemCount = await tx.cognitiveItem.count({
+        where: { userId, status: { in: ['hypothesis', 'supported', 'confirmed', 'disputed'] } },
+      });
+      if (activeItemCount === 0) {
+        const triggerText = `${roundRow.title}类决策情境`.slice(0, 240);
+        const seedPayload = {
+          version: 1,
+          ruleKey: `blind-duel-correction-${roundRow.id}`.slice(0, 120),
+          statement: `在「${roundRow.title}」类决策情境中，真身纠正了数字孪生的误判：实际倾向${chosenSpec.labelNarrative}`.slice(0, 500),
+          primaryTrigger: triggerText,
+          primaryAction: chosenSpec.labelNarrative.slice(0, 240),
+          primaryPolarity: 'positive',
+          exceptions: [],
+          exceptionActivation: DEFAULT_EXCEPTION_ACTIVATION,
+          boundary: `由盲测擂台纠错冷启动生成，原始理由：${input.rationale}`.slice(0, 500),
+        };
+        const seedItem = await tx.cognitiveItem.create({
+          data: {
+            userId,
+            title: `盲测纠偏规则：${roundRow.title}`.slice(0, 180),
+            description: `数字孪生盲测纠错冷启动种子规则。情境：${roundRow.prompt}。孪生原预测 ${roundRow.twinChosenKey}，真身选择 ${input.chosenKey}（${chosenSpec.labelNarrative}）。真身理由：${input.rationale}`.slice(0, 3900),
+            category: 'canonical_rule',
+            scope: 'consolidated conditional decision rules',
+            status: 'hypothesis',
+            confidence: 0.35,
+            canonicalRule: JSON.parse(JSON.stringify(seedPayload)),
+          },
+        });
+        await tx.cognitiveItemEvidence.create({
+          data: {
+            userId,
+            cognitiveItemId: seedItem.id,
+            evidenceId: correctionEvidence.id,
+            polarity: 'support',
+            note: 'Blind-duel correction evidence grounding this cold-start seed rule.',
+          },
+        });
+      }
     }
   });
 

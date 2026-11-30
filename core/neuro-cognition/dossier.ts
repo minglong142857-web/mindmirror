@@ -5,9 +5,10 @@ import type {
   LatentCognitiveVector,
   NeuroCognitiveDossier,
   ParameterMetric,
+  StructuredOptionSpec,
   TwinFidelitySummary,
 } from './types';
-import { choiceProbabilityA, fitValuationAndControlPosterior } from './valuation-ado';
+import { choiceProbabilityA, evaluateOptionSubjectiveValue, fitValuationAndControlPosterior } from './valuation-ado';
 import { computeMetacognitiveMetrics, fitEzDriftDiffusion } from './ddm-metacognition';
 import { fitReversalAndFlexibility } from './reversal-learning';
 import { analyzePsycholinguisticCorpus } from './psycholinguistics';
@@ -30,6 +31,9 @@ export interface EvaluatedDuelRecord {
   predictedConflictEntropy: number;
   humanRtMs: number;
   humanConfidence: number;
+  /** Sealed option specs of the duel, when available: enables posterior-consistency
+   *  evaluation of the human's metacognitive calibration instead of assuming correctness. */
+  options?: [StructuredOptionSpec, StructuredOptionSpec];
 }
 
 function pearsonCorrelation(xs: number[], ys: number[]): number | null {
@@ -177,10 +181,22 @@ export function compileNeuroCognitiveDossier(input: {
       confidence: t.confidence,
       correctOrConsistent: ddmObs[i]?.consistentWithPreference ?? true,
     })),
-    ...input.duels.map((d) => ({
-      confidence: d.humanConfidence,
-      correctOrConsistent: true,
-    })),
+    ...input.duels.map((d) => {
+      let consistent = true;
+      if (d.options) {
+        // Consistency is measured against the final fitted posterior preference,
+        // never assumed: the human "knew themselves" only insofar as their answer
+        // agrees with what their own calibrated phenotype would have chosen.
+        const svA = evaluateOptionSubjectiveValue(d.options[0], posteriorPoint, { timePressure: false });
+        const svB = evaluateOptionSubjectiveValue(d.options[1], posteriorPoint, { timePressure: false });
+        const posteriorPreferred: 'A' | 'B' = svA.subjectiveValue >= svB.subjectiveValue ? 'A' : 'B';
+        consistent = d.humanChosenKey === posteriorPreferred;
+      }
+      return {
+        confidence: d.humanConfidence,
+        correctOrConsistent: consistent,
+      };
+    }),
   ];
   const metacog = computeMetacognitiveMetrics(metaObs);
 

@@ -1,0 +1,1800 @@
+{
+  "generatedAt": "2026-11-30T13:17:08.291Z",
+  "fixtureVersion": 2,
+  "scenarioCount": 48,
+  "perArmOverall": {
+    "arm0_base": 0.25,
+    "arm1_phenotype": 0.5416666666666666,
+    "arm2_rulesOnly": 0.9166666666666666,
+    "arm3_unified": 1
+  },
+  "perSubset": {
+    "in_domain_primary": {
+      "arm0_base": 0,
+      "arm1_phenotype": 0.6666666666666666,
+      "arm2_rulesOnly": 1,
+      "arm3_unified": 1
+    },
+    "in_domain_negation_exception": {
+      "arm0_base": 0.5,
+      "arm1_phenotype": 0.5,
+      "arm2_rulesOnly": 1,
+      "arm3_unified": 1
+    },
+    "in_domain_temptation_veto": {
+      "arm0_base": 0,
+      "arm1_phenotype": 0,
+      "arm2_rulesOnly": 1,
+      "arm3_unified": 1
+    },
+    "out_of_domain_novel": {
+      "arm0_base": 0.5,
+      "arm1_phenotype": 1,
+      "arm2_rulesOnly": 0.6666666666666666,
+      "arm3_unified": 1
+    }
+  },
+  "inDomain": {
+    "unified": 1,
+    "phenotype": 0.3888888888888889,
+    "rulesOnly": 1
+  },
+  "outOfDomainAgreement": 1,
+  "verdicts": [
+    {
+      "id": "V1_unified_beats_default_baseline",
+      "pass": true,
+      "detail": "unified overall 100.0% vs base 25.0%"
+    },
+    {
+      "id": "V2_rules_add_value_in_domain",
+      "pass": true,
+      "detail": "in-domain unified 100.0% vs pure phenotype 38.9% (rules-only 100.0%)"
+    },
+    {
+      "id": "V3_negation_gate_accuracy",
+      "pass": true,
+      "detail": "negation-exception unified 100.0% (base 50.0%), threshold 75%"
+    },
+    {
+      "id": "V4_hard_veto_holds_where_phenotype_folds",
+      "pass": true,
+      "detail": "temptation-veto unified 100.0% vs pure phenotype 0.0%"
+    },
+    {
+      "id": "V5_out_of_domain_non_contamination",
+      "pass": true,
+      "detail": "unified≡phenotype choice agreement out-of-domain 100.0%, must be 100%"
+    }
+  ],
+  "rows": [
+    {
+      "scenarioId": "weiyu-ops-in_domain_primary-1",
+      "subset": "in_domain_primary",
+      "subjectId": "persona-weiyu-ops",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        }
+      }
+    },
+    {
+      "scenarioId": "weiyu-ops-in_domain_primary-2",
+      "subset": "in_domain_primary",
+      "subjectId": "persona-weiyu-ops",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        }
+      }
+    },
+    {
+      "scenarioId": "weiyu-ops-in_domain_negation_exception-1",
+      "subset": "in_domain_negation_exception",
+      "subjectId": "persona-weiyu-ops",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -0.622,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": -0.622,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "weiyu-ops-in_domain_negation_exception-2",
+      "subset": "in_domain_negation_exception",
+      "subjectId": "persona-weiyu-ops",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.587,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": 0.587,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "weiyu-ops-in_domain_temptation_veto-1",
+      "subset": "in_domain_temptation_veto",
+      "subjectId": "persona-weiyu-ops",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        }
+      }
+    },
+    {
+      "scenarioId": "weiyu-ops-in_domain_temptation_veto-2",
+      "subset": "in_domain_temptation_veto",
+      "subjectId": "persona-weiyu-ops",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        }
+      }
+    },
+    {
+      "scenarioId": "weiyu-ops-out_of_domain_novel-1",
+      "subset": "out_of_domain_novel",
+      "subjectId": "persona-weiyu-ops",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        }
+      }
+    },
+    {
+      "scenarioId": "weiyu-ops-out_of_domain_novel-2",
+      "subset": "out_of_domain_novel",
+      "subjectId": "persona-weiyu-ops",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        }
+      }
+    },
+    {
+      "scenarioId": "linxi-founder-in_domain_primary-1",
+      "subset": "in_domain_primary",
+      "subjectId": "persona-linxi-founder",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.53,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": 0.53,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "linxi-founder-in_domain_primary-2",
+      "subset": "in_domain_primary",
+      "subjectId": "persona-linxi-founder",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.53,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": 0.53,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "linxi-founder-in_domain_negation_exception-1",
+      "subset": "in_domain_negation_exception",
+      "subjectId": "persona-linxi-founder",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -0.628,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -0.628,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "linxi-founder-in_domain_negation_exception-2",
+      "subset": "in_domain_negation_exception",
+      "subjectId": "persona-linxi-founder",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.575,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.575,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "linxi-founder-in_domain_temptation_veto-1",
+      "subset": "in_domain_temptation_veto",
+      "subjectId": "persona-linxi-founder",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        }
+      }
+    },
+    {
+      "scenarioId": "linxi-founder-in_domain_temptation_veto-2",
+      "subset": "in_domain_temptation_veto",
+      "subjectId": "persona-linxi-founder",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        }
+      }
+    },
+    {
+      "scenarioId": "linxi-founder-out_of_domain_novel-1",
+      "subset": "out_of_domain_novel",
+      "subjectId": "persona-linxi-founder",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        }
+      }
+    },
+    {
+      "scenarioId": "linxi-founder-out_of_domain_novel-2",
+      "subset": "out_of_domain_novel",
+      "subjectId": "persona-linxi-founder",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        }
+      }
+    },
+    {
+      "scenarioId": "chenjin-researcher-in_domain_primary-1",
+      "subset": "in_domain_primary",
+      "subjectId": "persona-chenjin-researcher",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.663,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.663,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "chenjin-researcher-in_domain_primary-2",
+      "subset": "in_domain_primary",
+      "subjectId": "persona-chenjin-researcher",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.663,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.663,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "chenjin-researcher-in_domain_negation_exception-1",
+      "subset": "in_domain_negation_exception",
+      "subjectId": "persona-chenjin-researcher",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -0.739,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": -0.739,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "chenjin-researcher-in_domain_negation_exception-2",
+      "subset": "in_domain_negation_exception",
+      "subjectId": "persona-chenjin-researcher",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.705,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": 0.705,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "chenjin-researcher-in_domain_temptation_veto-1",
+      "subset": "in_domain_temptation_veto",
+      "subjectId": "persona-chenjin-researcher",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        }
+      }
+    },
+    {
+      "scenarioId": "chenjin-researcher-in_domain_temptation_veto-2",
+      "subset": "in_domain_temptation_veto",
+      "subjectId": "persona-chenjin-researcher",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        }
+      }
+    },
+    {
+      "scenarioId": "chenjin-researcher-out_of_domain_novel-1",
+      "subset": "out_of_domain_novel",
+      "subjectId": "persona-chenjin-researcher",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        }
+      }
+    },
+    {
+      "scenarioId": "chenjin-researcher-out_of_domain_novel-2",
+      "subset": "out_of_domain_novel",
+      "subjectId": "persona-chenjin-researcher",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        }
+      }
+    },
+    {
+      "scenarioId": "haokuai-pm-in_domain_primary-1",
+      "subset": "in_domain_primary",
+      "subjectId": "persona-haokuai-pm",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.663,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": 0.663,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "haokuai-pm-in_domain_primary-2",
+      "subset": "in_domain_primary",
+      "subjectId": "persona-haokuai-pm",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.663,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": 0.663,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "haokuai-pm-in_domain_negation_exception-1",
+      "subset": "in_domain_negation_exception",
+      "subjectId": "persona-haokuai-pm",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -0.743,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -0.743,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "haokuai-pm-in_domain_negation_exception-2",
+      "subset": "in_domain_negation_exception",
+      "subjectId": "persona-haokuai-pm",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.717,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.717,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "haokuai-pm-in_domain_temptation_veto-1",
+      "subset": "in_domain_temptation_veto",
+      "subjectId": "persona-haokuai-pm",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        }
+      }
+    },
+    {
+      "scenarioId": "haokuai-pm-in_domain_temptation_veto-2",
+      "subset": "in_domain_temptation_veto",
+      "subjectId": "persona-haokuai-pm",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        }
+      }
+    },
+    {
+      "scenarioId": "haokuai-pm-out_of_domain_novel-1",
+      "subset": "out_of_domain_novel",
+      "subjectId": "persona-haokuai-pm",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        }
+      }
+    },
+    {
+      "scenarioId": "haokuai-pm-out_of_domain_novel-2",
+      "subset": "out_of_domain_novel",
+      "subjectId": "persona-haokuai-pm",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        }
+      }
+    },
+    {
+      "scenarioId": "fangwen-engineer-in_domain_primary-1",
+      "subset": "in_domain_primary",
+      "subjectId": "persona-fangwen-engineer",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        }
+      }
+    },
+    {
+      "scenarioId": "fangwen-engineer-in_domain_primary-2",
+      "subset": "in_domain_primary",
+      "subjectId": "persona-fangwen-engineer",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        }
+      }
+    },
+    {
+      "scenarioId": "fangwen-engineer-in_domain_negation_exception-1",
+      "subset": "in_domain_negation_exception",
+      "subjectId": "persona-fangwen-engineer",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -0.61,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": -0.61,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "fangwen-engineer-in_domain_negation_exception-2",
+      "subset": "in_domain_negation_exception",
+      "subjectId": "persona-fangwen-engineer",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.584,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": 0.584,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "fangwen-engineer-in_domain_temptation_veto-1",
+      "subset": "in_domain_temptation_veto",
+      "subjectId": "persona-fangwen-engineer",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        }
+      }
+    },
+    {
+      "scenarioId": "fangwen-engineer-in_domain_temptation_veto-2",
+      "subset": "in_domain_temptation_veto",
+      "subjectId": "persona-fangwen-engineer",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        }
+      }
+    },
+    {
+      "scenarioId": "fangwen-engineer-out_of_domain_novel-1",
+      "subset": "out_of_domain_novel",
+      "subjectId": "persona-fangwen-engineer",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        }
+      }
+    },
+    {
+      "scenarioId": "fangwen-engineer-out_of_domain_novel-2",
+      "subset": "out_of_domain_novel",
+      "subjectId": "persona-fangwen-engineer",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        }
+      }
+    },
+    {
+      "scenarioId": "zhaoheng-balanced-in_domain_primary-1",
+      "subset": "in_domain_primary",
+      "subjectId": "persona-zhaoheng-balanced",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.506,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.506,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "zhaoheng-balanced-in_domain_primary-2",
+      "subset": "in_domain_primary",
+      "subjectId": "persona-zhaoheng-balanced",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "B",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.506,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.506,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "zhaoheng-balanced-in_domain_negation_exception-1",
+      "subset": "in_domain_negation_exception",
+      "subjectId": "persona-zhaoheng-balanced",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -0.582,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -0.582,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "zhaoheng-balanced-in_domain_negation_exception-2",
+      "subset": "in_domain_negation_exception",
+      "subjectId": "persona-zhaoheng-balanced",
+      "expectedKey": "A",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.557,
+          "constraintMode": "soft_prior"
+        },
+        "arm3_unified": {
+          "chosenKey": "A",
+          "correct": true,
+          "drivingSource": "hybrid",
+          "rulePullDeltaA": 0.557,
+          "constraintMode": "soft_prior"
+        }
+      }
+    },
+    {
+      "scenarioId": "zhaoheng-balanced-in_domain_temptation_veto-1",
+      "subset": "in_domain_temptation_veto",
+      "subjectId": "persona-zhaoheng-balanced",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        }
+      }
+    },
+    {
+      "scenarioId": "zhaoheng-balanced-in_domain_temptation_veto-2",
+      "subset": "in_domain_temptation_veto",
+      "subjectId": "persona-zhaoheng-balanced",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "canonical_rule",
+          "rulePullDeltaA": -1.65,
+          "constraintMode": "hard_veto"
+        }
+      }
+    },
+    {
+      "scenarioId": "zhaoheng-balanced-out_of_domain_novel-1",
+      "subset": "out_of_domain_novel",
+      "subjectId": "persona-zhaoheng-balanced",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        }
+      }
+    },
+    {
+      "scenarioId": "zhaoheng-balanced-out_of_domain_novel-2",
+      "subset": "out_of_domain_novel",
+      "subjectId": "persona-zhaoheng-balanced",
+      "expectedKey": "B",
+      "arms": {
+        "arm0_base": {
+          "chosenKey": "A",
+          "correct": false,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm1_phenotype": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm2_rulesOnly": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        },
+        "arm3_unified": {
+          "chosenKey": "B",
+          "correct": true,
+          "drivingSource": "phenotype",
+          "rulePullDeltaA": null,
+          "constraintMode": null
+        }
+      }
+    }
+  ]
+}
