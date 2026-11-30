@@ -292,3 +292,36 @@ describe('M18 hard veto vs soft prior constraint modes', () => {
   });
 });
 
+describe('M18 primary-trigger negation suppression', () => {
+  const DEADLINE_RULE: CanonicalRuleSummary = {
+    id: 'rule-deadline-1',
+    title: '硬性截止日期存在时发布演示版',
+    statement: '硬性公开发布截止日期存在时发布演示版 demo',
+    primaryTrigger: '硬性公开发布截止日期',
+    primaryAction: '发布演示版 demo',
+    primaryPolarity: 'positive',
+    exceptions: [],
+    evidenceQuotes: [],
+  };
+
+  it('drops lexical matches whose primary trigger is explicitly negated in the scenario', () => {
+    const affirmed = matchCanonicalRulesForScenario('季度版本的硬性公开发布截止日期已经锁定，需要决定策略。', [DEADLINE_RULE], 3);
+    expect(affirmed.length).toBe(1);
+    const negated = matchCanonicalRulesForScenario('本次评审确认没有硬性公开发布截止日期的约束，可以从容决策。', [DEADLINE_RULE], 3);
+    expect(negated.length).toBe(0);
+    const simulatorTrace = simulateFiveStageTwinDecision({
+      title: '评审',
+      prompt: '本次评审确认没有硬性公开发布截止日期的约束，可以从容决策。',
+      options: [
+        { key: 'A', labelNarrative: '发布演示版 demo', labelLaboratory: 'demo', gain: 2, probGain: 0.8, loss: 0.3, probLoss: 0.2, ambiguity: 0.2, delayDays: 2, reversibility: 0.5, sys1Cue: 0.2 },
+        { key: 'B', labelNarrative: '沉淀三周做深度打磨', labelLaboratory: 'polish', gain: 1.5, probGain: 0.7, loss: 0.3, probLoss: 0.2, ambiguity: 0.2, delayDays: 21, reversibility: 0.8, sys1Cue: -0.1 },
+      ],
+      latent: PRIOR_POPULATION_LATENT,
+      episodicCases: [],
+      canonicalRules: negated,
+    });
+    expect(simulatorTrace.stage3Valuation.rulePull).toBeNull();
+    expect(simulatorTrace.stage3Valuation.drivingSource).toBe('phenotype');
+  });
+});
+
